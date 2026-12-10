@@ -122,6 +122,55 @@ CLAIMS: list[Claim] = [
 
 RUN_IDS = sorted(p.parent.relative_to(RUNS).as_posix() for p in RUNS.glob("*/*/regraded.json"))
 
+# the DEV post: every figure in it, from the file that produced it
+POST = "devpost/post.md"
+REFUSED = ("results/runs/v2/20261210T004238Z/GLM-5.3-Flash__s1.json", 11)
+WATERFALL = "results/runs/v2/20261210T010209Z/waterfall/salt_stair-v2-gpt-oss-120b-s5-20261210T010209Z__t7.json"
+
+
+def model_total(run: str, key: str, model: str) -> int:
+    return total([s for s in regraded(run) if s["model"].endswith(model)], key)
+
+
+def refused(field: str) -> int:
+    t = next(x for x in load(REFUSED[0])["log"] if x["turn"] == REFUSED[1])
+    b = next(g for g in t["gate_blocks"] if g["kind"] == "d20_as_amount")
+    if field == "asked":
+        return next(r["total"] for r in t["rolls"] if r["roll_id"] == b["roll_id"])
+    return next(h["before"] for h in t["hp_events"] if h["name"] == b["name"])
+
+
+def chat_tokens(i: int) -> int | str:
+    chats = [s for s in load(WATERFALL)["spans"] if s.get("sentry.op") == "gen_ai.chat"]
+    return len(chats) if i is None else f"{chats[i]['gen_ai.usage.input_tokens']:,}".replace(",", "")
+
+
+def replay_rollers() -> int:
+    t = next(t for t in load("public/replay.json")["turns"] if not t.get("narration") and t["turn"] == 7)
+    return len({r["roller"] for r in t["rolls"]})
+
+
+CLAIMS += [
+    Claim(POST, r"rolled (\w+) dice for \w+ creatures", "public/replay.json", replay_rolls),
+    Claim(POST, r"rolled \w+ dice for (\w+) creatures", "public/replay.json", replay_rollers),
+    Claim(POST, r"Release v1 rolled (\d+) dice in turns", f"{P1}/regraded.json", lambda: total(regraded(P1), "ghost_rolls")),
+    Claim(POST, r"gpt-oss-120b alone rolled (\d+)", f"{P1}/regraded.json", lambda: model_total(P1, "ghost_rolls", "gpt-oss-120b")),
+    Claim(POST, r"Release v1 took (\d+) hit points", f"{P1}/regraded.json", lambda: total(regraded(P1), "unbacked_hp")),
+    Claim(POST, r"tried to pay a (\d+)-point wound", REFUSED[0], lambda: refused("asked")),
+    Claim(POST, r"against a fighter with (\d+) hit points", REFUSED[0], lambda: refused("before")),
+    Claim(POST, r"One pilot's summary said (\d+) dice", f"{F1}/summary.json",
+          lambda: total(load(f"results/runs/{F1}/summary.json")["sessions"], "ghost_rolls")),
+    Claim(POST, r"Graded from its spans alone, it was (\d+)", f"{F1}/graded_from_spans.json", lambda: spans(F1)["ghost_rolls"]),
+    Claim(POST, r"Graded from its spans alone, it was \d+, in (\w+) turns", f"{F1}/graded_from_spans.json", lambda: spans(F1)["ghost_turns"]),
+    Claim(POST, r"graded from the spans, had (\d+) dice", f"{F2}/graded_from_spans.json", lambda: spans(F2)["rolls"]),
+    Claim(POST, r"graded from the spans, had \d+ dice and (\d+) rolled in silence", f"{F2}/graded_from_spans.json", lambda: spans(F2)["ghost_rolls"]),
+    Claim(POST, r"The (\d+)-turn check run", f"{F2}/graded_from_spans.json", lambda: spans(F2)["turns"]),
+    Claim(POST, r"check run cost \$(\d+\.\d\d)", f"{F2}/graded_from_spans.json", lambda: f"{spans(F2)['cost_usd']:.2f}"),
+    Claim(POST, r"input grows from ([\d,]+) tokens", WATERFALL, lambda: chat_tokens(0)),
+    Claim(POST, r"to ([\d,]+) on the last of \d+", WATERFALL, lambda: chat_tokens(-1)),
+    Claim(POST, r"on the last of (\d+)", WATERFALL, lambda: chat_tokens(None)),
+]
+
 # one claim per cell of the regrade table
 for run in RUN_IDS:
     row = rf"\| `{re.escape(run)}` \| (\d+) \| (\d+) \| (\d+) \| ([^|]+?) \|"

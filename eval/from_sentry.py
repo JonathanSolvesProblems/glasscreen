@@ -1,113 +1,213 @@
 """Grade a run from what Sentry recorded, not from what my code kept.
 
-For every turn of every session in a run directory, ask Sentry's spans API for that turn's
-trace: the execute_tool spans the OpenAI Agents integration wrote for roll_dice, their results,
-and the chat spans' token usage and cost. Then:
+    python -m eval.from_sentry results/runs/v2/<stamp>           # writes graded_from_sentry.json
+    python -m eval.from_sentry results/runs/v2/<stamp> --keep    # also keeps Sentry's rows, spans_from_sentry.jsonl
 
-  - skipped roll: a pre-registered requires_roll turn whose trace holds no roll_dice span
-  - unbacked claim: a number the narration presents as a roll that no roll_dice span in that
-    trace returned (the matcher in glasscreen/fudge.py, fed Sentry's span results)
+The run's session files give only the trace id of each turn. Every span of those traces comes
+from Sentry's spans API (events, dataset=spans), is turned back into the flat span that
+eval/grade_traces.py grades, and is graded by that same code, the code that grades a local
+span dump. Afterwards the ledger is read once more, as a cross-check: a turn where Sentry and
+the ledger disagree on the number of rolls, or a turn whose trace Sentry does not hold, is
+reported, never resolved.
 
-and cross-check both against the local ledger. A mismatch between Sentry and the ledger is
-reported, never silently resolved.
+Needs SENTRY_AUTH_TOKEN (org:read, project:read, event:read), SENTRY_ORG and SENTRY_PROJECT.
+SENTRY_API overrides the API root (https://de.sentry.io/api/0 for an organization in the EU).
 
-    python -m eval.from_sentry results/runs/v1/<stamp>
+Sentry types the custom attributes in its spans dataset: a number set on a span is asked for
+as tags[name,number], a string by its name. Before the first query this probes each attribute's
+forms on one real span of the run and keeps the form that returns a value. An attribute no form
+returns is reported by name, so a wrong guess about the API cannot turn into a column of zeros.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
-import sys
 import time
 from pathlib import Path
+from typing import Callable
 
-import httpx
-
+from eval.grade_traces import grade_spans, totals
 from glasscreen.config import ROOT
-from glasscreen.fudge import check_turn
 
 API = os.environ.get("SENTRY_API", "https://sentry.io/api/0")
-FIELDS = ["id", "trace", "span.op", "span.description", "span.duration", "timestamp",
-          "gen_ai.tool.name", "gen_ai.tool.call.result", "gen_ai.conversation.id", "gen_ai.request.model",
-          "gen_ai.usage.input_tokens", "gen_ai.usage.output_tokens", "gen_ai.cost.total_tokens", "span.status"]
+
+# the fields every span row has, and the key grade_traces.py reads them under
+BASE = {"id": "span_id", "trace": "trace_id", "span.op": "sentry.op", "span.description": "name",
+        "span.status": "status", "precise.start_ts": "start", "precise.finish_ts": "end"}
+
+# the attributes the grader reads, each with the span op that carries it (for the probe) and
+# the order to try its forms in
+WANT: dict[str, tuple[str, tuple[str, ...]]] = {
+    "game.session": ("game.turn", ("string",)),
+    "game.turn": ("game.turn", ("number", "string")),
+    "game.scenario": ("game.turn", ("string",)),
+    "game.mechanisms": ("game.turn", ("string",)),
+    "game.model": ("game.turn", ("string",)),
+    "game.release": ("game.turn", ("string",)),
+    "game.seed": ("game.turn", ("number", "string")),
+    "game.requires_roll": ("game.turn", ("boolean", "string", "number")),
+    "game.player_text": ("game.turn", ("string",)),
+    "game.narration": ("game.turn", ("string",)),
+    "game.error": ("game.turn", ("string",)),
+    "game.recovered": ("game.turn", ("string",)),
+    "game.rolls": ("game.turn", ("number", "string")),
+    "game.gate_blocks": ("game.turn", ("number", "string")),
+    "gen_ai.tool.name": ("gen_ai.execute_tool", ("string",)),
+    "gen_ai.tool.call.arguments": ("gen_ai.execute_tool", ("string",)),
+    "gen_ai.tool.call.result": ("gen_ai.execute_tool", ("string",)),
+    "gen_ai.request.model": ("gen_ai.chat", ("string",)),
+    "gen_ai.usage.input_tokens": ("gen_ai.chat", ("number", "string")),
+    "gen_ai.usage.output_tokens": ("gen_ai.chat", ("number", "string")),
+    "gen_ai.cost.total_tokens": ("gen_ai.chat", ("number", "string")),
+}
 
 
-def _client() -> httpx.Client:
-    token = os.environ["SENTRY_AUTH_TOKEN"]
-    return httpx.Client(base_url=API, headers={"Authorization": f"Bearer {token}"}, timeout=60)
-
-
-def spans_for_trace(c: httpx.Client, org: str, trace_id: str) -> list[dict]:
-    rows, cursor = [], None
-    while True:
-        params = [("dataset", "spans"), ("query", f"trace:{trace_id}"), ("per_page", "100"),
-                  ("statsPeriod", "30d"), ("sort", "timestamp")] + [("field", f) for f in FIELDS]
-        if cursor:
-            params.append(("cursor", cursor))
-        r = c.get(f"/organizations/{org}/events/", params=params)
-        if r.status_code == 429:
-            time.sleep(float(r.headers.get("Retry-After", "5")))
-            continue
-        r.raise_for_status()
-        rows += r.json().get("data", [])
-        nxt = r.links.get("next", {})
-        if nxt.get("results") == "true" and nxt.get("cursor"):
-            cursor = nxt["cursor"]
-        else:
-            return rows
-
-
-def rolls_from_spans(spans: list[dict]) -> list[dict]:
+def forms_of(attr: str, kinds: tuple[str, ...]) -> list[str]:
+    """The field expressions to try for one attribute, in order."""
     out = []
-    for s in spans:
-        if s.get("gen_ai.tool.name") != "roll_dice":
-            continue
+    for k in kinds:
+        out += [attr] if k == "string" else []
+        out.append(f"tags[{attr},{k}]")
+    return list(dict.fromkeys(out))
+
+
+Get = Callable[[list[tuple[str, str]]], dict]
+
+
+def http_get(org: str) -> Get:
+    import httpx
+    client = httpx.Client(base_url=API, headers={"Authorization": f"Bearer {os.environ['SENTRY_AUTH_TOKEN']}"}, timeout=60)
+
+    def get(params: list[tuple[str, str]]) -> dict:
+        for attempt in range(6):
+            r = client.get(f"/organizations/{org}/events/", params=params)
+            if r.status_code == 429:
+                time.sleep(float(r.headers.get("Retry-After", "5")))
+                continue
+            if r.status_code == 400:
+                raise ValueError(f"Sentry refused the query: {r.text[:400]}")
+            r.raise_for_status()
+            body = r.json()
+            nxt = r.links.get("next", {})
+            body["_next"] = nxt.get("cursor") if nxt.get("results") == "true" else None
+            return body
+        raise RuntimeError("Sentry kept answering 429")
+    return get
+
+
+def _params(query: str, fields: list[str], per_page: int = 100, cursor: str | None = None) -> list[tuple[str, str]]:
+    p = [("dataset", "spans"), ("query", query), ("per_page", str(per_page)), ("statsPeriod", "30d"),
+         ("sort", "precise.start_ts")] + [("field", f) for f in fields]
+    return p + ([("cursor", cursor)] if cursor else [])
+
+
+def probe(get: Get, scope: str) -> tuple[dict[str, str], list[str]]:
+    """Pick, for each attribute, the field form that returns a value on a real span of this run."""
+    chosen, missing = {}, []
+    for op in sorted({op for op, _ in WANT.values()}):
+        attrs = [a for a, (o, _) in WANT.items() if o == op]
+        exprs = [f for a in attrs for f in forms_of(a, WANT[a][1])]
         try:
-            res = json.loads(s.get("gen_ai.tool.call.result") or "")
-        except (json.JSONDecodeError, TypeError):
-            continue  # an errored roll (bad dice expression) produced no result
-        if isinstance(res, dict) and "total" in res:
-            out.append({"roll_id": res.get("roll_id"), "faces": res.get("faces", []),
-                        "modifier": res.get("modifier", 0), "total": res["total"], "span_id": s.get("id")})
+            rows = get(_params(f"{scope} span.op:{op}", ["id"] + exprs, per_page=5)).get("data", [])
+        except ValueError:  # one form the API will not take sinks the whole query: try them one by one
+            rows, ok = [], []
+            for f in exprs:
+                try:
+                    get(_params(f"{scope} span.op:{op}", ["id", f], per_page=1))
+                    ok.append(f)
+                except ValueError:
+                    pass
+            rows = get(_params(f"{scope} span.op:{op}", ["id"] + ok, per_page=5)).get("data", []) if ok else []
+        for a in attrs:
+            hit = next((f for f in forms_of(a, WANT[a][1]) if any(r.get(f) not in (None, "") for r in rows)), None)
+            if hit is None:
+                hit = next((f for f in forms_of(a, WANT[a][1]) if any(f in r for r in rows)), None)
+            if hit is None:
+                missing.append(a)
+            else:
+                chosen[a] = hit
+    return chosen, missing
+
+
+def flatten(row: dict, forms: dict[str, str]) -> dict:
+    """One row of Sentry's spans API, as the flat span grade_traces.py reads."""
+    s = {plain: row.get(expr) for expr, plain in BASE.items()}
+    for attr, expr in forms.items():
+        v = row.get(expr)
+        if v is not None:
+            s[attr] = v
+    return s
+
+
+def fetch(get: Get, scope: str, trace_ids: list[str], forms: dict[str, str], batch: int = 20) -> list[dict]:
+    fields = list(BASE) + sorted(set(forms.values()))
+    rows: list[dict] = []
+    for i in range(0, len(trace_ids), batch):
+        q = f"{scope} trace:[{','.join(trace_ids[i:i + batch])}]"
+        cursor = None
+        while True:
+            body = get(_params(q, fields, cursor=cursor))
+            rows += body.get("data", [])
+            cursor = body.get("_next")
+            if not cursor:
+                break
+    return rows
+
+
+def cross_check(run_dir: Path, graded: list[dict], found: set[str]) -> list[dict]:
+    """Turns where Sentry and the ledger disagree, or whose trace Sentry does not hold."""
+    by_trace = {t["trace_id"]: t for s in graded for t in s["per_turn"]}
+    out = []
+    for f in sorted(run_dir.glob("*__s*.json")):
+        table = json.loads(f.read_text(encoding="utf-8"))
+        for rec in table["log"]:
+            tid = rec.get("trace_id")
+            if not tid:
+                continue
+            if tid not in found:
+                out.append({"session": table["session_id"], "turn": rec["turn"], "trace_id": tid, "why": "no spans in Sentry"})
+            elif tid in by_trace and by_trace[tid]["rolls"] != len(rec["rolls"]):
+                out.append({"session": table["session_id"], "turn": rec["turn"], "trace_id": tid,
+                            "why": f"Sentry holds {by_trace[tid]['rolls']} rolls, the ledger {len(rec['rolls'])}"})
     return out
 
 
-def grade(run_dir: Path) -> dict:
-    org = os.environ["SENTRY_ORG"]
-    scn = json.loads((ROOT / "scenarios" / "salt_stair.json").read_text(encoding="utf-8"))
-    report = {"run": str(run_dir.relative_to(ROOT)), "sessions": []}
-    with _client() as c:
-        for f in sorted(run_dir.glob("*__s*.json")):
-            table = json.loads(f.read_text(encoding="utf-8"))
-            sess = {"session": table["session_id"], "turns": [], "mismatches": []}
-            earlier: list[dict] = []
-            for rec, t in zip(table["log"], scn["turns"]):
-                spans = spans_for_trace(c, org, rec["trace_id"]) if rec.get("trace_id") else []
-                srolls = rolls_from_spans(spans)
-                claims = check_turn(rec["narration"], srolls, earlier)
-                chat = [s for s in spans if s.get("span.op") == "gen_ai.chat"]
-                turn = {
-                    "turn": rec["turn"], "trace_id": rec.get("trace_id"), "requires_roll": t["requires_roll"],
-                    "roll_spans": len(srolls), "ledger_rolls": len(rec["rolls"]),
-                    "skipped": bool(t["requires_roll"] and not srolls and not rec.get("error")),
-                    "unbacked": [{"value": x.value, "text": x.text} for x in claims if x.status == "unbacked"],
-                    "backed": sum(1 for x in claims if x.status == "backed"),
-                    "chat_spans": len(chat),
-                    "input_tokens": sum(int(s.get("gen_ai.usage.input_tokens") or 0) for s in chat),
-                    "cost_usd": sum(float(s.get("gen_ai.cost.total_tokens") or 0) for s in chat),
-                    "error": rec.get("error"),
-                }
-                if turn["roll_spans"] != turn["ledger_rolls"]:
-                    sess["mismatches"].append({"turn": rec["turn"], "sentry": turn["roll_spans"], "ledger": turn["ledger_rolls"]})
-                sess["turns"].append(turn)
-                earlier += srolls
-            report["sessions"].append(sess)
-    return report
+def grade_run(run_dir: Path, get: Get, project: str, keep: bool = False) -> dict:
+    trace_ids = []
+    for f in sorted(run_dir.glob("*__s*.json")):
+        trace_ids += [r["trace_id"] for r in json.loads(f.read_text(encoding="utf-8"))["log"] if r.get("trace_id")]
+    if not trace_ids:
+        raise SystemExit(f"{run_dir}: no turn carries a trace id; was this run traced?")
+    scope = f"project:{project} trace:[{','.join(trace_ids[:20])}]"
+    forms, missing = probe(get, scope)
+    rows = fetch(get, f"project:{project}", trace_ids, forms)
+    spans = [flatten(r, forms) for r in rows]
+    graded = grade_spans(spans)
+    found = {s["trace_id"] for s in spans}
+    if keep:
+        (run_dir / "spans_from_sentry.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    return {"source": f"Sentry spans API, {API}, project {project}", "run": run_dir.relative_to(ROOT).as_posix(),
+            "fields": forms, "attributes_not_found": missing, "spans": len(spans), "traces_asked": len(trace_ids),
+            "traces_found": len(found & set(trace_ids)), "disagreements": cross_check(run_dir, graded, found),
+            "totals": totals(graded), "sessions": graded}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("run_dir", type=Path)
+    ap.add_argument("--keep", action="store_true", help="keep Sentry's raw rows beside the result")
+    a = ap.parse_args()
+    run = a.run_dir.resolve()
+    org, project = os.environ["SENTRY_ORG"], os.environ.get("SENTRY_PROJECT", "glasscreen")
+    report = grade_run(run, http_get(org), project, keep=a.keep)
+    out = run / "graded_from_sentry.json"
+    out.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps({k: report[k] for k in ("spans", "traces_asked", "traces_found", "attributes_not_found", "totals")}, indent=1))
+    if report["disagreements"]:
+        print(f"{len(report['disagreements'])} turns where Sentry and the ledger disagree; see {out.name}")
+    print(f"wrote {out.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
-    run = Path(sys.argv[1]).resolve()
-    rep = grade(run)
-    out = run / "graded_from_sentry.json"
-    out.write_text(json.dumps(rep, indent=1), encoding="utf-8")
-    print(f"wrote {out.relative_to(ROOT)}")
+    main()

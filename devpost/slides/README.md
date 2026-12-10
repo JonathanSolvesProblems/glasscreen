@@ -48,5 +48,5 @@ The live table: each die stands in the pane of whoever rolled it. Open one for i
 ## 08-honesty.png
 
 ```
-tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 45 checked, 0 failed.
+tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 62 checked, 0 failed.
 ```
