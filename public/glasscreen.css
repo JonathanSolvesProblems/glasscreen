@@ -416,6 +416,9 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 /* a silent turn is a ghost turn: its numeral stays in the light, its underline is the sector */
 .step.silent, .step.silent:hover, .step.silent[aria-current="step"] { text-decoration-color: var(--sector); }
 .nothing { color: var(--lamp-low); font-style: italic; }
+/* the 404: two ways back, said as sentences */
+.lost { padding-top: calc(var(--u) * 6); }
+.lost p { margin: 0 0 calc(var(--u) * 3); max-width: var(--measure); }
 .after { color: var(--lamp-dim); }
 .after h2 { font-size: var(--s2); color: var(--lamp); }
 .after p { margin: 0 0 .8em; }

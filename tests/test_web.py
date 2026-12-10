@@ -43,3 +43,7 @@ def test_static_serves_subfolders_and_refuses_escape():
     assert client.get("/fonts/../../glasscreen/web.py").status_code == 404
     assert client.get("/%2e%2e/glasscreen/web.py").status_code == 404
     assert client.get("/nothing-here.css").status_code == 404
+    # a lost reader gets the 404 page, never the file they asked for outside public/; the API stays JSON
+    r = client.get("/fonts/../../glasscreen/web.py")
+    assert "Nothing was recorded at this address" in r.text and "SECRET" not in r.text
+    assert client.get("/api/nope").headers["content-type"].startswith("application/json")

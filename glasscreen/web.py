@@ -186,7 +186,9 @@ def static(name: str) -> FileResponse:
     root = PUBLIC.resolve()
     p = (root / name).resolve()
     if not p.is_relative_to(root) or not p.is_file():
-        raise HTTPException(404)
+        if name.startswith("api/"):
+            raise HTTPException(404)
+        return FileResponse(root / "404.html", status_code=404)
     if p.suffix in (".woff2", ".webp", ".png", ".svg"):
         return FileResponse(p, headers={"Cache-Control": "public, max-age=604800"})
     return FileResponse(p)
