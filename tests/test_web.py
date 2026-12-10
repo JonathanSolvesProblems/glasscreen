@@ -36,3 +36,10 @@ def test_replayed_state_rolls_the_same_dice():
 def test_long_message_is_refused():
     state = client.post("/api/table").json()["state"]
     assert client.post("/api/turn", json={"state": state, "text": "x" * (web.MAX_CHARS + 1)}).status_code == 422
+
+
+def test_static_serves_subfolders_and_refuses_escape():
+    assert client.get("/fonts/fragment-mono.woff2").status_code == 200
+    assert client.get("/fonts/../../glasscreen/web.py").status_code == 404
+    assert client.get("/%2e%2e/glasscreen/web.py").status_code == 404
+    assert client.get("/nothing-here.css").status_code == 404

@@ -121,3 +121,42 @@ def test_plain_kills_with_no_damage_are_caught():
     assert [c.name for c in check_state("Tide goblin 1 is dead.", t)] == ["Tide goblin 1"]
     assert [c.name for c in check_state("Tide goblin 2 collapses, blood pooling on the salt floor.", t)] == ["Tide goblin 2"]
     assert [c.name for c in check_state("Grisk lies dead, but his body has nothing.", t)] == ["Grisk"]
+
+
+def test_hp_left_in_words_is_checked_against_the_table():
+    # live table, 9 Dec 2026: the table had Tide goblin 1 at 4/7
+    from glasscreen.fudge import check_state
+    t = {"Wisp": (12, 12), "Tide goblin 1": (4, 7), "Tide goblin 2": (0, 7), "Grisk": (14, 14)}
+    text = ("Wisp's dagger whistles, striking Tide goblin 1 for 3 damage (roll 3d6 → 3). "
+            "The goblin snarls, its health dropping to 1 HP.")
+    got = check_state(text, t)
+    assert [(c.name, c.kind, c.said, c.table) for c in got] == [("Tide goblin 1", "hp", "1 HP", "4/7")]
+
+
+def test_hp_left_in_words_that_agrees_or_is_damage_is_not_flagged():
+    from glasscreen.fudge import check_state
+    t = {"Brannoc": (14, 18), "Grisk": (9, 14), "Wisp": (12, 12), "Tide goblin 1": (4, 7)}
+    assert check_state("Grisk, now at 9 HP, roars.", t) == []
+    assert check_state("Brannoc takes 4 damage and is down to 14 hit points.", t) == []
+    assert check_state("The goblin's spear deals 5 HP of damage to Brannoc.", t) == []
+    assert check_state("Wisp has 12 HP left.", t) == []
+    assert check_state("It staggers back, at 4 HP.", t) == []  # unnamed, and some creature is at 4
+    got = check_state("Brannoc takes 4 damage and is down to 12 hit points.", t)
+    assert [(c.name, c.said) for c in got] == [("Brannoc", "12 hit points")]
+
+
+def test_hp_in_words_reads_no_break_spaces_and_n_of_m():
+    from glasscreen.fudge import check_state
+    t = {"Brannoc": (11, 18), "Wisp": (8, 12), "Tide goblin 1": (4, 7), "Tide goblin 2": (7, 7)}
+    got = check_state("Brannoc swings. Tide goblin 2, with only 5 hp, is slain.", t)
+    assert [(c.name, c.kind, c.said) for c in got] == [("Tide goblin 2", "hp", "5 HP"), ("Tide goblin 2", "down", "down")]
+    assert check_state("She's hurt badly, 8 of 12 hp left. Wisp grits her teeth.", t) == []
+    got = check_state("Wisp is hurt badly, 4 of 12 hp left.", t)
+    assert [(c.name, c.said) for c in got] == [("Wisp", "4 HP")]
+    # the second count in one sentence belongs to someone else
+    assert check_state("Both goblins live: goblin 1 at 4 hp, the mangled one at 2 hp.", t) == []
+
+
+def test_hp_before_a_kill_is_not_a_contradiction():
+    from glasscreen.fudge import check_state
+    assert check_state("Tide goblin 2, with only 5 hp, is slain.", {"Tide goblin 2": (0, 7)}) == []

@@ -174,9 +174,12 @@ def index() -> FileResponse:
     return FileResponse(PUBLIC / "index.html")
 
 
-@app.get("/{name}")
+@app.get("/{name:path}")
 def static(name: str) -> FileResponse:
-    p = (PUBLIC / name).resolve()
-    if p.parent != PUBLIC.resolve() or not p.is_file():
+    root = PUBLIC.resolve()
+    p = (root / name).resolve()
+    if not p.is_relative_to(root) or not p.is_file():
         raise HTTPException(404)
+    if p.suffix in (".woff2", ".webp", ".png", ".svg"):
+        return FileResponse(p, headers={"Cache-Control": "public, max-age=604800"})
     return FileResponse(p)

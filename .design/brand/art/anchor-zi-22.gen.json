@@ -1,0 +1,25 @@
+{
+  "ai_generated": true,
+  "provider": "local",
+  "model": "z_image_turbo_nvfp4.safetensors",
+  "subject": "a lighthouse Fresnel lens panel seen straight on: concentric stepped glass rings around a small bright lamp at the centre, the rings closer together toward the rim, one thin vertical metal bar running through the middle, the whole held in a heavy round iron frame with bolt heads around it",
+  "references": [],
+  "transparent": false,
+  "lock_palette": null,
+  "direction_file": ".design/brand/art-direction.md",
+  "prompt": "a lighthouse Fresnel lens panel seen straight on: concentric stepped glass rings around a small bright lamp at the centre, the rings closer together toward the rim, one thin vertical metal bar running through the middle, the whole held in a heavy round iron frame with bolt heads around it. Scratchboard illustration: fine white lines scratched out of a solid black board with a steel nib. One line weight throughout, crisp and even, like a nineteenth-century wood engraving printed in negative. Form is built only from parallel hatching and cross-hatching; lit surfaces are dense white hatching, shadow is left as solid black. White lines on pure black and nothing else: monochrome, no colour at all. One light source, a single lamp or beam inside or just beside the picture; the hatching is densest near the light and thins out into black. Glass is drawn as concentric stepped rings and fine horizontal prism lines; rock as broken contour hatching; timber as long straight grain lines. No people except, where asked, a hand; creatures are small and seen at a distance, faces never detailed. One subject, centred, surrounded by a wide margin of solid black; nothing touches the edges of the picture.",
+  "date": "2026-12-09T20:23:56",
+  "runner": "ComfyUI",
+  "mode": "zimage",
+  "text_encoder": "qwen_3_4b_fp8_mixed.safetensors",
+  "vae": "ae.safetensors",
+  "seed": 22,
+  "steps": 8,
+  "cfg": 1.0,
+  "negative": "",
+  "size": [
+    1024,
+    1024
+  ],
+  "seconds": 10.3
+}

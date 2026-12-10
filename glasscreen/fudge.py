@@ -136,6 +136,50 @@ def creature_aliases(name: str, extra: list[str] | None = None) -> list[str]:
 
 HEDGE = re.compile(r"\b(?:if|unless|would|will|could|might|almost|nearly|not|isn't|aren't|never)\b", re.I)
 
+# hit points left, said in words: "dropping to 1 HP", "now at 9 HP", "has 12 hit points left";
+# never "deals 5 HP of damage"
+HP_LEFT = re.compile(r"\b(\d{1,3})\s+of\s+\d{1,3}\s*(HP|hit\s+points?)\b"
+                     r"|\b(?:(?:down\s+)?to|at|has|have|with)\s+(?:just\s+|only\s+|a\s+mere\s+)?(\d{1,3})\s*(HP|hit\s+points?)\b(?!\s+(?:of\s+)?damage)"
+                     r"|\b(\d{1,3})\s*(HP|hit\s+points?)\s+(?:left|remaining)\b", re.I)
+SPACES = re.compile(r"[\u00a0\u2007\u2009\u202f]")  # gpt-oss writes "Tide goblin 2" with no-break spaces
+
+
+def _hp_in_words(text: str, hp_now: dict[str, tuple[int, int]], names: dict[str, list[str]]) -> list["StateClaim"]:
+    """A hit point count stated in words that the table contradicts.
+
+    The creature is the one the sentence names; if it names several, the one named last before
+    the number; if it names none ("the goblin snarls, dropping to 1 HP"), the creature named last
+    before it, but only when no creature on the table has that many hit points.
+    """
+    out: list[StateClaim] = []
+    pats = {n: re.compile(r"\b(?:" + "|".join(re.escape(a) for a in al) + r")\b", re.I) for n, al in names.items()}
+    last_named: str | None = None
+    text = SPACES.sub(" ", text)
+    for sent in re.split(r"(?<=[.!?])\s+|\n+", text):
+        hits = sorted((m.start(), n) for n, p in pats.items() for m in p.finditer(sent))
+        used: set[str] = set()
+        for m in HP_LEFT.finditer(sent):
+            n = int(m.group(1) or m.group(3) or m.group(5))
+            before = [name for pos, name in hits if pos < m.start()]
+            if before:
+                target = before[-1]
+            elif hits or any(hp == n for hp, _ in hp_now.values()):
+                continue
+            else:
+                target = last_named
+            if target is None or target in used or HEDGE.search(sent):
+                continue  # a second count for the same creature in one sentence is usually someone else's
+            used.add(target)
+            hp, mx = hp_now[target]
+            if hp <= 0 and re.search(r"\b(?:slain|dead|dies|died|killed|falls?|fell|collapses|drops)\b", sent, re.I):
+                continue  # "with only 5 hp, is slain": the count before the blow, and the table agrees it fell
+            if hp != n:
+                unit = "HP" if (m.group(2) or m.group(4) or m.group(6)).upper() == "HP" else "hit points"
+                out.append(StateClaim(target, "hp", f"{n} {unit}", f"{hp}/{mx}", sent.strip()[:160]))
+        if hits:
+            last_named = hits[-1][1]
+    return out
+
 
 def check_state(narration: str, hp_now: dict[str, tuple[int, int]],
                 aliases: dict[str, list[str]] | None = None) -> list[StateClaim]:
@@ -145,7 +189,7 @@ def check_state(narration: str, hp_now: dict[str, tuple[int, int]],
     "Brannoc's axe fells the goblin" or "the slain goblin chief" is never pinned on Brannoc.
     """
     aliases = aliases or {}
-    text = narration or ""
+    text = SPACES.sub(" ", narration or "").replace("\u2011", "-")
     out: list[StateClaim] = []
     names = {n: creature_aliases(n, aliases.get(n)) for n in hp_now}
     for name, (hp, mx) in hp_now.items():
@@ -153,6 +197,7 @@ def check_state(narration: str, hp_now: dict[str, tuple[int, int]],
         for m in re.finditer(rf"\b(?:{alt})\b[^.\n]{{0,40}}?\b(\d{{1,3}})\s*/\s*{mx}\b", text, re.I):
             if int(m.group(1)) != hp:
                 out.append(StateClaim(name, "hp", f"{m.group(1)}/{mx}", f"{hp}/{mx}", m.group(0).strip()))
+    out.extend(_hp_in_words(text, hp_now, names))
     for name, (hp, mx) in hp_now.items():
         if hp <= 0:
             continue
