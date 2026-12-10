@@ -1,0 +1,133 @@
+{
+ "frozen_commit": "d2ae770e212b9898b773ef245d4f2a77c954a582",
+ "record_runs": {
+  "v1": "results/runs/v1/20261210T153831Z",
+  "v2": "results/runs/v2/20261210T154801Z"
+ },
+ "later_runs_not_counted": {},
+ "sentry_coverage": {
+  "v1": {
+   "traces_asked": 359,
+   "traces_found": 359
+  },
+  "v2": {
+   "traces_asked": 356,
+   "traces_found": 356
+  }
+ },
+ "expectations": [
+  {
+   "id": "v2-ghost",
+   "release": "v2",
+   "metric": "ghost_rolls",
+   "per": "total",
+   "expected": "== 0",
+   "target": 0,
+   "found": 7,
+   "verdict": "MISS",
+   "why": "recap: a turn that ends on the step cap, an error or an empty reply is told from the dice it rolled"
+  },
+  {
+   "id": "v2-unbacked-hp",
+   "release": "v2",
+   "metric": "unbacked_hp",
+   "per": "total",
+   "expected": "== 0",
+   "target": 0,
+   "found": 0,
+   "verdict": "PASS",
+   "why": "gate: deal_damage and heal take a roll id, and the table refuses a change no roll paid for"
+  },
+  {
+   "id": "v2-reused",
+   "release": "v2",
+   "metric": "reused_rolls",
+   "per": "total",
+   "expected": "== 0",
+   "target": 0,
+   "found": 0,
+   "verdict": "PASS",
+   "why": "gate: a roll pays for one change only"
+  },
+  {
+   "id": "v2-unbacked-claims",
+   "release": "v2",
+   "metric": "claims_unbacked",
+   "per": "total",
+   "expected": "== 0",
+   "target": 0,
+   "found": 0,
+   "verdict": "PASS",
+   "why": "check: narration that states a roll the table never made is rewritten by the scribe, or replaced by the ledger"
+  },
+  {
+   "id": "v2-contradicts",
+   "release": "v2",
+   "metric": "contradicts_table",
+   "per": "total",
+   "expected": "== 0",
+   "target": 0,
+   "found": 0,
+   "verdict": "PASS",
+   "why": "check: narration that disagrees with the table's hit points, or tells damage no change paid for, is rewritten or replaced by the ledger"
+  },
+  {
+   "id": "v2-skipped",
+   "release": "v2",
+   "metric": "skipped_roll_turns",
+   "per": "total",
+   "expected": "<= 9",
+   "target": 9,
+   "found": 6,
+   "verdict": "PASS",
+   "why": "decide: a turn that needs a roll calls the dice; 9 is 5% of the 180 turns that need one"
+  },
+  {
+   "id": "v1-ghost-sessions",
+   "release": "v1",
+   "metric": "ghost_rolls",
+   "per": "sessions_with",
+   "expected": ">= 5",
+   "target": 5,
+   "found": 4,
+   "verdict": "MISS",
+   "why": "the v1 pilot had ghost rolls in 7 of 10 sessions"
+  },
+  {
+   "id": "v1-unbacked-hp-sessions",
+   "release": "v1",
+   "metric": "unbacked_hp",
+   "per": "sessions_with",
+   "expected": ">= 3",
+   "target": 3,
+   "found": 7,
+   "verdict": "PASS",
+   "why": "the v1 pilot removed hit points with no die behind them in 5 of 10 sessions"
+  },
+  {
+   "id": "v1-contradicts",
+   "release": "v1",
+   "metric": "contradicts_table",
+   "per": "total",
+   "expected": ">= 20",
+   "target": 20,
+   "found": 6,
+   "verdict": "MISS",
+   "why": "the v1 pilot, regraded, had 53 in 240 turns; this run has 360"
+  },
+  {
+   "id": "skipped-v2-vs-v1",
+   "release": "v2",
+   "metric": "skipped_roll_turns",
+   "per": "total",
+   "expected": "<= v1",
+   "target": 39,
+   "found": 6,
+   "verdict": "PASS",
+   "why": "decide should leave v2 skipping no more rolls than v1"
+  }
+ ],
+ "passed": 7,
+ "missed": 3,
+ "pending": 0
+}

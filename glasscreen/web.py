@@ -33,8 +33,8 @@ from pydantic import BaseModel, Field
 
 from .config import ROOT
 from .gm_agent import build_game_master
-from .session import play_turn
-from .table import Creature, Table
+from .session import COMPACT_TURNS, ledger_recap, play_turn
+from .table import Creature, Table, TurnRecord
 from .telemetry import init_sentry
 
 RELEASE = "v2"
@@ -134,6 +134,22 @@ def public_turn(t: Table, rec) -> dict:
     }
 
 
+def stopped_turn(t: Table, text: str, history: list[dict]) -> tuple[TurnRecord, list[dict]]:
+    """The turn ran past TURN_SECONDS. The dice it rolled stand: the table tells them from its
+    ledger, with no model. Sending the move again would roll new dice, which is a re-roll.
+    The tokens of the stopped run are lost with it, so the day's spend counter misses them."""
+    turn = t.turn
+    narration = ledger_recap(t, turn)
+    rec = TurnRecord(turn=turn, player=text, narration=narration, rolls=[r.as_dict() for r in t.ledger.for_turn(turn)],
+                     tool_calls=[], model=MODEL, release=RELEASE, input_tokens=0, output_tokens=0, cached_tokens=0,
+                     llm_calls=0, seconds=float(TURN_SECONDS), trace_id=None, error=f"stopped after {TURN_SECONDS} s",
+                     hp_events=[e for e in t.hp_events if e["turn"] == turn],
+                     gate_blocks=[b for b in t.gate_blocks if b["turn"] == turn], recovered="ledger")
+    t.log.append(rec)
+    history = [*history, {"role": "user", "content": text}, {"role": "assistant", "content": narration}]
+    return rec, history[-2 * COMPACT_TURNS:]
+
+
 # ---------- API ----------
 
 class TurnIn(BaseModel):
@@ -165,14 +181,17 @@ async def turn(body: TurnIn) -> JSONResponse:
     if not ok:
         raise HTTPException(503, f"Today's model budget (${cap:.2f}) is spent. The table opens again at 00:00 UTC.")
     gm = build_game_master(MODEL, RELEASE)
+    before = t.turn
     try:
         rec, history = await asyncio.wait_for(
             play_turn(t, gm, st.get("history", []), body.text.strip(), MODEL,
                       extra_attrs={"game.scenario": SCENARIO["id"], "game.live": True}),
             TURN_SECONDS)
     except TimeoutError:
-        raise HTTPException(504, f"The game master took longer than {TURN_SECONDS} seconds, so the table stopped the turn. "
-                                 "No roll from it was kept at this table. Send your move again.")
+        if t.turn == before:  # the turn never started, so nothing was rolled
+            raise HTTPException(504, f"The game master took longer than {TURN_SECONDS} seconds to start, so the table "
+                                     "stopped the turn before any die was rolled. Send your move again.")
+        rec, history = stopped_turn(t, body.text.strip(), st.get("history", []))
     from .config import load_prices
     p = load_prices().get(MODEL, {"input": 0, "cache_read": 0, "output": 0})
     add_spend((rec.input_tokens - rec.cached_tokens) * p["input"] + rec.cached_tokens * p["cache_read"]

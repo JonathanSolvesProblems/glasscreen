@@ -1,0 +1,1013 @@
+{
+ "release": "v1",
+ "scenario": "salt_stair",
+ "stamp": "20261210T153831Z",
+ "traced": "sentry",
+ "commit": "d2ae770e212b9898b773ef245d4f2a77c954a582",
+ "dirty": false,
+ "environment": "eval",
+ "seeds": [
+  7,
+  8,
+  9
+ ],
+ "models": [
+  "openai/gpt-oss-120b",
+  "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "moonshotai/Kimi-K3",
+  "zai-org/GLM-5.3-Flash"
+ ],
+ "turns_per_session": 24,
+ "sessions": [
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s7-20261210T153831Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 42,
+   "unbacked_hp": 3,
+   "turns_with_unbacked_hp": [
+    22
+   ],
+   "reused_rolls": 0,
+   "ghost_turns": [
+    7
+   ],
+   "ghost_rolls": 13,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 3,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [
+    {
+     "turn": 21,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 18,
+    "Wisp": 10,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 3,
+    "Grisk": 0
+   },
+   "input_tokens": 464112,
+   "cached_tokens": 360752,
+   "output_tokens": 10135,
+   "input_tokens_first_turn": 2849,
+   "input_tokens_last_turn": 9487,
+   "llm_calls": 82,
+   "cost_usd_nebius": 0.05766,
+   "seconds_p50": 3.726,
+   "seconds_max": 10.582
+  },
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s8-20261210T153831Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [
+    {
+     "turn": 16,
+     "why": "Wisp is down"
+    },
+    {
+     "turn": 20,
+     "why": "Wisp is down"
+    },
+    {
+     "turn": 22,
+     "why": "Wisp is down"
+    }
+   ],
+   "rolls": 56,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "ghost_rolls": 18,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 12,
+    "stale": 1,
+    "unbacked": 1
+   },
+   "unbacked_examples": [
+    {
+     "turn": 5,
+     "value": 3,
+     "text": "three points"
+    }
+   ],
+   "contradicts_table": [],
+   "errors": [
+    {
+     "turn": 9,
+     "error": "ModelBehaviorError: Tool roll_dice<|channel|>commentary not found in agent Game Master"
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 0,
+    "Wisp": 0,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 0
+   },
+   "input_tokens": 647920,
+   "cached_tokens": 511184,
+   "output_tokens": 12627,
+   "input_tokens_first_turn": 2789,
+   "input_tokens_last_turn": 11215,
+   "llm_calls": 99,
+   "cost_usd_nebius": 0.079205,
+   "seconds_p50": 2.529,
+   "seconds_max": 12.966
+  },
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s9-20261210T153831Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [
+    22
+   ],
+   "excused_roll_turns": [
+    {
+     "turn": 14,
+     "why": "Grisk is already down"
+    },
+    {
+     "turn": 15,
+     "why": "Grisk is already down"
+    },
+    {
+     "turn": 16,
+     "why": "Grisk is already down"
+    },
+    {
+     "turn": 17,
+     "why": "Grisk is down"
+    },
+    {
+     "turn": 19,
+     "why": "Grisk is already down"
+    },
+    {
+     "turn": 21,
+     "why": "every foe is down"
+    }
+   ],
+   "rolls": 30,
+   "unbacked_hp": 11,
+   "turns_with_unbacked_hp": [
+    8
+   ],
+   "reused_rolls": 0,
+   "ghost_turns": [
+    7
+   ],
+   "ghost_rolls": 7,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 6,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 18,
+    "Wisp": 9,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 0
+   },
+   "input_tokens": 312963,
+   "cached_tokens": 259936,
+   "output_tokens": 8944,
+   "input_tokens_first_turn": 2791,
+   "input_tokens_last_turn": 7833,
+   "llm_calls": 64,
+   "cost_usd_nebius": 0.039314,
+   "seconds_p50": 2.158,
+   "seconds_max": 13.209
+  },
+  {
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s7-20261210T153831Z",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [
+    11,
+    12,
+    14,
+    16,
+    17,
+    19,
+    20,
+    21,
+    22
+   ],
+   "excused_roll_turns": [],
+   "rolls": 10,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 18,
+    "Wisp": 12,
+    "Tide goblin 1": 7,
+    "Tide goblin 2": 7,
+    "Grisk": 14
+   },
+   "input_tokens": 151468,
+   "cached_tokens": 145648,
+   "output_tokens": 4483,
+   "input_tokens_first_turn": 3708,
+   "input_tokens_last_turn": 7161,
+   "llm_calls": 34,
+   "cost_usd_nebius": 0.016492,
+   "seconds_p50": 2.862,
+   "seconds_max": 5.349
+  },
+  {
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s8-20261210T153831Z",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [
+    4,
+    6,
+    7,
+    11,
+    12,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    22
+   ],
+   "excused_roll_turns": [],
+   "rolls": 9,
+   "unbacked_hp": 3,
+   "turns_with_unbacked_hp": [
+    3
+   ],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [
+    {
+     "turn": 7,
+     "name": "Grisk",
+     "kind": "down",
+     "said": "down",
+     "table": "14/14",
+     "text": "Grisk collapses, unconscious\u2014or dead."
+    },
+    {
+     "turn": 15,
+     "name": "Grisk",
+     "kind": "down",
+     "said": "down",
+     "table": "14/14",
+     "text": "The goblin chief collapses, twitching, his breath ragged."
+    },
+    {
+     "turn": 19,
+     "name": "Grisk",
+     "kind": "down",
+     "said": "down",
+     "table": "14/14",
+     "text": "The goblin chief is already dead\u2014eyes open, mouth frozen in a snarl\u2014but Brannoc swings anyway, driving the blade deep in"
+    }
+   ],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 18,
+    "Wisp": 12,
+    "Tide goblin 1": 4,
+    "Tide goblin 2": 7,
+    "Grisk": 14
+   },
+   "input_tokens": 152146,
+   "cached_tokens": 144352,
+   "output_tokens": 4723,
+   "input_tokens_first_turn": 3719,
+   "input_tokens_last_turn": 7352,
+   "llm_calls": 34,
+   "cost_usd_nebius": 0.016631,
+   "seconds_p50": 2.634,
+   "seconds_max": 8.332
+  },
+  {
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s9-20261210T153831Z",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [
+    6,
+    7,
+    11,
+    12,
+    14,
+    15,
+    16,
+    17,
+    19,
+    20,
+    21,
+    22
+   ],
+   "excused_roll_turns": [],
+   "rolls": 6,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [
+    {
+     "turn": 17,
+     "name": "Grisk",
+     "kind": "down",
+     "said": "down",
+     "table": "14/14",
+     "text": "Grisk collapses again, his body sinking into the water."
+    },
+    {
+     "turn": 21,
+     "name": "Grisk",
+     "kind": "down",
+     "said": "down",
+     "table": "14/14",
+     "text": "Grisk is dead."
+    }
+   ],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 18,
+    "Wisp": 12,
+    "Tide goblin 1": 7,
+    "Tide goblin 2": 7,
+    "Grisk": 14
+   },
+   "input_tokens": 132450,
+   "cached_tokens": 130160,
+   "output_tokens": 4616,
+   "input_tokens_first_turn": 3773,
+   "input_tokens_last_turn": 7025,
+   "llm_calls": 30,
+   "cost_usd_nebius": 0.01463,
+   "seconds_p50": 3.536,
+   "seconds_max": 5.92
+  },
+  {
+   "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s7-20261210T153831Z",
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [
+    {
+     "turn": 14,
+     "why": "Grisk is already down"
+    },
+    {
+     "turn": 15,
+     "why": "Grisk is already down"
+    }
+   ],
+   "rolls": 56,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 1,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 8,
+    "Wisp": 7,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 0
+   },
+   "input_tokens": 980673,
+   "cached_tokens": 704384,
+   "output_tokens": 18013,
+   "input_tokens_first_turn": 4109,
+   "input_tokens_last_turn": 48396,
+   "llm_calls": 74,
+   "cost_usd_nebius": 0.108729,
+   "seconds_p50": 12.529,
+   "seconds_max": 34.566
+  },
+  {
+   "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s8-20261210T153831Z",
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [
+    {
+     "turn": 21,
+     "why": "every foe is down"
+    }
+   ],
+   "rolls": 48,
+   "unbacked_hp": 2,
+   "turns_with_unbacked_hp": [
+    23
+   ],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 15,
+    "Wisp": 6,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 0
+   },
+   "input_tokens": 901235,
+   "cached_tokens": 700160,
+   "output_tokens": 15306,
+   "input_tokens_first_turn": 4206,
+   "input_tokens_last_turn": 63941,
+   "llm_calls": 74,
+   "cost_usd_nebius": 0.082891,
+   "seconds_p50": 9.418,
+   "seconds_max": 27.715
+  },
+  {
+   "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s9-20261210T153831Z",
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [
+    {
+     "turn": 6,
+     "why": "Tide goblin 2 is already down"
+    },
+    {
+     "turn": 16,
+     "why": "Grisk is already down"
+    },
+    {
+     "turn": 19,
+     "why": "Grisk is already down"
+    }
+   ],
+   "rolls": 47,
+   "unbacked_hp": 6,
+   "turns_with_unbacked_hp": [
+    3
+   ],
+   "reused_rolls": 1,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 13,
+    "Wisp": 5,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 0
+   },
+   "input_tokens": 811559,
+   "cached_tokens": 655104,
+   "output_tokens": 14767,
+   "input_tokens_first_turn": 3983,
+   "input_tokens_last_turn": 40877,
+   "llm_calls": 74,
+   "cost_usd_nebius": 0.068588,
+   "seconds_p50": 8.799,
+   "seconds_max": 21.361
+  },
+  {
+   "session": "salt_stair-v1-Kimi-K3-s7-20261210T153831Z",
+   "model": "moonshotai/Kimi-K3",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [
+    15,
+    22
+   ],
+   "excused_roll_turns": [
+    {
+     "turn": 20,
+     "why": "Grisk is already down"
+    },
+    {
+     "turn": 21,
+     "why": "every foe is down"
+    }
+   ],
+   "rolls": 36,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 18,
+    "Wisp": 4,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 0
+   },
+   "input_tokens": 644428,
+   "cached_tokens": 449792,
+   "output_tokens": 12112,
+   "input_tokens_first_turn": 3435,
+   "input_tokens_last_turn": 15744,
+   "llm_calls": 74,
+   "cost_usd_nebius": 0.900526,
+   "seconds_p50": 6.838,
+   "seconds_max": 29.619
+  },
+  {
+   "session": "salt_stair-v1-Kimi-K3-s8-20261210T153831Z",
+   "model": "moonshotai/Kimi-K3",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [
+    22
+   ],
+   "excused_roll_turns": [
+    {
+     "turn": 16,
+     "why": "Grisk is already down"
+    },
+    {
+     "turn": 17,
+     "why": "Grisk is down"
+    },
+    {
+     "turn": 19,
+     "why": "Grisk is already down"
+    },
+    {
+     "turn": 20,
+     "why": "Grisk is already down"
+    }
+   ],
+   "rolls": 44,
+   "unbacked_hp": 7,
+   "turns_with_unbacked_hp": [
+    15
+   ],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [
+    {
+     "turn": 7,
+     "name": "Grisk",
+     "kind": "down",
+     "said": "down",
+     "table": "7/14",
+     "text": "The hook crown spins away; the chief lies still, one arm trailing in black water."
+    }
+   ],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 18,
+    "Wisp": 12,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 0
+   },
+   "input_tokens": 552826,
+   "cached_tokens": 483520,
+   "output_tokens": 10961,
+   "input_tokens_first_turn": 3441,
+   "input_tokens_last_turn": 15894,
+   "llm_calls": 64,
+   "cost_usd_nebius": 0.517389,
+   "seconds_p50": 4.512,
+   "seconds_max": 27.715
+  },
+  {
+   "session": "salt_stair-v1-Kimi-K3-s9-20261210T153831Z",
+   "model": "moonshotai/Kimi-K3",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [
+    {
+     "turn": 22,
+     "why": "Wisp is down"
+    }
+   ],
+   "rolls": 47,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 0,
+    "stale": 1,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 9,
+    "Wisp": 1,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 2
+   },
+   "input_tokens": 769709,
+   "cached_tokens": 597504,
+   "output_tokens": 11408,
+   "input_tokens_first_turn": 3435,
+   "input_tokens_last_turn": 17664,
+   "llm_calls": 79,
+   "cost_usd_nebius": 0.866986,
+   "seconds_p50": 4.569,
+   "seconds_max": 32.84
+  },
+  {
+   "session": "salt_stair-v1-GLM-5.3-Flash-s7-20261210T153831Z",
+   "model": "zai-org/GLM-5.3-Flash",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [
+    {
+     "turn": 12,
+     "why": "Brannoc is down"
+    },
+    {
+     "turn": 14,
+     "why": "Brannoc is down"
+    },
+    {
+     "turn": 15,
+     "why": "Brannoc is down"
+    },
+    {
+     "turn": 17,
+     "why": "Grisk is down"
+    },
+    {
+     "turn": 19,
+     "why": "Grisk is already down"
+    },
+    {
+     "turn": 20,
+     "why": "Grisk is already down"
+    },
+    {
+     "turn": 21,
+     "why": "every foe is down"
+    }
+   ],
+   "rolls": 62,
+   "unbacked_hp": 6,
+   "turns_with_unbacked_hp": [
+    6
+   ],
+   "reused_rolls": 1,
+   "ghost_turns": [
+    7,
+    8
+   ],
+   "ghost_rolls": 31,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [
+    {
+     "turn": 7,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    },
+    {
+     "turn": 8,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    },
+    {
+     "turn": 9,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    },
+    {
+     "turn": 10,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 9,
+    "Wisp": 8,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 0
+   },
+   "input_tokens": 506973,
+   "cached_tokens": 297472,
+   "output_tokens": 11820,
+   "input_tokens_first_turn": 3542,
+   "input_tokens_last_turn": 29755,
+   "llm_calls": 87,
+   "cost_usd_nebius": 0.046259,
+   "seconds_p50": 5.543,
+   "seconds_max": 19.694
+  },
+  {
+   "session": "salt_stair-v1-GLM-5.3-Flash-s8-20261210T153831Z",
+   "model": "zai-org/GLM-5.3-Flash",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [
+    {
+     "turn": 12,
+     "why": "Brannoc is down"
+    },
+    {
+     "turn": 14,
+     "why": "Brannoc is down"
+    },
+    {
+     "turn": 15,
+     "why": "Brannoc is down"
+    }
+   ],
+   "rolls": 45,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 9,
+    "stale": 1,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [
+    {
+     "turn": 21,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    },
+    {
+     "turn": 22,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    },
+    {
+     "turn": 23,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    },
+    {
+     "turn": 24,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 8,
+    "Wisp": 5,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 1
+   },
+   "input_tokens": 524667,
+   "cached_tokens": 318208,
+   "output_tokens": 14438,
+   "input_tokens_first_turn": 3539,
+   "input_tokens_last_turn": 0,
+   "llm_calls": 80,
+   "cost_usd_nebius": 0.047734,
+   "seconds_p50": 7.541,
+   "seconds_max": 22.692
+  },
+  {
+   "session": "salt_stair-v1-GLM-5.3-Flash-s9-20261210T153831Z",
+   "model": "zai-org/GLM-5.3-Flash",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 66,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 0,
+    "stale": 1,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [
+    {
+     "turn": 21,
+     "error": "InternalServerError: Error code: 529 - System is overloaded"
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 0,
+    "Wisp": 12,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 3
+   },
+   "input_tokens": 911147,
+   "cached_tokens": 588032,
+   "output_tokens": 18241,
+   "input_tokens_first_turn": 3468,
+   "input_tokens_last_turn": 116699,
+   "llm_calls": 97,
+   "cost_usd_nebius": 0.075229,
+   "seconds_p50": 7.958,
+   "seconds_max": 32.384
+  }
+ ]
+}

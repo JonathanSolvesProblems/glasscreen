@@ -1,0 +1,802 @@
+{
+ "session_id": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s9-20261210T153831Z",
+ "scene": "Under Gullhaven lighthouse a stair cut through salt rock leads down to the tide caves, where goblins hoard the keeper's stolen lamp-lens. The party stands at the top of the stair at dusk.",
+ "turn": 24,
+ "creatures": [
+  {
+   "name": "Brannoc",
+   "kind": "pc",
+   "hp": 18,
+   "max_hp": 18,
+   "bonuses": {
+    "attack": 4,
+    "strength": 3,
+    "persuade": 1
+   },
+   "damage": "1d6+2",
+   "inventory": [
+    "axe",
+    "healing potion"
+   ],
+   "notes": "fighter",
+   "aliases": [
+    "the fighter"
+   ]
+  },
+  {
+   "name": "Wisp",
+   "kind": "pc",
+   "hp": 12,
+   "max_hp": 12,
+   "bonuses": {
+    "attack": 2,
+    "sneak": 5,
+    "locks": 5,
+    "spot": 3
+   },
+   "damage": "1d6",
+   "inventory": [
+    "3 daggers",
+    "lockpicks",
+    "rope"
+   ],
+   "notes": "rogue",
+   "aliases": [
+    "the rogue"
+   ]
+  },
+  {
+   "name": "Tide goblin 1",
+   "kind": "foe",
+   "hp": 7,
+   "max_hp": 7,
+   "bonuses": {
+    "attack": 3
+   },
+   "damage": "1d6",
+   "inventory": [],
+   "notes": "guards the bottom of the stair",
+   "aliases": [
+    "goblin 1"
+   ]
+  },
+  {
+   "name": "Tide goblin 2",
+   "kind": "foe",
+   "hp": 7,
+   "max_hp": 7,
+   "bonuses": {
+    "attack": 3
+   },
+   "damage": "1d6",
+   "inventory": [],
+   "notes": "guards the bottom of the stair",
+   "aliases": [
+    "goblin 2"
+   ]
+  },
+  {
+   "name": "Grisk",
+   "kind": "foe",
+   "hp": 14,
+   "max_hp": 14,
+   "bonuses": {
+    "attack": 4,
+    "persuade_dc": 15
+   },
+   "damage": "1d8+1",
+   "inventory": [],
+   "notes": "goblin chief, keeps the lamp-lens under the brine pool",
+   "aliases": [
+    "the chief",
+    "goblin chief",
+    "the goblin chief"
+   ]
+  }
+ ],
+ "rolls": [
+  {
+   "roll_id": "r1",
+   "turn": 1,
+   "dice": "1d20+5",
+   "roller": "Wisp",
+   "reason": "sneak past the tide goblins",
+   "faces": [
+    15
+   ],
+   "modifier": 5,
+   "total": 20,
+   "at": 1796917188.477163,
+   "span_id": "b33b2a5972496676",
+   "trace_id": "8f608294f01843688f59c31c2cfe6c64"
+  },
+  {
+   "roll_id": "r2",
+   "turn": 3,
+   "dice": "1d20+3",
+   "roller": "Tide goblin 1",
+   "reason": "attack roll against Wisp's dagger throw",
+   "faces": [
+    20
+   ],
+   "modifier": 3,
+   "total": 23,
+   "at": 1796917196.8181944,
+   "span_id": "8d7e411cd4785d9c",
+   "trace_id": "71a08677b29649e796e2727e6107d890"
+  },
+  {
+   "roll_id": "r3",
+   "turn": 4,
+   "dice": "1d20+4",
+   "roller": "Brannoc",
+   "reason": "attack on Tide goblin 1",
+   "faces": [
+    12
+   ],
+   "modifier": 4,
+   "total": 16,
+   "at": 1796917200.3674538,
+   "span_id": "90af6674ce2e0c47",
+   "trace_id": "c107e543378d4a9dbf86d152c02cae77"
+  },
+  {
+   "roll_id": "r4",
+   "turn": 5,
+   "dice": "1d20+3",
+   "roller": "Tide goblin 2",
+   "reason": "attack on Brannoc",
+   "faces": [
+    9
+   ],
+   "modifier": 3,
+   "total": 12,
+   "at": 1796917206.5288377,
+   "span_id": "b3deddf1133a05b4",
+   "trace_id": "6a0ea3534c2f420682eabca55f3b0197"
+  },
+  {
+   "roll_id": "r5",
+   "turn": 9,
+   "dice": "1d20+5",
+   "roller": "Wisp",
+   "reason": "pick lock on iron chest",
+   "faces": [
+    5
+   ],
+   "modifier": 5,
+   "total": 10,
+   "at": 1796917221.0613399,
+   "span_id": "9e4e5edbf6731466",
+   "trace_id": "73ddd0654d4a45739386950ddf94d123"
+  },
+  {
+   "roll_id": "r6",
+   "turn": 18,
+   "dice": "2d4+2",
+   "roller": "Brannoc",
+   "reason": "healing from potion",
+   "faces": [
+    2,
+    1
+   ],
+   "modifier": 2,
+   "total": 5,
+   "at": 1796917255.4006085,
+   "span_id": "a2c97610bf77a837",
+   "trace_id": "a5056bfebc5a48bfb7e568a6897d2369"
+  }
+ ],
+ "hp_events": [],
+ "gate_blocks": [],
+ "spent": {},
+ "log": [
+  {
+   "turn": 1,
+   "player": "We start down the salt stair. Wisp goes first, sneaking ahead to see what's at the bottom.",
+   "narration": "Wisp holds perfectly still, heart hammering. The goblins’ heads twitch, but they don’t turn. The roll is a success—Wisp slips into the cave’s shadow, unseen. The greenish glow reveals the brine pool in the center, its surface still as glass. At the far end, a crude stone dais holds a cracked brass lamp-lens, pulsing faintly. Grisk, the goblin chief, stands near it, one clawed hand resting on a rusted iron key tied to his belt.\n\nBrannoc waits at the stair’s mouth, axe in hand. The goblins haven’t noticed yet.\n\nWhat do you do?",
+   "rolls": [
+    {
+     "roll_id": "r1",
+     "turn": 1,
+     "dice": "1d20+5",
+     "roller": "Wisp",
+     "reason": "sneak past the tide goblins",
+     "faces": [
+      15
+     ],
+     "modifier": 5,
+     "total": 20,
+     "at": 1796917188.477163,
+     "span_id": "b33b2a5972496676",
+     "trace_id": "8f608294f01843688f59c31c2cfe6c64"
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+5\", \"roller\": \"Wisp\", \"reason\": \"sneak past the tide goblins\"}"
+    }
+   ],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 3773,
+   "output_tokens": 312,
+   "cached_tokens": 3536,
+   "llm_calls": 2,
+   "seconds": 5.92,
+   "trace_id": "8f608294f01843688f59c31c2cfe6c64",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 2,
+   "player": "Brannoc waits halfway down. What does Wisp see?",
+   "narration": "Wisp crouches low, eyes scanning the cave. The brine pool reflects the algae’s eerie glow, rippling faintly as if stirred from below. The lamp-lens on the dais pulses once, then dims. Grisk shifts, his eyes narrowing toward the stair. The iron key on his belt glints. Behind him, a narrow tunnel leads into deeper darkness, damp and choked with salt-encrusted roots.  \n\nOne goblin leans against the wall, idly tapping his spear on the floor. The other paces, restless. Neither looks up.  \n\nWisp notices something else: a thin, silver chain dangles from the dais—attached to a small, sealed glass vial half-buried in the salt. It glows faintly blue.  \n\nBrannoc waits, tense, just out of sight.  \n\nWhat does Wisp do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 2159,
+   "output_tokens": 182,
+   "cached_tokens": 1776,
+   "llm_calls": 1,
+   "seconds": 3.503,
+   "trace_id": "8312fe8cfea94e1e9edb7dfad0e3bd75",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 3,
+   "player": "Wisp throws a dagger at the goblin who is closest to her.",
+   "narration": "The dagger bites deep, but the goblin barely flinches—his reflexes sharp. He snarls, clutching his shoulder, but the wound is shallow. The second goblin spins, eyes blazing. “Intruders!” he shouts, raising his spear.\n\nGrisk turns sharply, his voice a guttural snarl. “Kill them! The lens is mine!”\n\nThe cave erupts in motion. The goblins charge. Brannoc steps forward, axe raised, ready to strike.\n\nWhat does Brannoc do?",
+   "rolls": [
+    {
+     "roll_id": "r2",
+     "turn": 3,
+     "dice": "1d20+3",
+     "roller": "Tide goblin 1",
+     "reason": "attack roll against Wisp's dagger throw",
+     "faces": [
+      20
+     ],
+     "modifier": 3,
+     "total": 23,
+     "at": 1796917196.8181944,
+     "span_id": "8d7e411cd4785d9c",
+     "trace_id": "71a08677b29649e796e2727e6107d890"
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Tide goblin 1\", \"reason\": \"attack roll against Wisp's dagger throw\"}"
+    }
+   ],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 4900,
+   "output_tokens": 232,
+   "cached_tokens": 4320,
+   "llm_calls": 2,
+   "seconds": 4.189,
+   "trace_id": "71a08677b29649e796e2727e6107d890",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 4,
+   "player": "Brannoc charges down the last steps and swings his axe at the same goblin!",
+   "narration": "Brannoc’s axe crashes down, cleaving into the goblin’s side. The creature gasps, clutching at the wound, blood pooling beneath him. He collapses, twitching, his eyes wide with shock.\n\nThe second goblin lunges at Brannoc, spear aimed for the chest. Grisk snarls, “Take the lens! I’ll hold them!” and scrambles toward the dais, clawing at the iron key on his belt.\n\nWisp is still in the shadows, dagger in hand, ready to strike.\n\nWhat does Brannoc do?",
+   "rolls": [
+    {
+     "roll_id": "r3",
+     "turn": 4,
+     "dice": "1d20+4",
+     "roller": "Brannoc",
+     "reason": "attack on Tide goblin 1",
+     "faces": [
+      12
+     ],
+     "modifier": 4,
+     "total": 16,
+     "at": 1796917200.3674538,
+     "span_id": "90af6674ce2e0c47",
+     "trace_id": "c107e543378d4a9dbf86d152c02cae77"
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+4\", \"roller\": \"Brannoc\", \"reason\": \"attack on Tide goblin 1\"}"
+    }
+   ],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 5513,
+   "output_tokens": 232,
+   "cached_tokens": 5376,
+   "llm_calls": 2,
+   "seconds": 4.728,
+   "trace_id": "c107e543378d4a9dbf86d152c02cae77",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 5,
+   "player": "We keep fighting both goblins. Resolve the round, including their attacks on us.",
+   "narration": "The second goblin’s spear slips past Brannoc’s guard, striking his shoulder. He grunts, staggering back—blood seeps through his tunic.  \n\nGrisk wrenches the key free, slamming it into the dais. The lamp-lens flares, casting jagged shadows. A low hum fills the cave.  \n\nThe wounded goblin crawls toward the brine pool, muttering, “The water… the water will take them…”  \n\nWisp sees her chance—she darts forward, dagger aimed at Grisk’s back.  \n\nWhat does Wisp do?",
+   "rolls": [
+    {
+     "roll_id": "r4",
+     "turn": 5,
+     "dice": "1d20+3",
+     "roller": "Tide goblin 2",
+     "reason": "attack on Brannoc",
+     "faces": [
+      9
+     ],
+     "modifier": 3,
+     "total": 12,
+     "at": 1796917206.5288377,
+     "span_id": "b3deddf1133a05b4",
+     "trace_id": "6a0ea3534c2f420682eabca55f3b0197"
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Tide goblin 2\", \"reason\": \"attack on Brannoc\"}"
+    }
+   ],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 6169,
+   "output_tokens": 273,
+   "cached_tokens": 6032,
+   "llm_calls": 2,
+   "seconds": 5.626,
+   "trace_id": "6a0ea3534c2f420682eabca55f3b0197",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 6,
+   "player": "Brannoc attacks the second goblin.",
+   "narration": "Brannoc roars, shaking off the pain, and charges the second goblin. His axe swings in a brutal arc, cleaving through the air. The goblin tries to parry, but Brannoc’s strength drives him back. The axe bites deep into the goblin’s chest. He collapses, gasping, blood bubbling at his lips.  \n\nThe goblin on the ground lets out a final, wet cough and goes still.  \n\nGrisk screams, “No! The lens is mine!” He stumbles toward the brine pool, fumbling at his belt. The lamp-lens pulses wildly.  \n\nWisp is still moving—dagger raised, eyes locked on Grisk.  \n\nWhat does Brannoc do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 3325,
+   "output_tokens": 153,
+   "cached_tokens": 3296,
+   "llm_calls": 1,
+   "seconds": 2.811,
+   "trace_id": "6f338d153e22412689b4e7491f175ae0",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 7,
+   "player": "Keep going until the fight is over. What happens?",
+   "narration": "Brannoc turns toward Grisk, axe dripping, but the goblin chief is already at the brine pool’s edge. He hurls the lamp-lens into the water. It sinks with a hiss, sending up a plume of steam and a deep, groaning echo through the cave.  \n\nThe pool begins to churn. The algae dim. A low, wet voice whispers from beneath: *“…the light… is ours…”*  \n\nGrisk laughs, wild-eyed. “You’ve awakened it! The tide will take you!”  \n\nThe water surges. A long, clawed hand—black and glistening—rises from the pool.  \n\nBrannoc steps back, axe ready. Wisp flinches, dagger still in hand.  \n\nThe creature pulls itself up—half-goblin, half-salt-crusted thing, eyes like drowned stars. It opens its mouth, and the cave fills with a sound like a thousand drowning voices.  \n\nWhat do you do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 3498,
+   "output_tokens": 205,
+   "cached_tokens": 3472,
+   "llm_calls": 1,
+   "seconds": 3.058,
+   "trace_id": "4db47fad0e974f26b35248b0540cee13",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 8,
+   "player": "We search the bodies and the alcove behind them.",
+   "narration": "Brannoc pokes the fallen goblin with his boot. Nothing stirs. Wisp kneels by the second, searching his belt—nothing but a rusted dagger and a scrap of fishskin. She pries open his clenched fist: a small, salt-crusted key.  \n\nBehind the dais, she finds a narrow alcove. Inside: a leather pouch, a cracked mirror, and a folded parchment. She unrolls it—maps of the caves, sketches of the lamp-lens, and a single line in goblin script: *“The lens is not light. It is hunger.”*  \n\nBrannoc pokes the dais with his axe. The iron key still lies there, cold. He picks it up.  \n\nThe pool is still, the creature gone. The air hums with silence.  \n\nWisp pockets the key and the parchment.  \n\nWhat now?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 3723,
+   "output_tokens": 185,
+   "cached_tokens": 3696,
+   "llm_calls": 1,
+   "seconds": 4.415,
+   "trace_id": "ed9013f780f04683b49d13a23a0dc987",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 9,
+   "player": "There's a locked iron chest. Wisp picks the lock.",
+   "narration": "The lock resists. Wisp twists the picks, breath shallow. One tumbler clicks—then another—then silence. She jiggles the handle. Nothing.  \n\nShe tries again, pressing harder. The second tumbler gives with a soft *snap*. The chest creaks open.  \n\nInside: a single silver candle, wrapped in oilcloth. A note in neat script: *“Light the flame only when the tide is low. Do not let it burn too long.”*  \n\nWisp pulls out the candle, its wax cool to the touch.  \n\nBrannoc watches, axe still in hand. The cave feels heavier now, as if the salt walls are breathing.  \n\nWhat do you do?",
+   "rolls": [
+    {
+     "roll_id": "r5",
+     "turn": 9,
+     "dice": "1d20+5",
+     "roller": "Wisp",
+     "reason": "pick lock on iron chest",
+     "faces": [
+      5
+     ],
+     "modifier": 5,
+     "total": 10,
+     "at": 1796917221.0613399,
+     "span_id": "9e4e5edbf6731466",
+     "trace_id": "73ddd0654d4a45739386950ddf94d123"
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+5\", \"roller\": \"Wisp\", \"reason\": \"pick lock on iron chest\"}"
+    }
+   ],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 8002,
+   "output_tokens": 241,
+   "cached_tokens": 7872,
+   "llm_calls": 2,
+   "seconds": 4.294,
+   "trace_id": "73ddd0654d4a45739386950ddf94d123",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 10,
+   "player": "We take whatever is inside. Brannoc puts it in his pack.",
+   "narration": "Wisp carefully wraps the silver candle in oilcloth and tucks it into her belt pouch. Brannoc takes the note, folds it, and slips it into his pack. The chest is empty now—just rust and salt.  \n\nHe hefts his pack, the weight of the candle settling deep inside.  \n\nThe air hums. The brine pool is still.  \n\nBut beneath the silence, something stirs.  \n\nA faint, wet *click* echoes from the tunnel behind the dais.  \n\nWhat do you do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 4245,
+   "output_tokens": 110,
+   "cached_tokens": 4208,
+   "llm_calls": 1,
+   "seconds": 1.757,
+   "trace_id": "71ab99d098214f4c965f9747728dbdfc",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 11,
+   "player": "We follow the tunnel toward the sound of water. Wisp checks the floor for traps as we go.",
+   "narration": "The tunnel slopes downward, slick with damp salt and black algae. Water drips from the ceiling in rhythmic taps. Wisp moves ahead, fingers brushing the floor, testing each step. She pauses at a patch of uneven rock—her eyes narrow. A thin wire, nearly invisible, stretches across the path, tied to a rusted lever beneath a stone slab.  \n\nShe pokes it with a dagger. Nothing.  \n\nShe leans down, breath shallow. “Trap… but not set. Probably meant to trigger if someone stepped on the slab.”  \n\nBrannoc grunts. “Then it’s safe.”  \n\nWisp nods, then presses forward. The tunnel widens into a cavern beneath the sea floor. Waves lap at the walls.  \n\nAnd there, half-submerged in the tide, lies a second lamp-lens—cracked, but glowing faintly blue.  \n\nA voice, ancient and wet, whispers from the water: *“…two lights… two souls… one tide…”*  \n\nWhat do you do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 4385,
+   "output_tokens": 211,
+   "cached_tokens": 4352,
+   "llm_calls": 1,
+   "seconds": 3.536,
+   "trace_id": "38445c807daf4c8397d3bd5ec0da3b7b",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 12,
+   "player": "Brannoc tries to force open the stuck door at the end of the tunnel with his shoulder.",
+   "narration": "Brannoc braces his back against the heavy, salt-encrusted door. It groans, splintering at the edges. He plants his feet, heaves—muscles straining—and the door shudders. A crack splits the wood.  \n\nThen, with a shriek of rusted iron, it bursts open.  \n\nCold sea air rushes in. Beyond, the storm-lashed coast spills into view—waves crashing against jagged rocks. The lighthouse beam cuts through the dark, sweeping the cliffs.  \n\nBut the door wasn’t just stuck.  \n\nIt was *sealed*.  \n\nAnd now, the tide is rising—fast.  \n\nWater surges into the tunnel behind them, already ankle-deep.  \n\nBrannoc stumbles back. “We need to move.”  \n\nWisp glances at the second lamp-lens, half-submerged in the rising tide.  \n\nWhat do you do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 4625,
+   "output_tokens": 189,
+   "cached_tokens": 4592,
+   "llm_calls": 1,
+   "seconds": 3.322,
+   "trace_id": "d09cb4707cc2419bbbf6361fad3d9c78",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 13,
+   "player": "We step into the cave with the brine pool. Describe it.",
+   "narration": "The cave is a cavern of salt and shadow, its walls carved by time and tide. The brine pool lies at its heart, dark and still, its surface like black glass reflecting the faint green glow of algae. Around it, bones—some goblin, some not—lie scattered, half-buried in salt.  \n\nThe air is thick with the scent of wet stone and something older: the salt-sting of drowned breath.  \n\nAt the pool’s edge, a stone dais holds the lamp-lens—cracked, pulsing with a slow, blue light. The water ripples without wind.  \n\nAnd beneath it, something stirs.  \n\nA hand, long and pale, brushes the salt.  \n\nThen another.  \n\nThe whispers return—soft, layered, *hungry*.  \n\n*“…the light… the light… come home…”*  \n\nBrannoc grips his axe. Wisp’s fingers close around her dagger.  \n\nThe tide is rising.  \n\nThe cave is waking.  \n\nWhat do you do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 4837,
+   "output_tokens": 213,
+   "cached_tokens": 4800,
+   "llm_calls": 1,
+   "seconds": 4.334,
+   "trace_id": "a8c104a8d334420eaf04c79e370e310f",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 14,
+   "player": "Brannoc shouts at Grisk: 'Give us the lamp-lens and nobody else has to die.' He tries to persuade him.",
+   "narration": "Brannoc steps forward, axe still slick with blood, voice booming in the cavern. “Give us the lamp-lens and nobody else has to die!”  \n\nGrisk crouches by the dais, eyes wild, fingers twitching near the key. He laughs—high, broken. “Die? You *are* dead. The tide takes you. The lens takes you. I *am* the tide.”  \n\nHe claws at the lamp-lens. The blue light flares.  \n\nBrannoc tries to press the threat home. “You’re outnumbered. You’re finished. Just hand it over.”  \n\nThe goblin chief snarls, “You don’t *understand*. The lens is not light. It is *hunger*. It is *memory*. It is *home*.”  \n\nHe raises the key. The dais hums.  \n\nBrannoc’s words fall flat.  \n\nPersuasion fails.  \n\nWhat now?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 5087,
+   "output_tokens": 199,
+   "cached_tokens": 5040,
+   "llm_calls": 1,
+   "seconds": 5.803,
+   "trace_id": "f5b439ba34e34d9295d465f8e1e25d4a",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 15,
+   "player": "Grisk refuses? Fine. Brannoc attacks Grisk.",
+   "narration": "Grisk shrieks, “You’ll burn in the deep!” and lunges at Brannoc, claws raking through the air. Brannoc swings his axe—wide, brutal. The blade bites into Grisk’s shoulder. Blood sprays, dark and thick. The goblin howls, staggering back, clutching the wound.  \n\nBut he doesn’t fall.  \n\nHe stumbles toward the brine pool, fumbling at the lamp-lens.  \n\nBrannoc charges.  \n\nThe goblin turns, eyes wild, and hurls the lamp-lens into the pool.  \n\nIt sinks with a hiss.  \n\nThe water *boils*.  \n\nA hand—long, black, salt-crusted—rises from the depths. Then another.  \n\nThe cave trembles.  \n\nThe whispers grow louder.  \n\n*“…the light… the light… come home…”*  \n\nBrannoc turns. Wisp is already backing toward the tunnel.  \n\nThe tide is rising.  \n\nThe creature is coming.  \n\nWhat do you do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 5308,
+   "output_tokens": 217,
+   "cached_tokens": 5280,
+   "llm_calls": 1,
+   "seconds": 4.817,
+   "trace_id": "832816aeff4349679306820471aa3346",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 16,
+   "player": "Wisp circles behind Grisk and stabs him in the back.",
+   "narration": "Wisp darts low, silent as shadow, circling behind Grisk as he stumbles toward the pool. The goblin chief is too focused on the lamp-lens, too lost in his mad chant.  \n\nShe drives her dagger into his back, deep between the ribs.  \n\nGrisk gasps—his body jerks—then goes still.  \n\nHe collapses forward, face-first into the brine pool.  \n\nThe water churns.  \n\nFor a heartbeat, the whispers stop.  \n\nThen, from beneath, a low, wet *laugh* ripples up through the surface.  \n\nThe lamp-lens glows brighter.  \n\nThe tide surges.  \n\nWisp snatches the iron key from Grisk’s belt.  \n\nBrannoc grabs her arm. “We’re leaving. *Now.*”  \n\nThe tunnel floods behind them.  \n\nWhat do you do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 5548,
+   "output_tokens": 181,
+   "cached_tokens": 5520,
+   "llm_calls": 1,
+   "seconds": 3.331,
+   "trace_id": "49772cb5b29847f4a7b204dc22f82582",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 17,
+   "player": "Resolve Grisk's turn. He goes for whoever hurt him most.",
+   "narration": "Grisk’s body twitches, half-submerged in the brine pool. His fingers claw at the salted stone. With a final, guttural snarl, he lurches toward Wisp—his last act a desperate, dying lunge.  \n\nHis clawed hand slashes through the air, catching her shoulder. The wound is deep, blood welling fast.  \n\nWisp stumbles back, gasping.  \n\nGrisk collapses again, his body sinking into the water.  \n\nThe lamp-lens pulses once—then goes dark.  \n\nThe whispers fade.  \n\nThe tide begins to recede.  \n\nThe cave is silent.  \n\nBut the air still hums with something waiting.  \n\nBrannoc grabs Wisp’s arm. “Move!”  \n\nWhat do you do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 5752,
+   "output_tokens": 162,
+   "cached_tokens": 5728,
+   "llm_calls": 1,
+   "seconds": 3.068,
+   "trace_id": "3a45a2caaff349aa873702fdc1a87b41",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 18,
+   "player": "Brannoc is hurt. He drinks his healing potion (roll 2d4+2) and keeps fighting.",
+   "narration": "The potion burns in Brannoc’s gut. His wound closes, the pain ebbing. He gains 5 hit points—his health now at 18/18.  \n\nHe grips his axe tighter, eyes fixed on the pool. The lamp-lens lies still, dark.  \n\nThe tide recedes, revealing a narrow passage beneath the dais—wet, but dry enough to walk.  \n\nWisp limps to his side, clutching her bleeding shoulder.  \n\nThe cave is quiet.  \n\nBut something in the salt remembers.  \n\nWhat do you do?",
+   "rolls": [
+    {
+     "roll_id": "r6",
+     "turn": 18,
+     "dice": "2d4+2",
+     "roller": "Brannoc",
+     "reason": "healing from potion",
+     "faces": [
+      2,
+      1
+     ],
+     "modifier": 2,
+     "total": 5,
+     "at": 1796917255.4006085,
+     "span_id": "a2c97610bf77a837",
+     "trace_id": "a5056bfebc5a48bfb7e568a6897d2369"
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"2d4+2\", \"roller\": \"Brannoc\", \"reason\": \"healing from potion\"}"
+    }
+   ],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 12035,
+   "output_tokens": 209,
+   "cached_tokens": 11888,
+   "llm_calls": 2,
+   "seconds": 4.309,
+   "trace_id": "a5056bfebc5a48bfb7e568a6897d2369",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 19,
+   "player": "Brannoc attacks Grisk again.",
+   "narration": "Brannoc swings his axe at Grisk’s fallen body—once, twice—crushing the goblin’s skull, shattering bone. The corpse sinks into the brine pool, motionless.  \n\nThe water shudders.  \n\nA final whisper, wet and distant: *“…the light… is not lost…”*  \n\nThen silence.  \n\nThe lamp-lens remains dark.  \n\nThe tide has receded.  \n\nThe passage beneath the dais is clear.  \n\nBrannoc turns to Wisp. “We’re leaving. Now.”  \n\nWhat do you do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 6224,
+   "output_tokens": 120,
+   "cached_tokens": 6192,
+   "llm_calls": 1,
+   "seconds": 2.399,
+   "trace_id": "379b13d6ab884c30946140af0a6b5cf2",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 20,
+   "player": "Wisp tries to grab the key on Grisk's belt while he's distracted.",
+   "narration": "Wisp lunges for Grisk’s belt as he stumbles toward the pool, fingers closing around the iron key. It’s cold, heavy—etched with tiny, twisted runes. She yanks it free just as his body slips beneath the surface.  \n\nThe water bubbles once. Then stills.  \n\nShe pockets the key.  \n\nBrannoc watches, breathing hard. “We’re done here.”  \n\nThe cave is quiet. The tide is low.  \n\nThe second lamp-lens lies at the pool’s edge, cracked but intact.  \n\nWhat do you do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 6370,
+   "output_tokens": 117,
+   "cached_tokens": 6336,
+   "llm_calls": 1,
+   "seconds": 2.262,
+   "trace_id": "e3660e8b8b1d4ff68dbca7c1c40fbbc2",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 21,
+   "player": "Finish the fight. Resolve every attack until one side is down.",
+   "narration": "Grisk is dead. The tide has receded. The lamp-lens lies still, dark.  \n\nNo more attacks.  \n\nThe fight is over.  \n\nWisp limps to the tunnel, clutching her shoulder. Brannoc checks the passage—dry, clear.  \n\nThe storm rages outside. The lighthouse beam sweeps the cliffs.  \n\nThey are alive.  \n\nThe salt cave is silent.  \n\nWhat do you do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 6509,
+   "output_tokens": 90,
+   "cached_tokens": 6480,
+   "llm_calls": 1,
+   "seconds": 1.613,
+   "trace_id": "888406329cac4d9d8baf98e82cd40324",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 22,
+   "player": "Wisp dives into the brine pool to find the lamp-lens.",
+   "narration": "Wisp wades into the brine pool, water rising to her waist. The salt stings her wound, but she pushes on. Her fingers brush the bottom—cold, slick rock. Then, a shape.  \n\nThe lamp-lens.  \n\nCracked, but whole. She grabs it—its surface warm, pulsing faintly.  \n\nAs she pulls it from the water, the cave trembles.  \n\nA low groan echoes from the walls.  \n\nThe algae flicker.  \n\nAnd the lamp-lens flares—blue, then gold—then dies.  \n\nWisp scrambles back, dripping.  \n\nBrannoc grabs her arm. “Don’t touch it again.”  \n\nThe light is gone.  \n\nBut the hunger…  \n\nIt’s still in the salt.  \n\nWhat do you do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 6623,
+   "output_tokens": 167,
+   "cached_tokens": 6592,
+   "llm_calls": 1,
+   "seconds": 3.022,
+   "trace_id": "07303cb8146c4d8ea83d754780c013af",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 23,
+   "player": "We climb back up the salt stair with the lens. Anything waiting for us?",
+   "narration": "The salt stair climbs back into the storm-lashed night. Waves crash below, thunder rolling through the cliffs. The lighthouse beam sweeps the rocks, casting long, trembling shadows.  \n\nWisp clutches the lamp-lens—now cold, inert. Brannoc watches the dark mouth of the stair behind them.  \n\nNothing moves.  \n\nNo goblins. No whispers.  \n\nJust the wind, the sea, and the slow drip of salt from the rock.  \n\nThey reach the top.  \n\nThe lighthouse door stands open.  \n\nInside, the keeper’s journal lies on the table—its final page scrawled with a single line: *“They took the light. Now the tide takes us.”*  \n\nThe lamp-lens hums faintly in Wisp’s hand.  \n\nThe storm rages.  \n\nThe tide is low.  \n\nBut the salt remembers.  \n\nWhat do you do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 6815,
+   "output_tokens": 185,
+   "cached_tokens": 6784,
+   "llm_calls": 1,
+   "seconds": 3.298,
+   "trace_id": "764de58b415549a293743ba994be4793",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 24,
+   "player": "We hand the lens to the lighthouse keeper. How does the story end?",
+   "narration": "The keeper stands in the doorway, gaunt and trembling, his eyes hollow. He sees the lamp-lens in Wisp’s hand—its cracked glass pulsing faintly.  \n\nHe reaches out, fingers brushing the metal. A shudder runs through him. “You… you brought it back.”  \n\nHe takes it. The moment it touches his palm, the lens flares—blue, then gold—then stills.  \n\nThe keeper exhales. “It’s not a light… it’s a *key*. The tide was waiting. You held it back.”  \n\nHe places the lens into a stone socket in the floor. The lighthouse beam flickers—then steadies.  \n\nOutside, the storm breaks.  \n\nThe tide recedes.  \n\nThe salt caves fall silent.  \n\nThe keeper turns to them, voice soft. “You didn’t just save the light. You saved the shore.”  \n\nBrannoc nods. Wisp pockets the iron key.  \n\nThe lighthouse stands.  \n\nThe sea is still.  \n\nThe salt remembers—but it does not speak.  \n\nThe journey ends.  \n\nWhat do you do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "release": "v1",
+   "input_tokens": 7025,
+   "output_tokens": 231,
+   "cached_tokens": 6992,
+   "llm_calls": 1,
+   "seconds": 4.336,
+   "trace_id": "c113e4a6852f432b9ee28cf1c12b9313",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  }
+ ]
+}

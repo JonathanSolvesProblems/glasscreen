@@ -43,3 +43,31 @@ So the `v2/20261210T011136Z` row above ("0 contradictions with the table") no lo
 ## The traced runs, pre-registered
 
 `preregistered.json` holds the design (5 models, seeds 7, 8 and 9 that no earlier run used, v1 and v2, the 24-turn scenario) and ten expected outcomes with the reason for each. It was committed and tagged `eval-freeze` before any of those games was played. `python -m eval.check_expected` finds the earliest run of each release played at that commit with no changed files, reads the counts `eval/from_sentry.py` took from Sentry's spans, and writes `expected_vs_found.json`: PASS, MISS or PENDING for each. A miss is published as a miss.
+
+### Result, 10 Dec 2026
+
+Record runs: `v1/20261210T153831Z` and `v2/20261210T154801Z`, 15 sessions and 360 turns each, played at `eval-freeze` with no changed files. Graded from Sentry's spans alone (`graded_from_sentry.json`): all 720 turns found, every attribute read, 0 turns where Sentry and the runner's ledger disagree. Scored in `expected_vs_found.json`: **7 passed, 3 missed.**
+
+| From Sentry's spans | v1 | v2 |
+|---|---|---|
+| Dice rolled in turns the player was told nothing of (ghost rolls) | 69 in 8 turns, 4 sessions | 7 in 2 turns, 2 sessions |
+| Hit points changed with no die behind them | 38, in 7 sessions | 0 |
+| One roll paying for more than one change | 3 | 0 |
+| Rolls stated in the narration that the table never made | 1 | 0 |
+| Narration the table contradicts | 6 | 0 |
+| Turns that needed a roll and made none | 39 | 6 |
+| Changes the table refused (gate) | not applicable | 6 |
+| Turns the table caught and retold (rewrite, recap or ledger) | not applicable | 44 |
+| Input tokens | 8,471,408 | 3,299,910 |
+| Cost, Nebius prices | $2.94 | $2.64 |
+
+The three misses, each root-caused:
+
+- **v2 ghost rolls: expected 0, found 7.** Both turns are DeepSeek-V4.1-Flash: Nebius answered `529 System is overloaded` in one (after 5 rolls and a heal of 6 hit points) and timed out in the other (after 2 rolls). `play_turn` caught only the step cap and an empty reply, so a provider error escaped it: the recap never ran and the runner saved the turn with no trace id. Sentry held both traces; the grader found them through the session's turn spans. Fixed after the record (`glasscreen/session.py`): a provider error ends the turn like the step cap, the recap tells the dice already rolled, and when the scribe cannot reach the model either, the table prints its ledger, which needs no model. `tests/test_provider_errors.py` reproduces both turns and fails without the fix. The same commit closes the same hole on the live table: a turn stopped at the 90-second limit after it rolled is told from the ledger instead of asking the player to send the move again, which would roll new dice. The record stays a miss.
+- **v1 sessions with ghost rolls: expected 5 or more, found 4.** The pilot hit the 15-call step cap 12 times in 10 sessions; this run hit it twice in 15. Six of the eight ghost turns are gpt-oss-120b, on turns 7 to 10 (turn 7 is "Keep going until the fight is over"): five ended in an empty reply, one in a tool call it named `roll_dice<|channel|>commentary`. The other two are GLM-5.3-Flash at the step cap. Why the step cap fell is not established.
+- **v1 contradictions with the table: expected 20 or more, found 6.** The expectation was set from the pilot's rate, without allowing for a change I made before the freeze: the style line added to both prompts bans hit point lists. Hit point statements in v1 narration fell from 0.50 per turn in the pilot to 0.03 here (121 in 240 turns, 9 in 360), so there was almost nothing left for this check to compare. An error in the pre-registration, not a finding about the models.
+
+Changes after the freeze, none to the counting rules in `eval/grade_traces.py`:
+
+- `eval/from_sentry.py` could not read the real API: the API refuses a sort column the query did not select, so the probe found no attribute (the stand-in API in the tests did not enforce that; it does now). It also asked Sentry only for the trace ids the runner kept, which skips exactly the turns whose code raised; it now also takes every trace Sentry holds a turn span for in each session (1 such turn in v1, 4 in v2). Whole numbers come back as integers.
+- The provider-error fix and the time-limit fix above, with their tests.

@@ -151,7 +151,11 @@ function notesFor(t, ledger = false) {
     out.push(`<li class="refused">${refusalText(b)}${ledger ? ` <span class="why">The table told the game master: ${esc(b.message)}</span>` : ""}</li>`);
   }
   if (t.recovered === "recap") out.push(`<li>The game master stopped without telling this turn. The scribe, a second model with no dice, told it from the ledger, and its words were checked like the game master's.</li>`);
-  if (t.recovered === "ledger") out.push(`<li>Told from the ledger alone. No model wrote this turn.</li>`);
+  if (t.recovered === "ledger") {
+    const why = (t.error || "").startsWith("stopped after") ? "The turn ran past the table's time limit, so the table stopped it. "
+      : t.error ? "The model could not finish this turn. " : "";
+    out.push(`<li>${why}Told from the ledger alone. No model wrote this turn, and the dice it had rolled stand.</li>`);
+  }
   if (t.recovered === "rewrite" && t.draft) {
     out.push(`<li><details class="corrected"><summary>The game master's draft said what the dice and the table did not, so the scribe retold it from the ledger. Show the draft</summary><p class="draft">${esc(t.draft)}</p></details></li>`);
   }

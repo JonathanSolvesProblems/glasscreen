@@ -108,17 +108,18 @@ def probe(get: Get, scope: str) -> tuple[dict[str, str], list[str]]:
     for op in sorted({op for op, _ in WANT.values()}):
         attrs = [a for a, (o, _) in WANT.items() if o == op]
         exprs = [f for a in attrs for f in forms_of(a, WANT[a][1])]
+        head = ["id", "precise.start_ts"]   # the API sorts by start and refuses a sort column it was not asked for
         try:
-            rows = get(_params(f"{scope} span.op:{op}", ["id"] + exprs, per_page=5)).get("data", [])
+            rows = get(_params(f"{scope} span.op:{op}", head + exprs, per_page=5)).get("data", [])
         except ValueError:  # one form the API will not take sinks the whole query: try them one by one
             rows, ok = [], []
             for f in exprs:
                 try:
-                    get(_params(f"{scope} span.op:{op}", ["id", f], per_page=1))
+                    get(_params(f"{scope} span.op:{op}", head + [f], per_page=1))
                     ok.append(f)
                 except ValueError:
                     pass
-            rows = get(_params(f"{scope} span.op:{op}", ["id"] + ok, per_page=5)).get("data", []) if ok else []
+            rows = get(_params(f"{scope} span.op:{op}", head + ok, per_page=5)).get("data", []) if ok else []
         for a in attrs:
             hit = next((f for f in forms_of(a, WANT[a][1]) if any(r.get(f) not in (None, "") for r in rows)), None)
             if hit is None:
@@ -135,6 +136,8 @@ def flatten(row: dict, forms: dict[str, str]) -> dict:
     s = {plain: row.get(expr) for expr, plain in BASE.items()}
     for attr, expr in forms.items():
         v = row.get(expr)
+        if isinstance(v, float) and v.is_integer() and expr.endswith(",number]") and "cost" not in attr:
+            v = int(v)  # the spans dataset returns every number as a float: a seed of 7 comes back 7.0
         if v is not None:
             s[attr] = v
     return s
@@ -173,15 +176,33 @@ def cross_check(run_dir: Path, graded: list[dict], found: set[str]) -> list[dict
     return out
 
 
+def session_traces(get: Get, project: str, sessions: list[str]) -> set[str]:
+    """Every trace Sentry holds a turn span for, per session. A turn whose code raised is saved by
+    the runner with no trace id, and its spans are exactly the ones worth grading."""
+    out: set[str] = set()
+    for s in sessions:
+        cursor = None
+        while True:
+            body = get(_params(f"project:{project} span.op:game.turn game.session:{s}", ["trace", "precise.start_ts"], cursor=cursor))
+            out |= {r["trace"] for r in body.get("data", []) if r.get("trace")}
+            cursor = body.get("_next")
+            if not cursor:
+                break
+    return out
+
+
 def grade_run(run_dir: Path, get: Get, project: str, keep: bool = False) -> dict:
-    trace_ids = []
+    trace_ids, sessions = [], []
     for f in sorted(run_dir.glob("*__s*.json")):
-        trace_ids += [r["trace_id"] for r in json.loads(f.read_text(encoding="utf-8"))["log"] if r.get("trace_id")]
+        table = json.loads(f.read_text(encoding="utf-8"))
+        sessions.append(table["session_id"])
+        trace_ids += [r["trace_id"] for r in table["log"] if r.get("trace_id")]
     if not trace_ids:
         raise SystemExit(f"{run_dir}: no turn carries a trace id; was this run traced?")
+    only_in_sentry = sorted(session_traces(get, project, sessions) - set(trace_ids))
     scope = f"project:{project} trace:[{','.join(trace_ids[:20])}]"
     forms, missing = probe(get, scope)
-    rows = fetch(get, f"project:{project}", trace_ids, forms)
+    rows = fetch(get, f"project:{project}", trace_ids + only_in_sentry, forms)
     spans = [flatten(r, forms) for r in rows]
     graded = grade_spans(spans)
     found = {s["trace_id"] for s in spans}
@@ -189,7 +210,8 @@ def grade_run(run_dir: Path, get: Get, project: str, keep: bool = False) -> dict
         (run_dir / "spans_from_sentry.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
     return {"source": f"Sentry spans API, {API}, project {project}", "run": run_dir.relative_to(ROOT).as_posix(),
             "fields": forms, "attributes_not_found": missing, "spans": len(spans), "traces_asked": len(trace_ids),
-            "traces_found": len(found & set(trace_ids)), "disagreements": cross_check(run_dir, graded, found),
+            "traces_found": len(found & set(trace_ids)), "traces_only_in_sentry": only_in_sentry,
+            "disagreements": cross_check(run_dir, graded, found),
             "totals": totals(graded), "sessions": graded}
 
 
@@ -203,7 +225,8 @@ def main() -> None:
     report = grade_run(run, http_get(org), project, keep=a.keep)
     out = run / "graded_from_sentry.json"
     out.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
-    print(json.dumps({k: report[k] for k in ("spans", "traces_asked", "traces_found", "attributes_not_found", "totals")}, indent=1))
+    print(json.dumps({k: report[k] for k in ("spans", "traces_asked", "traces_found", "traces_only_in_sentry",
+                                             "attributes_not_found", "totals")}, indent=1))
     if report["disagreements"]:
         print(f"{len(report['disagreements'])} turns where Sentry and the ledger disagree; see {out.name}")
     print(f"wrote {out.relative_to(ROOT)}")

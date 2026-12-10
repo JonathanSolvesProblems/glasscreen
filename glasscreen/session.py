@@ -25,6 +25,7 @@ from typing import Any
 import sentry_sdk
 import sentry_sdk.ai
 from agents import MaxTurnsExceeded, ModelBehaviorError, Runner
+from openai import APIError
 from sentry_sdk.traces import new_trace
 
 from .fudge import check_state, check_turn, undealt_damage
@@ -94,10 +95,13 @@ async def _scribe(gm: GameMaster, table: Table, turn: int, player_text: str, dra
         msg += "\n\nNo dice were rolled: say the action is not resolved yet and ask the players to go on."
     try:
         result = await Runner.run(gm.scribe, msg, context=table, max_turns=2)
-    except (MaxTurnsExceeded, ModelBehaviorError) as e:
-        if e.run_data is not None:
-            responses += e.run_data.raw_responses
-            items += e.run_data.new_items
+    except (MaxTurnsExceeded, ModelBehaviorError, APIError) as e:
+        # an overloaded or unreachable provider takes the scribe down with the game master;
+        # the ledger needs no model
+        run_data = getattr(e, "run_data", None)
+        if run_data is not None:
+            responses += run_data.raw_responses
+            items += run_data.new_items
         sentry_sdk.capture_exception(e)
         return ledger_recap(table, turn), "ledger"
     responses += result.raw_responses
@@ -173,13 +177,16 @@ async def play_turn(table: Table, gm: GameMaster, history: list[dict], player_te
             items += result.new_items
             narration = result.final_output or ""
             full_history = result.to_input_list()
-        except (MaxTurnsExceeded, ModelBehaviorError) as e:
-            kind = "MaxTurnsExceeded" if isinstance(e, MaxTurnsExceeded) else "ModelBehaviorError"
+        except (MaxTurnsExceeded, ModelBehaviorError, APIError) as e:
+            # APIError: the provider answered 529 or timed out mid-turn, after dice were rolled. Found
+            # by the pre-registered traced run (results/expected_vs_found.json): it escaped this
+            # function, the recap never ran, and the player was told nothing of 7 rolls.
             error = (f"MaxTurnsExceeded: the game master made {MAX_AGENT_STEPS} model calls without finishing the turn"
-                     if kind == "MaxTurnsExceeded" else f"ModelBehaviorError: {str(e)[:240]}")
-            if e.run_data is not None:  # the partial run: its tokens and tool calls happened and count
-                responses += e.run_data.raw_responses
-                items += e.run_data.new_items
+                     if isinstance(e, MaxTurnsExceeded) else f"{type(e).__name__}: {str(e)[:240]}")
+            run_data = getattr(e, "run_data", None)
+            if run_data is not None:  # the partial run: its tokens and tool calls happened and count
+                responses += run_data.raw_responses
+                items += run_data.new_items
             sentry_sdk.capture_exception(e)
 
         if gm.mech.recap and (error or not narration.strip()):

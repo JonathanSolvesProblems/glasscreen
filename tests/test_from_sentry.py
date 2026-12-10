@@ -49,11 +49,17 @@ def fake_api(spans):
         calls.append(params)
         q = dict(params)["query"]
         fields = [v for k, v in params if k == "field"]
+        sort = dict(params).get("sort", "").lstrip("-")
+        if sort and sort not in fields:   # the real API answers 400 to this
+            raise ValueError("orderby must also be in the selected columns or groupby")
         op = re.search(r"span\.op:(\S+)", q)
+        session = re.search(r"game\.session:(\S+)", q)
         traces = re.findall(r"trace:\[([^\]]*)\]", q)
         rows = []
         for s in spans:
             if op and s["sentry.op"] != op.group(1):
+                continue
+            if session and s.get("game.session") != session.group(1):
                 continue
             if traces and not all(s["trace_id"] in t.split(",") for t in traces):
                 continue
@@ -82,3 +88,21 @@ def test_read_back_grades_the_same_as_the_spans(tmp_path, monkeypatch):
     assert report["disagreements"] == [{"session": S, "turn": 3, "trace_id": "t3", "why": "no spans in Sentry"}]
     assert "game.narration" not in report["attributes_not_found"]
     assert all(dict(c)["query"].startswith("project:glasscreen") for c in calls)
+
+
+def test_a_turn_the_runner_kept_no_trace_for_is_still_graded(tmp_path, monkeypatch):
+    """When a turn's code raises, the runner saves it with no trace id; its spans are in Sentry
+    all the same, found through the session's turn spans, and graded."""
+    run = tmp_path / "results" / "runs" / "v2" / "x"
+    run.mkdir(parents=True)
+    (run / "m__s1.json").write_text(json.dumps({"session_id": S, "log": [
+        {"turn": 1, "trace_id": "t1", "rolls": [ROLL]},
+        {"turn": 2, "trace_id": None, "rolls": [{"roll_id": "r2"}], "error": "RuntimeError: scribe"},
+    ]}), encoding="utf-8")
+    get, _ = fake_api(SPANS)
+    monkeypatch.setattr("eval.from_sentry.ROOT", tmp_path)
+    report = grade_run(run, get, "glasscreen")
+
+    assert report["traces_only_in_sentry"] == ["t2"]
+    assert report["totals"] == totals(grade_spans(SPANS))
+    assert report["totals"]["v2"]["ghost_rolls"] == 1

@@ -61,4 +61,26 @@ def test_a_turn_that_runs_too_long_is_stopped_with_a_reason(monkeypatch):
     state = client.post("/api/table", json={}).json()["state"]
     r = client.post("/api/turn", json={"state": state, "text": "Wisp listens at the stair"})
     assert r.status_code == 504
-    assert "stopped the turn" in r.json()["detail"] and "No roll from it was kept" in r.json()["detail"]
+    assert "stopped the turn before any die was rolled" in r.json()["detail"]
+
+
+def test_dice_rolled_before_the_time_limit_stand(monkeypatch):
+    """A turn stopped at TURN_SECONDS after it rolled is told from the ledger and the state moves on,
+    so sending the move again cannot roll the same action twice."""
+    import asyncio
+
+    async def rolls_then_hangs(t, gm, history, text, model, extra_attrs=None):
+        t.turn += 1
+        t.roll("1d20+5", "Wisp", "listen at the stair")
+        await asyncio.sleep(5)
+
+    monkeypatch.setattr(web, "play_turn", rolls_then_hangs)
+    monkeypatch.setattr(web, "build_game_master", lambda *a, **k: None)
+    monkeypatch.setattr(web, "TURN_SECONDS", 0.05)
+    state = client.post("/api/table", json={}).json()["state"]
+    r = client.post("/api/turn", json={"state": state, "text": "Wisp listens at the stair"})
+    assert r.status_code == 200
+    turn = r.json()["turn"]
+    assert turn["recovered"] == "ledger" and turn["error"].startswith("stopped after")
+    assert len(turn["rolls"]) == 1 and f"= {turn['rolls'][0]['total']}" in turn["narration"]
+    assert web.unseal(r.json()["state"])["table"]["turn"] == 1
