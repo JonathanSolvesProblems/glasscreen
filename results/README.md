@@ -86,3 +86,18 @@ Changes after the freeze, none to the counting rules in `eval/grade_traces.py`:
 | v2: 2 ghost turns, 7 dice, 6 hit points moved | 2 empty replies |
 
 Without the spans, all of v1's ghost rolls read as a model that said nothing, and every unpaid hit point reads as the story.
+
+### How often the words checks are right
+
+Every contradiction the checks flagged in the record was read by hand, above. That says the flags are right, not what the checks miss. So `python -m eval.label_sample packet` drew 100 turns from the two record runs (10 per model per release, fixed seed), with only the player's line, the narration, the turn's rolls, its hit point changes and the table's hit points: no release, no model, no check output. A separate model, told to read only that file, labelled every contradiction it found (`eval/labels/labels.json`); the packet was committed before it ran. `python -m eval.label_sample score` compares the labels with the checks per turn and kind, and I read each of the 13 disagreements against the table (`eval/labels/adjudication.json`).
+
+| Kind | Both | Labeller only, stated | Labeller only, implied | Checks only |
+|---|---|---|---|---|
+| Hit point count | 3 | 2 | 0 | 0 |
+| Dead in prose, alive on the table | 0 | 4 | 3 | 0 |
+| Damage told, never dealt | 2 | 4 | 0 | 0 |
+| Roll the table never made | 0 | 0 | 0 | 0 |
+
+The checks raised no false alarm in the sample and caught 5 of the 15 contradictions the words state outright. So every contradiction count on this page is a floor: the checks find about one in three. The misses, by cause: damage said as "The damage is 5" or "for 1"; a group lying still ("Both guards lie still"); a death told across two sentences, or of a creature named by its order ("the second goblin"); hit points as a word ("now at six hit points") or as "5 of 18" with no unit. The labeller also found 6 contradictions of kinds no check looks for, most of them a blow the prose lands with no damage roll and no hit point change. I have not changed the checks for these: a fix measured on the turns that found it proves nothing, so a fix gets a fresh sample.
+
+Ghost rolls, hit points with no die and reused rolls do not depend on reading words: they are counted from the table and the spans, so they are exact. Those are the headline figures.

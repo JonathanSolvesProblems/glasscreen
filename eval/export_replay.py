@@ -1,6 +1,9 @@
 """Write public/replay.json from a recorded session, so the replay page shows the record as committed.
 
-    python -m eval.export_replay results/runs/v1/20261210T003055Z/gpt-oss-120b__s1.json --turns 7 8 9
+    python -m eval.export_replay results/runs/v1/20261210T153831Z/gpt-oss-120b__s7.json --turns 6 7 8
+
+A session from a traced run carries each roll's span and trace id and its hit point changes; an
+older pilot carries neither, and the page says which it is.
 """
 from __future__ import annotations
 
@@ -25,13 +28,18 @@ def export(session: Path, turns: list[int]) -> dict:
     for rec in d["log"]:
         if int(rec["turn"]) not in turns:
             continue
+        n = int(rec["turn"])
         out.append({"turn": rec["turn"], "player": rec["player"], "narration": rec.get("narration") or "",
                     "error": rec.get("error"), "model": rec.get("model"), "release": rec.get("release"),
-                    "rolls": by_turn.get(int(rec["turn"]), [])})
-    # names only: this pilot kept no hit point record, so the panes show none
+                    "llm_calls": rec.get("llm_calls"), "trace_id": rec.get("trace_id"),
+                    "hp_changes": [{k: e.get(k) for k in ("name", "amount", "before", "after", "roll_id")}
+                                   for e in d.get("hp_events", []) if int(e["turn"]) == n],
+                    "rolls": by_turn.get(n, [])})
+    # names only on the panes; hit points travel with each turn's changes
     names = [{"name": c["name"]} for c in sorted(d["creatures"], key=lambda c: c.get("kind") != "pc")]
+    traced = any(r.get("span_id") for t in out for r in t["rolls"])
     return {"source": str(session.relative_to(ROOT)).replace("\\", "/"), "session": d["session_id"],
-            "creatures": names, "session_turns": len(d["log"]), "turns": out}
+            "traced": traced, "creatures": names, "session_turns": len(d["log"]), "turns": out}
 
 
 if __name__ == "__main__":

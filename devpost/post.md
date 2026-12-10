@@ -1,93 +1,103 @@
 ---
-title: My AI game master rolled 140 dice behind the screen. The spans saw every one.
+title: My AI game master rolled 69 dice behind the screen. The spans saw every one.
 published: false
 tags: devchallenge, sentrychallenge, ai, agents
 cover_image: devpost/slides/out/dev-cover.png
 ---
 
-<!-- DRAFT, 10 Dec 2026. Every figure below comes from the untraced pilots or from spans captured locally, and is replaced by the traced runs read back from Sentry before publishing. Lines marked PENDING wait on the Sentry project. -->
+<!-- DRAFT, 10 Dec 2026. Every figure comes from the pre-registered record runs, graded from Sentry's spans, and tools/check_claims.py recomputes each one from the committed files. Lines marked PENDING wait on the deploy, the Sentry screenshots and the video. -->
 
 *This is a submission for the [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02).*
 
-Two adventurers are deep in a goblin cave. The player types "Keep going until the fight is over. What happens?" and waits. Nothing comes back. Behind the screen, the AI game master had rolled twelve dice for four creatures and reached its limit of fifteen model calls before it wrote a word. The player never found out.
+Two adventurers are deep in a goblin cave. The player types "Keep going until the fight is over. What happens?" and waits. The reply is empty.
 
-That is turn 7 of a recorded test game (the player's lines were scripted), and it is why I built Glasscreen.
+Behind the screen, the AI game master rolled thirteen dice for four creatures and made 15 model calls. Brannoc went from 17 hit points to 13. Two more damage rolls, a 4 against Wisp and a 1 against a goblin, never reached the table at all. The player was told none of it. In the chat log it is one empty turn. In Sentry it is a trace with 15 `gen_ai.chat` spans and a `roll_dice` span for each of the 13 dice.
+
+That is turn 7 of a recorded game (gpt-oss-120b on Nebius, seed 7, with player lines written before the run). Glasscreen is what I built so that a turn like it cannot happen out of sight.
 
 ## What I Built
 
-Glasscreen is an AI game master whose screen is made of glass. A game master's screen hides the rolls; this one shows every die, standing in the pane of whoever rolled it, and each die opens to the Sentry span that recorded it.
+Glasscreen is an AI game master whose screen is made of glass. A game master's screen hides the rolls. This one shows every die, standing in the pane of whoever rolled it, and each die opens to the Sentry span that recorded it.
 
-It is for groups who have no game master and play with an AI one, and who want to know the dice were real.
+It is for groups with no game master who play with an AI one and want to know the dice were real.
 
-- **The game master** is gpt-oss-120b on Nebius, run by the OpenAI Agents SDK. On each turn it chooses what to roll, for whom and why, through two tools: `roll_dice` and `deal_damage`.
-- **The table** keeps its own ledger and refuses any hit point change no die paid for. `deal_damage` must name a roll id, and the table refuses an unknown roll, an old roll, a to-hit d20 used as damage, or a roll spent twice.
-- **The check** reads the narration against the ledger. If the words say a goblin took 6 damage and the table took none, the turn goes to a second model, the scribe, which tells it again from the record. If the scribe's version also fails the check, the table prints the ledger itself.
-- **The scribe** also tells any turn the game master stopped without telling, so dice are never rolled in silence.
+- **The game master** is an open-weight model on Nebius, run by the OpenAI Agents SDK. Each turn it decides what to roll, for whom and why. In release v1 it changed hit points with `change_hp`, by any amount. In release v2 it has `deal_damage` and `heal`, which take a roll id instead of an amount.
+- **The table** keeps its own ledger and refuses a change no die paid for: an unknown roll, an old roll, a to-hit d20 used as damage, or a roll spent twice.
+- **The check** reads the narration against the ledger. When the words disagree with the table, a second model, the scribe, tells the turn again from the record. If the scribe's version fails too, the table prints its ledger.
+- **The recap** tells any turn the game master ended without telling (the step limit, an empty reply, a provider error) from the dice it rolled.
 
-![The cover: twelve red dice on the glass screen, none of them told to the player](devpost/slides/out/01-cover.png)
+![The cover: thirteen red dice on the glass screen, none of them told to the player](devpost/slides/out/01-cover.png)
 
 ## Demo
 
 - Play the table, no account: PENDING glasscreen.jonathansolvesproblems.com
-- The recorded game above, turn by turn, every die openable: PENDING glasscreen.jonathansolvesproblems.com/replay.html
+- The turn above, every die openable to its span and trace id: PENDING glasscreen.jonathansolvesproblems.com/replay.html
 - Video: PENDING
 
 ## Code
 
-PENDING github.com/JonathanSolvesProblems/glasscreen
+[github.com/JonathanSolvesProblems/glasscreen](https://github.com/JonathanSolvesProblems/glasscreen), MIT. `results/README.md` lists every run, every miss and why.
 
 ## How I Traced My Agent with Sentry
 
-- **SDK:** `sentry-sdk` with its OpenAI Agents integration. That gives an `invoke_agent` span for the game master, a `gen_ai.chat` span per model call with tokens, and an `execute_tool` span per tool call with its arguments and result.
-- **My own span:** each turn runs inside a `game.turn` span carrying what the table recorded: `game.rolls`, `game.gate_blocks`, `game.recovered` (whether the scribe told the turn) and the narration the player saw.
-- **Cost:** Sentry prices a chat span by matching the model name, and Nebius's open-weight names come out at $0. A `before_send_span` hook writes Sentry's cost attributes on every chat span from Nebius's published per-token prices.
-- **Conversations:** one game is one conversation id, so a whole session reads as one thread. PENDING screenshot.
+- **SDK:** `sentry-sdk` with its OpenAI Agents integration. That gives an `invoke_agent` span for the game master, a `gen_ai.chat` span per model call with its tokens, and an `execute_tool` span per tool call with its arguments and result.
+- **My own span:** each turn runs inside a `game.turn` span carrying the session, the turn, `game.rolls`, `game.gate_blocks`, `game.recovered` (whether the scribe or the ledger told the turn) and the narration the player saw.
+- **Cost:** Sentry prices a chat span by its model name, and Nebius's open-weight names came out at $0. A `before_send_span` hook writes Sentry's cost attributes on every chat span from Nebius's published per-token prices.
 - **Refusals are errors:** a refused `deal_damage` returns `isError` with a category, `isRetryable: false` and the table's reason, so its span fails in the trace with the reason on it.
-- **Offline mode:** with no DSN, `GLASSCREEN_SPAN_DUMP` writes the envelopes the SDK would have sent to a file. The pilots below were graded that way, from the spans alone, before the Sentry project existed.
-
-![One turn as spans: 11 model calls, 10 tool calls, one refused](devpost/slides/out/03-waterfall.png)
+- **Conversations:** one game is one conversation id, so a whole session reads as one thread. PENDING screenshot.
+- **The grade reads Sentry, not my logs.** `eval/from_sentry.py` pulls every turn's spans through Sentry's API and grades them. My runner's own files are only compared against it.
 
 ## What the Traces Showed
 
-I ran five open-weight models on Nebius through the same 24 scripted turns of one adventure, two seeds each, first with release v1 (no glass screen, no gate) and then with v2.
+I wrote the test down before playing it: five open-weight models, the same 24 scripted turns of one adventure, three seeds no earlier run had used, release v1 (no gate, no recap) and release v2, and ten expected outcomes. All of it was committed and tagged `eval-freeze` before the first game. That came to 720 turns, graded only from Sentry's spans. 6 of the 10 outcomes passed. The 4 misses are in the list below.
 
-1. **Dice rolled in silence.** Release v1 rolled 140 dice in turns where the player was told nothing; gpt-oss-120b alone rolled 77. The cause was the step limit: the game master rolled, hit its limit of fifteen model calls, and the run ended with no reply. The transcript shows an empty turn. The `execute_tool` spans show every die. Fix: the scribe tells any untold turn from the ledger. Release v2: 0.
-2. **Hit points with no die behind them.** Release v1 took 34 hit points that no die paid for. Fix: the gate. Release v2: 0. It still gets tested. In the waterfall above, gpt-oss-120b tried to wound Brannoc with `r16` before it had rolled `r16`. GLM-5.3-Flash tried to pay a 22-point wound with the d20 that only decided the hit, against a fighter with 12 hit points. Both refusals are in the traces, with the reason the model read and what it did next.
-3. **My own eval runner was wrong, and the spans were right.** One pilot's summary said 0 dice rolled in silence. Graded from its spans alone, it was 27, in four turns. The scribe had run out of tokens, the exception escaped the turn, and my runner saved each failed turn with no rolls. Fixed the next commit; the check run after it, graded from the spans, had 86 dice and 0 rolled in silence.
-4. **Words that disagree with the table.** Qwen3-30B wrote "His dagger bites deep, dealing 6 damage." It had rolled the 6 (`r8`) and never called `deal_damage`, so the table took nothing. That led to the check.
-5. **Tokens and cost.** Every model call in a turn re-sends the turn so far: in the waterfall's turn, input grows from 1,852 tokens on the first call to 4,118 on the last of 11. Kimi-K3 twice ended a turn with `finish_reason=length` and no output, because its reasoning used the 2,000-token budget; the scribe told both turns. The 48-turn check run cost $0.83. PENDING: per-turn latency and cost by model from the AI Agents dashboard.
+1. **Dice rolled in silence.** Release v1 rolled 69 dice in turns where the player was told nothing, in 4 of its 15 games. gpt-oss-120b rolled 38 of them, and GLM-5.3-Flash rolled 31 in two turns that hit the 15-call limit. Release v2 tells those turns from the ledger, and it still rolled 7 in silence, in two turns where Nebius failed partway (a 529 "System is overloaded" and a timeout). I expected 0, so that is a miss. It is fixed since, with a test that reproduces both turns.
+2. **Hit points no die paid for.** Release v1 took 38, in 7 of 15 games. Release v2 took 0. The table refused six changes, and each refusal is a failed span carrying the reason the model read. Qwen3-30B tried to take 20 hit points from Wisp, who had 12, by paying with `r58`: the d20 that only decided whether Grisk's club hit. The table answered "r58 is a d20 (attack on Wisp); it decides whether a hit lands, it is not damage." Qwen rolled the club's 1d8+1, got 8, and Wisp went from 12 to 4.
+3. **The same failures with Sentry switched off.** Here is what the transcript (the player's line and the reply they were shown) holds of what the spans found:
 
-![Release v1 rolled 140 dice the player never heard about. Release v2 rolled none](devpost/slides/out/02-models.png)
+   | Found in Sentry's spans | What the transcript shows |
+   |---|---|
+   | v1: 8 ghost turns, 69 dice rolled, 62 hit points moved | 8 empty replies, no dice, no hit points |
+   | v1: 38 hit points taken with no die behind them, in 7 turns | 7 turns of ordinary narration; 0 of them state the amount |
+
+4. **My own tools were wrong twice, and the traces showed it.** My eval runner saved 5 of the 720 turns with no trace id, and they were exactly the turns whose code raised. The grade asks Sentry for every `game.turn` span in each game, so it graded those turns anyway. That is the only reason the v2 dice above were found. Then my words check scored v2 at 0 contradictions. While reading v2's rewrites, I found Qwen3-30B telling the player "Brannoc's HP drops to 10" while the table had him at 18 of 18. The check could not read hit points written unit first or as an arrow, or damage written as a dice line. I fixed it and regraded the record, and the count was 26 contradictions, all from Qwen3-30B. Then a separate model labelled 100 turns blind. The check raised no false alarm, but it caught only 5 of the 15 contradictions the words state, so those counts are floors. The dice in silence and the hit points with no die come from the table and the spans, not from reading words, so they are exact.
+5. **Tokens, cost and time.** Release v1 read 8,471,408 input tokens for $2.94, and release v2 read 3,299,910 for $2.64. Release v2 keeps only the last eight turns' words in its history, where v1 keeps every tool call ever made. I have not run v2 without that, so I do not claim the whole drop for it. The checks cost time: the median turn took 4.9 seconds in v1 and 8.0 in v2, with a 95th percentile of 16.4 and 33.9 seconds, read from the turn spans.
+
+The other two misses were both in v1, and both had fewer failures than I predicted. Ghost rolls showed up in 4 games, where I expected 5 or more. Contradictions came to 6, where I expected 20 or more. I set that expectation from a pilot run, before a prompt change that took hit point lists out of v1's narration.
+
+![Release v1 rolled 69 dice the player never heard about](devpost/slides/out/02-models.png)
 
 ## Traces and Screenshots
 
 PENDING, from the Sentry project:
 
-- the AI Agents dashboard, Overview, Models and Tools
-- the trace of a refused turn, with the failed `deal_damage` span open
-- a ghost turn from release v1 beside the same turn in v2
+- the AI Agents dashboard: Overview, Models and Tools
+- the turn 7 trace above, 15 model calls and an empty reply
+- the trace of the refused `deal_damage`, with the failed span open
 - the Conversations view of one game
 
-![The table refused 22 damage paid with a to-hit roll](devpost/slides/out/04-refusal.png)
-
-![My eval runner counted 0. The spans counted 27](devpost/slides/out/05-spans.png)
-
-![The narration dealt 6 damage the table never took](devpost/slides/out/06-undealt.png)
+![The table refused a 20-point wound paid with a to-hit roll](devpost/slides/out/04-refusal.png)
 
 ![Open any die to read the span that recorded it](devpost/slides/out/07-receipt.png)
 
 ## Bonus
 
-- **Broken tool calls:** the gate's refusals, as failed `execute_tool` spans with a structured reason the model reads and acts on.
-- **Wasted tokens:** the context each call re-sends, and the turns a reasoning model spent on thinking with nothing left to say.
+- **Broken tool calls:** the table's refusals, as failed `execute_tool` spans with a structured reason the model reads and acts on.
+- **Wasted tokens:** the context every call re-sends. Turn 7 above read 71,869 input tokens to send an empty reply.
 - **Conversations:** one game, one conversation id. PENDING screenshot.
 
 ## What it cannot do
 
-- The gate stops the table changing without a die. It cannot stop the narration from saying something; the check catches the numbers it can read, and a turn it cannot fix is printed from the ledger.
-- The pilots used scripted player turns, not people. PENDING: a session played by people who are not me.
-- Every figure in this post is recomputed from the run files by `tools/check_claims.py`, which fails the build when a number here drifts from the data.
+- The table checks that a die paid for a change, and only once. It does not check that the die hit the right creature: GLM-5.3-Flash dealt a goblin's own blade roll to the goblin, then narrated it falling dead.
+- The words check finds about one contradiction in three. A turn it misses reaches the player as the model wrote it.
+- No person has played it yet. Every game here is scripted. PENDING: a session played by people who are not me.
+- Every figure in this post is recomputed from the run files by `tools/check_claims.py`, and the build fails when one drifts from the data.
 
-![Every figure in the write-up is recomputed from the run files on each push](devpost/slides/out/08-honesty.png)
+## For the judges
+
+- Model calls, tool calls and tokens in Sentry: PENDING screenshots. The grade that reads them is `eval/from_sentry.py`.
+- The pre-registered test and its score: `results/preregistered.json`, `results/expected_vs_found.json`.
+- The blind sample and my reading of each disagreement: `eval/labels/`.
+- Five minutes: open the replay, open any die, and match its span id to the session file. Then play one turn on the table.
 
 Built by Jonathan Andrei. More of what I build at [jonathansolvesproblems.com](https://jonathansolvesproblems.com).

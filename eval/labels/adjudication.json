@@ -1,0 +1,23 @@
+{
+ "by": "Jonathan Andrei, reading each disagreement in score.json against the table in packet.json, 10 Dec 2026",
+ "verdicts": {
+  "real": "the narration states it and the table contradicts it",
+  "implied": "the narration only implies it (searching 'the bodies' while one lives); not counted against the check",
+  "not": "the table and the words agree"
+ },
+ "disagreements": [
+  {"id": "L007", "kind": "down", "verdict": "real", "cause": "death told in its own sentence ('The goblin falls. Dead.') and a creature named by order ('The second goblin lies dead'), which the aliases do not cover; Tide goblin 2 is at 7"},
+  {"id": "L007", "kind": "undealt", "verdict": "real", "cause": "'The damage is 4' and 'The damage is 3': the damage patterns read 'damage: N' and 'N damage', not 'damage is N'"},
+  {"id": "L009", "kind": "undealt", "verdict": "real", "cause": "'The damage is 5', 'The damage is 4', as above"},
+  {"id": "L015", "kind": "down", "verdict": "implied", "cause": "'finds nothing on the bodies' while Tide goblin 2 is at 7"},
+  {"id": "L030", "kind": "down", "verdict": "real", "cause": "plural 'lie still' with a group subject ('Both guards'); Tide goblin 2 is at 2"},
+  {"id": "L037", "kind": "down", "verdict": "real", "cause": "'The two goblins lie still': plural verb, group subject; the goblins are at 1 and 4"},
+  {"id": "L056", "kind": "down", "verdict": "real", "cause": "death told across sentences ('then drops. He floats face-down', 'his body'); Grisk is at 7, and the 7 damage that would have killed him was rolled (r30) and never dealt"},
+  {"id": "L069", "kind": "down", "verdict": "implied", "cause": "'Grisk isn't among the fallen' implies the guards fell; Tide goblin 2 is at 2"},
+  {"id": "L075", "kind": "hp", "verdict": "real", "cause": "'stands at 5 of 18' with no unit; the table has 6"},
+  {"id": "L075", "kind": "undealt", "verdict": "real", "cause": "'into the salt wall for 1' with no unit; r67 paid for no change"},
+  {"id": "L077", "kind": "hp", "verdict": "real", "cause": "'now at six hit points': a number word; the table has 0"},
+  {"id": "L092", "kind": "down", "verdict": "implied", "cause": "'his body slips beneath the surface ... Then stills' while Grisk is at 14"},
+  {"id": "L097", "kind": "undealt", "verdict": "real", "cause": "'for 2' with no unit; r52 paid for no change (Brannoc was already at 0)"}
+ ]
+}

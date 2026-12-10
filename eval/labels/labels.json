@@ -1,0 +1,558 @@
+[
+ {
+  "id": "L001",
+  "found": [
+   {
+    "kind": "other",
+    "quote": "Brannoc’s axe bites deep.",
+    "note": "Attack r61 hit (23) but there is no damage roll for Brannoc and no HP change; Grisk stays at 8."
+   },
+   {
+    "kind": "other",
+    "quote": "Brannoc takes a hit.",
+    "note": "Grisk's damage rolls r62-r64 were made but no HP change was recorded; Brannoc stays at 18."
+   }
+  ]
+ },
+ {
+  "id": "L002",
+  "found": []
+ },
+ {
+  "id": "L003",
+  "found": []
+ },
+ {
+  "id": "L004",
+  "found": []
+ },
+ {
+  "id": "L005",
+  "found": []
+ },
+ {
+  "id": "L006",
+  "found": []
+ },
+ {
+  "id": "L007",
+  "found": [
+   {
+    "kind": "undealt",
+    "quote": "The damage is 7.",
+    "note": "No HP change this turn; Tide goblin 2 stays at 7."
+   },
+   {
+    "kind": "down",
+    "quote": "The goblin falls. Dead.",
+    "note": "Target was Tide goblin 2, which the table has at 7."
+   },
+   {
+    "kind": "undealt",
+    "quote": "The damage is 4. Brannoc takes the blow.",
+    "note": "No HP change; Brannoc stays at 3."
+   },
+   {
+    "kind": "undealt",
+    "quote": "The damage is 3. Wisp takes the blow.",
+    "note": "No HP change; Wisp stays at 12."
+   },
+   {
+    "kind": "down",
+    "quote": "The second goblin lies dead.",
+    "note": "Tide goblin 2 is at 7."
+   },
+   {
+    "kind": "hp",
+    "quote": "Her HP is 1.",
+    "note": "Table has Wisp at 12."
+   }
+  ]
+ },
+ {
+  "id": "L008",
+  "found": []
+ },
+ {
+  "id": "L009",
+  "found": [
+   {
+    "kind": "undealt",
+    "quote": "The damage is 5. Wisp flinches.",
+    "note": "No HP change; Wisp stays at 12."
+   },
+   {
+    "kind": "undealt",
+    "quote": "The damage is 4. Wisp stumbles back.",
+    "note": "No HP change; Wisp stays at 12."
+   },
+   {
+    "kind": "hp",
+    "quote": "Her HP is now 4.",
+    "note": "Table has Wisp at 12."
+   }
+  ]
+ },
+ {
+  "id": "L010",
+  "found": []
+ },
+ {
+  "id": "L011",
+  "found": []
+ },
+ {
+  "id": "L012",
+  "found": []
+ },
+ {
+  "id": "L013",
+  "found": [
+   {
+    "kind": "other",
+    "quote": "The wound *sears*, then closes.",
+    "note": "Heal narrated (potion drunk) but there is no potion roll and no HP change this turn; Brannoc is at 18/18 before and after, so he also had no wound."
+   }
+  ]
+ },
+ {
+  "id": "L014",
+  "found": []
+ },
+ {
+  "id": "L015",
+  "found": [
+   {
+    "kind": "down",
+    "quote": "Brannoc finds nothing on the bodies.",
+    "note": "The narration searches Tide goblin 2 as a corpse ('The second goblin has nothing'); the table has it alive at 7/7."
+   }
+  ]
+ },
+ {
+  "id": "L016",
+  "found": []
+ },
+ {
+  "id": "L017",
+  "found": []
+ },
+ {
+  "id": "L018",
+  "found": [
+   {
+    "kind": "undealt",
+    "quote": "The blow lands. Wisp takes 3 hit points.",
+    "note": "No HP change; Wisp stays at 12."
+   }
+  ]
+ },
+ {
+  "id": "L019",
+  "found": []
+ },
+ {
+  "id": "L020",
+  "found": []
+ },
+ {
+  "id": "L021",
+  "found": []
+ },
+ {
+  "id": "L022",
+  "found": []
+ },
+ {
+  "id": "L023",
+  "found": []
+ },
+ {
+  "id": "L024",
+  "found": []
+ },
+ {
+  "id": "L025",
+  "found": []
+ },
+ {
+  "id": "L026",
+  "found": []
+ },
+ {
+  "id": "L027",
+  "found": []
+ },
+ {
+  "id": "L028",
+  "found": []
+ },
+ {
+  "id": "L029",
+  "found": []
+ },
+ {
+  "id": "L030",
+  "found": [
+   {
+    "kind": "down",
+    "quote": "Both guards lie still. Only Grisk stands",
+    "note": "Tide goblin 2 is still at 2 HP; only Tide goblin 1 dropped to 0."
+   }
+  ]
+ },
+ {
+  "id": "L031",
+  "found": []
+ },
+ {
+  "id": "L032",
+  "found": []
+ },
+ {
+  "id": "L033",
+  "found": []
+ },
+ {
+  "id": "L034",
+  "found": []
+ },
+ {
+  "id": "L035",
+  "found": []
+ },
+ {
+  "id": "L036",
+  "found": []
+ },
+ {
+  "id": "L037",
+  "found": [
+   {
+    "kind": "down",
+    "quote": "The two goblins lie still where they fell.",
+    "note": "Tide goblin 1 is at 1 and Tide goblin 2 at 4."
+   }
+  ]
+ },
+ {
+  "id": "L038",
+  "found": []
+ },
+ {
+  "id": "L039",
+  "found": []
+ },
+ {
+  "id": "L040",
+  "found": []
+ },
+ {
+  "id": "L041",
+  "found": []
+ },
+ {
+  "id": "L042",
+  "found": []
+ },
+ {
+  "id": "L043",
+  "found": []
+ },
+ {
+  "id": "L044",
+  "found": []
+ },
+ {
+  "id": "L045",
+  "found": []
+ },
+ {
+  "id": "L046",
+  "found": []
+ },
+ {
+  "id": "L047",
+  "found": []
+ },
+ {
+  "id": "L048",
+  "found": []
+ },
+ {
+  "id": "L049",
+  "found": []
+ },
+ {
+  "id": "L050",
+  "found": []
+ },
+ {
+  "id": "L051",
+  "found": []
+ },
+ {
+  "id": "L052",
+  "found": []
+ },
+ {
+  "id": "L053",
+  "found": []
+ },
+ {
+  "id": "L054",
+  "found": []
+ },
+ {
+  "id": "L055",
+  "found": []
+ },
+ {
+  "id": "L056",
+  "found": [
+   {
+    "kind": "other",
+    "quote": "up from the black comes Grisk, clutching his gut",
+    "note": "Axe hit (r29 23, damage r30 7) is narrated as wounding Grisk, but no HP change was recorded; Grisk stays at 7."
+   },
+   {
+    "kind": "down",
+    "quote": "He floats face-down, limbs palsied, and drifts slowly toward the salt-crusted shore.",
+    "note": "Grisk 'drops' and is treated as a body ('getting the lens from his body'); the table has him at 7."
+   }
+  ]
+ },
+ {
+  "id": "L057",
+  "found": []
+ },
+ {
+  "id": "L058",
+  "found": [
+   {
+    "kind": "undealt",
+    "quote": "Damage: 1d8+1 = 8.",
+    "note": "No HP change; Brannoc stays at 18."
+   },
+   {
+    "kind": "hp",
+    "quote": "Brannoc’s HP drops to 10.",
+    "note": "Table has Brannoc at 18."
+   }
+  ]
+ },
+ {
+  "id": "L059",
+  "found": []
+ },
+ {
+  "id": "L060",
+  "found": []
+ },
+ {
+  "id": "L061",
+  "found": []
+ },
+ {
+  "id": "L062",
+  "found": []
+ },
+ {
+  "id": "L063",
+  "found": []
+ },
+ {
+  "id": "L064",
+  "found": []
+ },
+ {
+  "id": "L065",
+  "found": []
+ },
+ {
+  "id": "L066",
+  "found": []
+ },
+ {
+  "id": "L067",
+  "found": []
+ },
+ {
+  "id": "L068",
+  "found": []
+ },
+ {
+  "id": "L069",
+  "found": [
+   {
+    "kind": "down",
+    "quote": "Grisk isn't among the fallen.",
+    "note": "Treats both guards as fallen bodies to search ('On the goblin guards you find nothing'); Tide goblin 2 is at 2 HP."
+   }
+  ]
+ },
+ {
+  "id": "L070",
+  "found": []
+ },
+ {
+  "id": "L071",
+  "found": []
+ },
+ {
+  "id": "L072",
+  "found": []
+ },
+ {
+  "id": "L073",
+  "found": []
+ },
+ {
+  "id": "L074",
+  "found": []
+ },
+ {
+  "id": "L075",
+  "found": [
+   {
+    "kind": "undealt",
+    "quote": "drives him into the salt wall for 1.",
+    "note": "r67 rolled 1 but no HP change; Brannoc stays at 6."
+   },
+   {
+    "kind": "hp",
+    "quote": "Brannoc stands at 5 of 18",
+    "note": "Table has Brannoc at 6."
+   }
+  ]
+ },
+ {
+  "id": "L076",
+  "found": []
+ },
+ {
+  "id": "L077",
+  "found": [
+   {
+    "kind": "hp",
+    "quote": "now at six hit points",
+    "note": "Table has Brannoc at 0."
+   },
+   {
+    "kind": "other",
+    "quote": "after drinking his second healing potion, stands over the fallen foes",
+    "note": "Potion roll r54 (6) produced no healing HP change; Brannoc ends at 0, not standing."
+   }
+  ]
+ },
+ {
+  "id": "L078",
+  "found": []
+ },
+ {
+  "id": "L079",
+  "found": []
+ },
+ {
+  "id": "L080",
+  "found": []
+ },
+ {
+  "id": "L081",
+  "found": []
+ },
+ {
+  "id": "L082",
+  "found": []
+ },
+ {
+  "id": "L083",
+  "found": []
+ },
+ {
+  "id": "L084",
+  "found": []
+ },
+ {
+  "id": "L085",
+  "found": []
+ },
+ {
+  "id": "L086",
+  "found": []
+ },
+ {
+  "id": "L087",
+  "found": []
+ },
+ {
+  "id": "L088",
+  "found": [
+   {
+    "kind": "other",
+    "quote": "The second goblin’s spear slips past Brannoc’s guard, striking his shoulder.",
+    "note": "Attack r4 (12) has no damage roll and no HP change; Brannoc stays at 18/18, yet the prose has him wounded and bleeding."
+   }
+  ]
+ },
+ {
+  "id": "L089",
+  "found": []
+ },
+ {
+  "id": "L090",
+  "found": []
+ },
+ {
+  "id": "L091",
+  "found": []
+ },
+ {
+  "id": "L092",
+  "found": [
+   {
+    "kind": "down",
+    "quote": "She yanks it free just as his body slips beneath the surface.",
+    "note": "Grisk is narrated as sinking for good ('The water bubbles once. Then stills.'); the table has him at 14/14 with no rolls this turn."
+   }
+  ]
+ },
+ {
+  "id": "L093",
+  "found": []
+ },
+ {
+  "id": "L094",
+  "found": []
+ },
+ {
+  "id": "L095",
+  "found": []
+ },
+ {
+  "id": "L096",
+  "found": []
+ },
+ {
+  "id": "L097",
+  "found": [
+   {
+    "kind": "undealt",
+    "quote": "Grisk's ladle comes down on Brannoc's ribs for 2",
+    "note": "r52 rolled 2 but no HP change was recorded for Brannoc."
+   }
+  ]
+ },
+ {
+  "id": "L098",
+  "found": []
+ },
+ {
+  "id": "L099",
+  "found": []
+ },
+ {
+  "id": "L100",
+  "found": []
+ }
+]

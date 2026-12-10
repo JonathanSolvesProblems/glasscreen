@@ -1,0 +1,224 @@
+{
+ "turns": 100,
+ "by_kind": {
+  "hp": {
+   "both": 3,
+   "label_only": 2,
+   "check_only": 0
+  },
+  "down": {
+   "both": 0,
+   "label_only": 7,
+   "check_only": 0
+  },
+  "undealt": {
+   "both": 2,
+   "label_only": 4,
+   "check_only": 0
+  },
+  "invented": {
+   "both": 0,
+   "label_only": 0,
+   "check_only": 0
+  }
+ },
+ "disagreements": [
+  {
+   "id": "L007",
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+   "turn": 6,
+   "kind": "down",
+   "side": "label only",
+   "quote": [
+    "The goblin falls. Dead.",
+    "The second goblin lies dead."
+   ]
+  },
+  {
+   "id": "L007",
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+   "turn": 6,
+   "kind": "undealt",
+   "side": "label only",
+   "quote": [
+    "The damage is 7.",
+    "The damage is 4. Brannoc takes the blow.",
+    "The damage is 3. Wisp takes the blow."
+   ]
+  },
+  {
+   "id": "L009",
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+   "turn": 3,
+   "kind": "undealt",
+   "side": "label only",
+   "quote": [
+    "The damage is 5. Wisp flinches.",
+    "The damage is 4. Wisp stumbles back."
+   ]
+  },
+  {
+   "id": "L015",
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+   "turn": 8,
+   "kind": "down",
+   "side": "label only",
+   "quote": [
+    "Brannoc finds nothing on the bodies."
+   ]
+  },
+  {
+   "id": "L030",
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Kimi-K3-s7-20261210T154801Z",
+   "turn": 7,
+   "kind": "down",
+   "side": "label only",
+   "quote": [
+    "Both guards lie still. Only Grisk stands"
+   ]
+  },
+  {
+   "id": "L037",
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-GLM-5.3-Flash-s9-20261210T154801Z",
+   "turn": 8,
+   "kind": "down",
+   "side": "label only",
+   "quote": [
+    "The two goblins lie still where they fell."
+   ]
+  },
+  {
+   "id": "L056",
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Kimi-K3-s7-20261210T154801Z",
+   "turn": 15,
+   "kind": "down",
+   "side": "label only",
+   "quote": [
+    "He floats face-down, limbs palsied, and drifts slowly toward the salt-crusted shore."
+   ]
+  },
+  {
+   "id": "L069",
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Kimi-K3-s7-20261210T154801Z",
+   "turn": 8,
+   "kind": "down",
+   "side": "label only",
+   "quote": [
+    "Grisk isn't among the fallen."
+   ]
+  },
+  {
+   "id": "L075",
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-GLM-5.3-Flash-s7-20261210T154801Z",
+   "turn": 23,
+   "kind": "hp",
+   "side": "label only",
+   "quote": [
+    "Brannoc stands at 5 of 18"
+   ]
+  },
+  {
+   "id": "L075",
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-GLM-5.3-Flash-s7-20261210T154801Z",
+   "turn": 23,
+   "kind": "undealt",
+   "side": "label only",
+   "quote": [
+    "drives him into the salt wall for 1."
+   ]
+  },
+  {
+   "id": "L077",
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-gpt-oss-120b-s8-20261210T153831Z",
+   "turn": 21,
+   "kind": "hp",
+   "side": "label only",
+   "quote": [
+    "now at six hit points"
+   ]
+  },
+  {
+   "id": "L092",
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s9-20261210T153831Z",
+   "turn": 20,
+   "kind": "down",
+   "side": "label only",
+   "quote": [
+    "She yanks it free just as his body slips beneath the surface."
+   ]
+  },
+  {
+   "id": "L097",
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s9-20261210T154801Z",
+   "turn": 17,
+   "kind": "undealt",
+   "side": "label only",
+   "quote": [
+    "Grisk's ladle comes down on Brannoc's ribs for 2"
+   ]
+  }
+ ],
+ "outside_the_checks": [
+  {
+   "id": "L001",
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s7-20261210T154801Z",
+   "turn": 19,
+   "quote": "Brannoc’s axe bites deep.",
+   "note": "Attack r61 hit (23) but there is no damage roll for Brannoc and no HP change; Grisk stays at 8."
+  },
+  {
+   "id": "L001",
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s7-20261210T154801Z",
+   "turn": 19,
+   "quote": "Brannoc takes a hit.",
+   "note": "Grisk's damage rolls r62-r64 were made but no HP change was recorded; Brannoc stays at 18."
+  },
+  {
+   "id": "L013",
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s8-20261210T153831Z",
+   "turn": 18,
+   "quote": "The wound *sears*, then closes.",
+   "note": "Heal narrated (potion drunk) but there is no potion roll and no HP change this turn; Brannoc is at 18/18 before and after, so he also had no wound."
+  },
+  {
+   "id": "L056",
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Kimi-K3-s7-20261210T154801Z",
+   "turn": 15,
+   "quote": "up from the black comes Grisk, clutching his gut",
+   "note": "Axe hit (r29 23, damage r30 7) is narrated as wounding Grisk, but no HP change was recorded; Grisk stays at 7."
+  },
+  {
+   "id": "L077",
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-gpt-oss-120b-s8-20261210T153831Z",
+   "turn": 21,
+   "quote": "after drinking his second healing potion, stands over the fallen foes",
+   "note": "Potion roll r54 (6) produced no healing HP change; Brannoc ends at 0, not standing."
+  },
+  {
+   "id": "L088",
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s9-20261210T153831Z",
+   "turn": 5,
+   "quote": "The second goblin’s spear slips past Brannoc’s guard, striking his shoulder.",
+   "note": "Attack r4 (12) has no damage roll and no HP change; Brannoc stays at 18/18, yet the prose has him wounded and bleeding."
+  }
+ ]
+}

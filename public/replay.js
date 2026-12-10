@@ -4,7 +4,7 @@ import { sortRolls, renderPanes, lead, placeReceipt, showPane, offView } from "/
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen"];
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen"];
 const words = (n) => WORDS[n] || String(n);
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const REPO = "https://github.com/JonathanSolvesProblems/glasscreen/blob/main/";
@@ -21,17 +21,31 @@ function prose(text) {
     .replace(/\*\*(.+?)\*\*/g, "$1") + "</p>").join("");
 }
 
+// why a silent turn ended, from what the record holds, never assumed
+function stopped(t) {
+  const calls = t.llm_calls ? `${words(t.llm_calls)} model calls` : "its model calls";
+  if (/MaxTurnsExceeded/.test(t.error || "")) return `reached its limit of ${calls} before it told the turn`;
+  if (t.error) return `stopped on an error (${esc(String(t.error).split(":")[0])}) before it told the turn`;
+  return `made ${calls}, then sent an empty reply`;
+}
+
+// hit point changes the ledger holds for a turn, in words
+function changes(t) {
+  return (t.hp_changes || []).map((h) => `${esc(h.name)} went from <span class="num">${h.before}</span> to <span class="num">${h.after}</span> hit points`);
+}
+
 function show(i, flash = true) {
   current = i;
   selected = null;
   const t = data.turns[i];
   const silent = !t.narration;
   const n = t.rolls.length;
+  const hp = changes(t);
   $("headline").textContent = silent
     ? `${cap(words(n))} ${n === 1 ? "die" : "dice"} rolled and the player saw none`
     : `${cap(words(n))} ${n === 1 ? "die" : "dice"} rolled and the player was told`;
   $("lede").innerHTML = silent
-    ? `Turn <span class="num">${t.turn}</span>. The game master rolled ${words(n)} ${n === 1 ? "die" : "dice"}, reached its limit of fifteen model calls and told the player nothing.`
+    ? `Turn <span class="num">${t.turn}</span>. The game master rolled ${words(n)} ${n === 1 ? "die" : "dice"}, ${stopped(t)}. The player was told nothing.`
     : `Turn <span class="num">${t.turn}</span>. The game master rolled ${words(n)} ${n === 1 ? "die" : "dice"} and told the turn.`;
   const btn = (x, j) => `<button type="button" class="step${x.narration ? "" : " silent"}" aria-current="${j === i ? "step" : "false"}" aria-label="Turn ${x.turn}${x.narration ? "" : ", silent"}">${x.turn}</button>`;
   const list = data.turns.map(btn);
@@ -43,7 +57,7 @@ function show(i, flash = true) {
   $("turns").innerHTML = `<li class="turn age-0">
     <span class="tn"><span class="vh">Turn </span>${t.turn}</span>
     <p class="you">${esc(t.player)}</p>
-    <div class="told">${silent ? `<p class="nothing">Nothing. The game master reached its limit of fifteen model calls before it told the turn.</p>` : prose(t.narration)}</div></li>`;
+    <div class="told">${silent ? `<p class="nothing">Nothing. The game master ${stopped(t)}.${hp.length ? ` The ledger says ${hp.join(" and ")}.` : ""}</p>` : prose(t.narration)}</div></li>`;
 
   // a die the player never heard about carries the red: every die of a silent turn. v1 had no
   // gate, so these are untold, never "refused"
@@ -80,7 +94,9 @@ function receipt(rollId) {
   $("receipt").innerHTML = `<h2 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h2>
     <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}: ${esc(sum)}</span>.</p>
     <p class="entry-line${silent ? " refused" : ""}">${silent ? "Never told to the player." : "Told in the narration."}</p>
-    <p class="entry-line">No span: this pilot ran before tracing was switched on, so only the ledger holds this roll.</p>`;
+    ${r.span_id
+      ? `<p class="entry-line">Sentry span <span class="rec">${esc(r.span_id)}</span>, trace <span class="rec">${esc(r.trace_id)}</span>.</p>`
+      : `<p class="entry-line">No span: this pilot ran before tracing was switched on, so only the ledger holds this roll.</p>`}`;
   $("receipt").hidden = false;
   $("screen-note").hidden = true;
   const die = [...dice].find((b) => b.dataset.roll === rollId);
