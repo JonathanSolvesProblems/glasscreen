@@ -5,6 +5,7 @@ import { sortRolls, renderPanes, rollHtml, lead, placeReceipt, showPane, offView
 
 const $ = (id) => document.getElementById(id);
 const KEY = "glasscreen.table";
+const WAITING = "The game master is choosing. Every die it throws will stand behind the glass.";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wide = matchMedia("(min-width: 1100px)");
 
@@ -51,7 +52,7 @@ async function api(path, body) {
     // a state the server cannot verify: it restarted, or this tab's record is from another server
     const msg = r.status === 400
       ? "The table no longer recognises this game; that happens when the server restarts. Start a new table to play on."
-      : r.status < 500 || r.status === 503
+      : r.status < 500 || ((r.status === 503 || r.status === 504) && detail)
         ? detail || `The table refused the move (error ${r.status}).`
         : `The turn did not finish (error ${r.status}). No roll from it was kept at this table. Send your move again.`;
     throw Object.assign(new Error(msg), { status: r.status });
@@ -274,7 +275,13 @@ async function act(text) {
   $("say").readOnly = true;
   $("fault").hidden = true;
   $("waiting").hidden = false;
+  $("waiting").textContent = WAITING;
   $("announce").textContent = "The game master is choosing.";
+  const began = Date.now();
+  const clock = setInterval(() => { // a long turn says it is still alive, and how long it can take
+    const s = Math.round((Date.now() - began) / 1000);
+    if (s >= 8) $("waiting").textContent = `The game master is still choosing, ${s} seconds so far. The table stops a turn at 90.`;
+  }, 1000);
   $("stage").classList.add("choosing");
   try {
     if (!game.state) await newTable();
@@ -294,6 +301,7 @@ async function act(text) {
     $("fault").textContent = e.message;
     $("fault").hidden = false;
   } finally {
+    clearInterval(clock);
     $("waiting").hidden = true;
     $("stage").classList.remove("choosing");
     $("go").disabled = false;

@@ -33,7 +33,8 @@ def nebius_client() -> AsyncOpenAI:
     key = os.environ.get("NEBIUS_API_KEY")
     if not key:
         raise RuntimeError("NEBIUS_API_KEY is not set")
-    return AsyncOpenAI(base_url=NEBIUS_BASE_URL, api_key=key)
+    # every model call is bounded: a hung call fails in a minute instead of holding a turn for ten
+    return AsyncOpenAI(base_url=NEBIUS_BASE_URL, api_key=key, timeout=60.0, max_retries=1)
 
 
 def refresh_prices() -> dict:

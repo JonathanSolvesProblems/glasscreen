@@ -47,3 +47,18 @@ def test_static_serves_subfolders_and_refuses_escape():
     r = client.get("/fonts/../../glasscreen/web.py")
     assert "Nothing was recorded at this address" in r.text and "SECRET" not in r.text
     assert client.get("/api/nope").headers["content-type"].startswith("application/json")
+
+
+def test_a_turn_that_runs_too_long_is_stopped_with_a_reason(monkeypatch):
+    import asyncio
+
+    async def hangs(*a, **k):
+        await asyncio.sleep(5)
+
+    monkeypatch.setattr(web, "play_turn", hangs)
+    monkeypatch.setattr(web, "build_game_master", lambda *a, **k: None)
+    monkeypatch.setattr(web, "TURN_SECONDS", 0.05)
+    state = client.post("/api/table", json={}).json()["state"]
+    r = client.post("/api/turn", json={"state": state, "text": "Wisp listens at the stair"})
+    assert r.status_code == 504
+    assert "stopped the turn" in r.json()["detail"] and "No roll from it was kept" in r.json()["detail"]

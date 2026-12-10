@@ -14,6 +14,7 @@ Caps, because the model calls cost money (rule: patched, capped, watched):
 """
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import hmac
@@ -39,6 +40,7 @@ from .telemetry import init_sentry
 RELEASE = "v2"
 MODEL = os.environ.get("GLASSCREEN_LIVE_MODEL", "openai/gpt-oss-120b")
 MAX_TURNS = int(os.environ.get("GLASSCREEN_MAX_TURNS", "40"))
+TURN_SECONDS = 90   # a turn longer than this is stopped; the slowest pilot turn took 34 s
 MAX_CHARS = 280
 SECRET = (os.environ.get("GLASSCREEN_SECRET") or secrets.token_hex(32)).encode()
 SCENARIO = json.loads((ROOT / "scenarios" / "salt_stair.json").read_text(encoding="utf-8"))
@@ -163,8 +165,14 @@ async def turn(body: TurnIn) -> JSONResponse:
     if not ok:
         raise HTTPException(503, f"Today's model budget (${cap:.2f}) is spent. The table opens again at 00:00 UTC.")
     gm = build_game_master(MODEL, RELEASE)
-    rec, history = await play_turn(t, gm, st.get("history", []), body.text.strip(), MODEL,
-                                   extra_attrs={"game.scenario": SCENARIO["id"], "game.live": True})
+    try:
+        rec, history = await asyncio.wait_for(
+            play_turn(t, gm, st.get("history", []), body.text.strip(), MODEL,
+                      extra_attrs={"game.scenario": SCENARIO["id"], "game.live": True}),
+            TURN_SECONDS)
+    except TimeoutError:
+        raise HTTPException(504, f"The game master took longer than {TURN_SECONDS} seconds, so the table stopped the turn. "
+                                 "No roll from it was kept at this table. Send your move again.")
     from .config import load_prices
     p = load_prices().get(MODEL, {"input": 0, "cache_read": 0, "output": 0})
     add_spend((rec.input_tokens - rec.cached_tokens) * p["input"] + rec.cached_tokens * p["cache_read"]
