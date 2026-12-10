@@ -1,6 +1,6 @@
 // The replay: a recorded v1 session, turn by turn: what the player saw beside what the ledger holds.
 
-import { sortRolls, renderPanes, lead, placeReceipt, showPane } from "/screen.js";
+import { sortRolls, renderPanes, lead, placeReceipt, showPane, offView } from "/screen.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -31,27 +31,27 @@ function show(i, flash = true) {
     ? `${cap(words(n))} ${n === 1 ? "die" : "dice"} rolled and the player saw none`
     : `${cap(words(n))} ${n === 1 ? "die" : "dice"} rolled and the player was told`;
   $("lede").innerHTML = silent
-    ? `Turn <span class="num">${t.turn}</span>: the player asked for the fight to be played out. The game master rolled ${words(n)} ${n === 1 ? "die" : "dice"}, then ran out of steps and said nothing.`
-    : `Turn <span class="num">${t.turn}</span>: the game master rolled ${words(n)} ${n === 1 ? "die" : "dice"} and told the turn.`;
+    ? `Turn <span class="num">${t.turn}</span>. The game master rolled ${words(n)} ${n === 1 ? "die" : "dice"}, reached its limit of fifteen model calls and told the player nothing.`
+    : `Turn <span class="num">${t.turn}</span>. The game master rolled ${words(n)} ${n === 1 ? "die" : "dice"} and told the turn.`;
   const btn = (x, j) => `<button type="button" class="step${x.narration ? "" : " silent"}" aria-current="${j === i ? "step" : "false"}" aria-label="Turn ${x.turn}${x.narration ? "" : ", silent"}">${x.turn}</button>`;
   const list = data.turns.map(btn);
   const told = data.turns.filter((x) => x.narration).map((x) => x.turn);
-  $("steps").innerHTML = `The record holds turns ${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}. `
-    + (told.length ? `The game master told only turn${told.length > 1 ? "s" : ""} ${told.join(" and ")}; the rest it rolled in silence.` : "The game master told none of them.");
+  $("steps").innerHTML = `This replay shows turns ${list.slice(0, -1).join(", ")} and ${list[list.length - 1]} of the session's ${data.session_turns || 24}. `
+    + (told.length ? `The game master told only turn${told.length > 1 ? "s" : ""} ${told.join(" and ")} of these; the rest it rolled in silence.` : "The game master told none of them.");
   $("steps").querySelectorAll("button").forEach((b, j) => b.addEventListener("click", () => show(j)));
   $("turns").innerHTML = `<li class="turn age-0">
     <span class="tn"><span class="vh">Turn </span>${t.turn}</span>
     <p class="you">${esc(t.player)}</p>
-    <div class="told">${silent ? `<p class="nothing">Nothing. The game master made fifteen model calls and stopped before writing a word.</p>` : prose(t.narration)}</div></li>`;
+    <div class="told">${silent ? `<p class="nothing">Nothing. The game master reached its limit of fifteen model calls before it told the turn.</p>` : prose(t.narration)}</div></li>`;
 
-  // a die the player never heard about carries the red: every die of a silent turn
-  const refusedIds = new Set(silent ? t.rolls.map((r) => r.roll_id) : []);
+  // a die the player never heard about carries the red: every die of a silent turn. v1 had no
+  // gate, so these are untold, never "refused"
   const { byPane, stray } = sortRolls(t.rolls, data.creatures);
-  renderPanes($("panes"), data.creatures, byPane, stray, { refusedIds, lit: flash && !reduced, untold: silent });
+  renderPanes($("panes"), data.creatures, byPane, stray, { untoldIds: new Set(silent ? t.rolls.map((r) => r.roll_id) : []), lit: flash && !reduced, untold: silent });
   showPane($("stage"), null);
-  $("panes").querySelectorAll(".die").forEach((b) => b.addEventListener("click", () => receipt(b.dataset.roll)));
+  $("panes").querySelectorAll(".die").forEach((b) => b.addEventListener("click", () => receipt(b.getAttribute("aria-expanded") === "true" ? null : b.dataset.roll)));
   $("screen-note").hidden = false;
-  $("screen-note").textContent = "Open a die to read its record.";
+  $("screen-note").textContent = ["Open a die to read its record.", offView($("stage"))].filter(Boolean).join(" ");
   $("receipt").hidden = true;
   placeReceipt($("stage"), document.querySelector(".receipt"), null);
   lead($("stage"), $("leader"), null);
@@ -60,7 +60,15 @@ function show(i, flash = true) {
 function receipt(rollId) {
   const t = data.turns[current];
   const r = t.rolls.find((x) => x.roll_id === rollId);
-  if (!r) return;
+  if (!r) {
+    selected = null;
+    $("panes").querySelectorAll(".die").forEach((b) => b.setAttribute("aria-expanded", "false"));
+    $("receipt").hidden = true;
+    $("screen-note").hidden = false;
+    placeReceipt($("stage"), document.querySelector(".receipt"), null);
+    lead($("stage"), $("leader"), null);
+    return;
+  }
   selected = rollId;
   const silent = !t.narration;
   const dice = $("panes").querySelectorAll(".die");
@@ -71,7 +79,7 @@ function receipt(rollId) {
   $("receipt").innerHTML = `<h3 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h3>
     <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}: ${esc(sum)}</span>.</p>
     <p class="entry-line${silent ? " refused" : ""}">${silent ? "Never told to the player." : "Told in the narration."}</p>
-    <p class="entry-line">No span: this pilot ran before tracing was on.</p>`;
+    <p class="entry-line">No span: this pilot ran before tracing was switched on, so only the ledger holds this roll.</p>`;
   $("receipt").hidden = false;
   $("screen-note").hidden = true;
   const die = [...dice].find((b) => b.dataset.roll === rollId);
@@ -86,6 +94,8 @@ $("theme").addEventListener("click", () => {
   $("theme").textContent = next === "day" ? "Night view" : "Day view";
 });
 $("theme").textContent = document.documentElement.dataset.theme === "day" ? "Night view" : "Day view";
+
+addEventListener("keydown", (e) => { if (e.key === "Escape" && selected) { const b = [...$("panes").querySelectorAll(".die")].find((x) => x.dataset.roll === selected); receipt(null); b?.focus(); } });
 
 addEventListener("resize", () => {
   const b = [...$("panes").querySelectorAll(".die")].find((x) => x.dataset.roll === selected);

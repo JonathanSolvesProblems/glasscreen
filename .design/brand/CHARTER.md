@@ -13,14 +13,14 @@ The laws every Glasscreen page obeys. Each has its reason. `charter.json` holds 
 ## Type
 
 6. **Mono means an identifier.** Fragment Mono is used only for identifiers a span recorded: roll ids, span ids, trace ids. Dice, faces, totals and hit points are Newsreader lining figures, inside the sentence that states them. Never mono for labels, headings, buttons or counts. Because a reader matches an id against Sentry character by character, and reads a number as part of its sentence (round 6: mono digits inside serif sentences read as a generated tell).
-7. **The narration is never restyled.** A number the game master wrote stays in the serif, in the narration's colour. When the table found it contradicts the record, it gets a sector-red underline and nothing else. Because the model's words are the model's.
+7. **The narration is never restyled.** A number the game master wrote stays in the serif, in the narration's colour. When the table finds the words contradict the record, the turn is retold from the ledger and the game master's draft stays one click away, behind a sector-red rule; the draft itself is never marked up. Because the model's words are the model's.
 8. **Newsreader for everything else**, at text optical size for reading and display size only for the wordmark and each page's one headline. Titles are sentence case and carry no full stop or comma. Names written on the glass are Newsreader at weight 500, never mono, because a game master writes names by hand.
 9. **No tracked capitals.** No letter-spaced all-caps labels anywhere. Labels are small sentence-case serif.
 
 ## The device
 
 10. **The glass screen is the signature.** Five glass panes in brass frames on a timber table, a lamp behind the middle pane. One pane per creature at the table, in the scenario's order: the party at the left, the foes at the right. Its name and hit points are written at the top of its pane; a creature that falls is crossed off. Never more than one screen per view, never behind text, never as a pattern.
-11. **A die stands where it belongs.** A die stands in the pane of the creature that rolled it, drawn as its own solid (d20, d6, d8, d4), showing its own face, never the total. The first roll of a turn is lowest, on the table; later rolls stand above it. A roll for no one at the table stands on the table front under "Not at the table". The receipt is set above the screen with no box, and a one-pixel thread of lamp light runs from it to its die.
+11. **A die stands where it belongs.** A die stands in the pane of the creature that rolled it, drawn as its own solid (d20, d6, d8, d4), showing its own face, never the total. The first roll of a turn is lowest, on the table; later rolls stand above it. A roll for no one at the table stands on the table front under "Not at the table". The dice stand in one row at the pane's foot, one size, closer together when crowded; only a refused die is drawn larger. The receipt is set under the screen with no box, in a row of its own height, on one of the room's two column edges, and a one-pixel thread of lamp light runs from its die down to it.
 
 ## Illustration
 
@@ -28,7 +28,7 @@ The laws every Glasscreen page obeys. Each has its reason. `charter.json` holds 
 
 ## Depth and light
 
-13. **No shadows, no glow under boxes.** Nothing casts a shadow but a die on the table, and no panel glows. Light is emitted only by the lamp behind the middle pane, an opened die and the line under Act, all in the one flame colour; by day the lamp is a single hand-tinted flame on the print. Because the room is dark except where the lamp is.
+13. **No shadows, no glow under boxes.** Nothing casts a shadow but a die on the table, and no panel glows. Light is emitted only by the lamp behind the middle pane, an opened die and the Act plate, all in the one flame colour; by day the lamp is a single hand-tinted flame on the print and Act is printed in ink. Because the room is dark except where the lamp is.
 14. **Light decays with distance.** The current turn is at full light; each older turn steps down one level (ink, dim, muted) and never below muted. Because light falls off away from the lamp.
 
 ## Motion
@@ -37,7 +37,7 @@ The laws every Glasscreen page obeys. Each has its reason. `charter.json` holds 
 
 ## Composition
 
-16. **One beam, one screen.** The narration is a single column, the beam. On the table page the screen is fixed at the right with its table running off the bottom; on the replay it is turned round, at the left. On a phone it stands above the game, cropped to its panes, and each turn carries its own dice. The ledger is a separate view of the same turns, never a sidebar of cards. No grids of cards anywhere. No hairline rules between sections: space and the turn marker separate them.
+16. **One beam, one screen.** One screen across the frame's full width at the top of each view; the room below it in two columns, the second starting at the fourth pane's glass. The narration is a single column, the beam. On a phone the screen pans, opening on the first three panes and saying how many dice stand off to the side, and each earlier turn carries its own dice. The ledger is a separate view of the same turns, never a sidebar of cards. No grids of cards anywhere. No hairline rules between sections: space and the turn marker separate them.
 
 ## Voice
 

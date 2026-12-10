@@ -18,6 +18,7 @@
    "name": "Grisk"
   }
  ],
+ "session_turns": 24,
  "turns": [
   {
    "turn": 6,

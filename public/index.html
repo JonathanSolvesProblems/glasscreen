@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glasscreen, a game master whose screen is glass</title>
+<title>Glasscreen: a game master who cannot hide a roll</title>
 <meta name="description" content="Play a short adventure with an AI game master. Every die it rolls stands behind a glass screen with the Sentry span that recorded it, and the table refuses any hit point change no die paid for.">
 <meta name="theme-color" content="#061d21">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<meta property="og:title" content="Glasscreen, a game master whose screen is glass">
+<meta property="og:title" content="Glasscreen: a game master who cannot hide a roll">
 <meta property="og:description" content="Every die the game master rolls stands behind the glass with the Sentry span that recorded it.">
 <meta property="og:image" content="/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/newsreader-roman.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/fragment-mono.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/art/screen.webp" as="image" type="image/webp">
+<link rel="preload" href="/art/screen.webp" as="image" type="image/webp" crossorigin>
 <link rel="stylesheet" href="/glasscreen.css">
 <script>
   try { const t = localStorage.getItem("glasscreen.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
@@ -41,7 +41,7 @@
 <aside class="screen" id="screen" aria-label="The game master's screen">
   <div class="pan">
   <div class="stage" id="stage">
-    <div class="art" role="img" aria-label="An engraving of a game master's folding screen of glass panels standing on a long timber table, an oil lamp burning behind it."></div>
+    <div class="art" role="img" aria-label="A drawing, made with an image model, of a game master&#39;s folding screen of five glass panes on a long timber table, a lamp burning behind the middle pane."></div>
     <span class="flame" aria-hidden="true"></span>
     <span class="art-flame" aria-hidden="true"></span>
     <ol class="panes" id="panes" aria-label="One pane for each creature at the table, with the dice it rolled this turn"></ol>
@@ -57,12 +57,12 @@
 <div class="room" id="room">
   <section class="now" id="beam" aria-label="This turn">
     <div class="opening" id="opening">
-      <h1>A game master who cannot hide a roll</h1>
+      <h1 id="title">A game master who cannot hide a roll</h1>
       <p class="scene" id="scene">Goblins have stolen the lens from Gullhaven lighthouse and carried it down a stair cut through the salt rock to their caves. Brannoc, a fighter, and Wisp, a rogue, go down after it at dusk. You play them both; the game master plays everyone else.</p>
+      <p class="setup" id="setup">Every die the game master rolls lands on the glass with the Sentry span that recorded it, and the table refuses any hit point change no die paid for. <a href="/replay.html">The replay</a> shows a turn where the first release rolled twelve dice and told the player nothing.</p>
     </div>
     <ol class="turns" id="turns" aria-label="This turn"></ol>
-    <p class="waiting" id="waiting" hidden>The game master is choosing. Every die it throws will stand behind the glass.</p>
-    <p class="fault" id="fault" role="alert" hidden></p>
+    <p class="vh" id="announce" aria-live="polite"></p>
   </section>
 
   <form class="act" id="act" autocomplete="off">
@@ -70,8 +70,10 @@
     <textarea id="say" name="say" rows="2" maxlength="280" placeholder="Wisp sneaks down the stair first"></textarea>
     <div class="act-row">
       <button type="submit" id="go">Act</button>
-      <p class="count"><span id="left">40</span> turns left. <span id="chars-note" hidden><span id="chars">0</span> of 280 letters.</span></p>
+      <p class="count"><span id="left">40</span> turns left. <span id="chars-note" hidden><span id="chars">0</span> of 280 characters.</span></p>
     </div>
+    <p class="waiting" id="waiting" hidden>The game master is choosing. Every die it throws will stand behind the glass.</p>
+    <p class="fault" id="fault" role="alert" hidden></p>
     <p class="count"><button type="button" class="quiet" id="fresh">Start a new table</button></p>
   </form>
 
@@ -82,7 +84,7 @@
 
   <section class="ledger" id="ledger" aria-label="Behind the screen" hidden>
     <h2>Behind the screen</h2>
-    <p class="lede">Every roll, every hit point change and the die that paid for it, and every change the table refused, turn by turn. The narration is checked against this record.</p>
+    <p class="lede">Each turn&#39;s rolls and the hit point change each one paid for. A change the table refused is marked in red. Every word the player is shown is checked against this record first; the checks know the usual ways of saying a roll, not every way.</p>
     <ol class="entries" id="entries"></ol>
     <p class="empty-ledger" id="empty-ledger">Nothing recorded yet. The first roll appears here with its span.</p>
   </section>

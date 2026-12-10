@@ -9,7 +9,7 @@
   "home_polarity": "dark (night: the lamp is lit from sunset); light theme is the lens by day",
   "category_convention_avoided": "AI game masters and virtual tabletops wear parchment, Cinzel and gold on leather with AI-painted splash art and a chat-bubble column, or a grey VTT with a 3D dice tray; Sentry's side is the purple trace waterfall",
   "design_code": [
-    "Only what a span recorded is set in mono, because the claim is that a reader can tell a recorded fact from the model's words by looking",
+    "Only identifiers a span recorded (roll, span and trace ids) are set in mono, because a reader matches them against Sentry character by character; numbers stay in the serif, inside their sentences",
     "Light comes from one lit object and the room stays dark, because a lens is lit only at its lamp and the beam goes where it is aimed",
     "Red is a sector, not an accent, shown only where the table refused or the words contradicted the record, because a lighthouse shows red only over the hazard",
     "Colour appears only where light crosses an edge, because the only colour in a lens is dispersion at its prism edges"
@@ -17,14 +17,14 @@
   "axes": {
     "canvas": "dark tinted (night sea, deep blue-green)",
     "chroma_budget": "achromatic warm light + one sector red; cyan as edge only; brass as divider only",
-    "type_voice": "text serif with optical sizes for narration and UI; a plain mono only for recorded values",
+    "type_voice": "text serif with optical sizes for narration and UI; a plain mono only for recorded identifiers",
     "structure": "one beam (single column of turns) beside one lens (the current turn's dice); the ledger is a second view of the same turns",
     "density": "comfortable for reading, functional in the ledger",
     "edge": "circles for everything that is a lens (chips, receipts, mark); square everywhere else",
     "depth": "light as depth: lit, dim, muted; no shadows",
     "ornament": "light and scratchboard illustration",
     "motion": "expressive, one moment per turn (the flash), sweep while waiting",
-    "numerals": "recorded numbers in mono, tabular; narrated numbers untouched in the serif"
+    "numerals": "lining serif figures everywhere, tabular where they line up; mono only for ids"
   },
   "tokens": {
     "night": "#061d21",

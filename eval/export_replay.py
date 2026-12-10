@@ -31,7 +31,7 @@ def export(session: Path, turns: list[int]) -> dict:
     # names only: this pilot kept no hit point record, so the panes show none
     names = [{"name": c["name"]} for c in sorted(d["creatures"], key=lambda c: c.get("kind") != "pc")]
     return {"source": str(session.relative_to(ROOT)).replace("\\", "/"), "session": d["session_id"],
-            "creatures": names, "turns": out}
+            "creatures": names, "session_turns": len(d["log"]), "turns": out}
 
 
 if __name__ == "__main__":

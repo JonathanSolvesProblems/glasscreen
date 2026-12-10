@@ -14,7 +14,6 @@ export const PANES = [
   { l: 59.7, w: 14.78, t: 13.66, b: 58.01, side: 1 },
   { l: 77.02, w: 14.39, t: 13.66, b: 58.01, side: 1 },
 ];
-const panes = () => PANES;
 
 // The name painted on the glass: the scenario's own short alias where the full name is long.
 const SHORT = { "tide goblin 1": "Goblin 1", "tide goblin 2": "Goblin 2" };
@@ -43,7 +42,7 @@ export function kindOf(dice) {
 const FACE = { d20: [50, 56], d6: [62, 60], d8: [50, 38], d4: [55, 66] };
 
 export function dieHtml(face, kind, label, opts = {}) {
-  const cls = ["die", kind, opts.refused ? "refused" : "", opts.lit ? "lit" : ""].filter(Boolean).join(" ");
+  const cls = ["die", kind, opts.refused ? "refused" : "", opts.untold ? "untold" : "", opts.lit ? "lit" : ""].filter(Boolean).join(" ");
   const [x, y] = FACE[kind] || FACE.d20;
   return `<button type="button" class="${cls}" style="--d:${opts.delay || 0}ms;--r:${opts.rot || 0}deg" data-roll="${esc(opts.roll || "")}" aria-expanded="false" aria-label="${esc(label)}">
     <span class="body"></span><span class="ink"></span>
@@ -54,7 +53,7 @@ export function dieHtml(face, kind, label, opts = {}) {
 export function rollHtml(r, opts = {}) {
   const kind = kindOf(r.dice);
   const faces = (r.faces && r.faces.length ? r.faces : [r.total]).slice(0, 6);
-  const label = `Roll ${r.roll_id} by ${r.roller}: ${r.dice}, ${faces.length > 1 ? "faces " + faces.join(" and ") : "face " + faces[0]}, total ${r.total}${opts.untold ? ", never told" : ""}${opts.refused ? ", refused by the table" : ""}. Show its receipt.`;
+  const label = `Roll ${r.roll_id} by ${r.roller}: ${r.dice}, ${faces.length > 1 ? "faces " + faces.join(" and ") : "face " + faces[0]}, total ${r.total}${opts.untold ? ", never told to the player" : opts.refused ? ", refused by the table" : ""}. Show its receipt.`;
   const seed = [...String(r.roll_id || "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7);
   const rot = (k) => ((seed + k * 5) % 13) - 6; // a few degrees either way, the same every time the roll is drawn
   return `<li class="roll" style="--k:${opts.k || 0}">${faces.map((f, k) => dieHtml(f, kind, label, { ...opts, roll: r.roll_id, rot: rot(k), delay: (opts.delay || 0) + k * 60 })).join("")}</li>`;
@@ -85,23 +84,25 @@ export function whoHtml(c) {
 }
 
 // Draw the panes. `byPane` is a list of five lists of rolls; `stray` holds rolls for no one at the table.
+// `refusedIds`: rolls the table refused (drawn red, a size larger). `untoldIds`: rolls the player was
+// never told (drawn red, the same size: on the replay every die of a silent turn is one).
 export function renderPanes(host, creatures, byPane, stray, opts = {}) {
-  host.classList.toggle("untold", !!opts.untold);
-  host.innerHTML = panes().map((p, i) => {
+  let seq = 0; // the dice land one after another across the whole screen, not pane by pane
+  const each = (r) => ({ ...opts, refused: opts.refusedIds?.has(r.roll_id), untold: opts.untoldIds?.has(r.roll_id), delay: seq++ * 110 });
+  host.innerHTML = PANES.map((p, i) => {
     const c = creatures[i];
     if (!c) return "";
     const rolls = byPane[i] || [];
     // the dice stand in one row at the pane's foot, one size: past about three, they stand closer, overlapping
     const n = rolls.reduce((a, r) => a + Math.max(1, (r.faces || []).length), 0);
     const lap = n > 3.2 ? ((3.2 - n) / (n - 1)).toFixed(3) : 0;
-    // the lamp lights the glass of whoever acted this turn
-    return `<li class="pane${p.lamp ? " lamp" : ""}${rolls.length ? " acted" : ""}" style="left:${p.l}%;width:${p.w}%;top:${p.t}%;height:${p.b - p.t}%;--slope:${p.a || 0}deg;--side:${p.side};--lap:${lap}"
+    return `<li class="pane" style="left:${p.l}%;width:${p.w}%;top:${p.t}%;height:${p.b - p.t}%;--side:${p.side};--lap:${lap}"
       aria-label="${esc(c.name)}${c.hp == null ? "" : c.hp <= 0 ? ", down" : `, ${c.hp} of ${c.max_hp} hit points`}${rolls.length ? `, ${rolls.length} ${rolls.length === 1 ? "roll" : "rolls"} this turn` : ""}">
       ${whoHtml(c)}
-      <ol class="dice">${rolls.map((r, k) => rollHtml(r, { ...opts, k, refused: opts.refusedIds?.has(r.roll_id), delay: k * 110 })).join("")}</ol></li>`;
+      <ol class="dice">${rolls.map((r, k) => rollHtml(r, { ...each(r), k })).join("")}</ol></li>`;
   }).join("") + (stray && stray.length ? `<li class="pane stray" aria-label="Rolled for a creature not at the table">
       <p class="who"><span class="nm">Not at the table</span></p>
-      <ol class="dice">${stray.map((r, k) => rollHtml(r, { ...opts, refused: opts.refusedIds?.has(r.roll_id), delay: k * 110 })).join("")}</ol></li>` : "");
+      <ol class="dice">${stray.map((r) => rollHtml(r, each(r))).join("")}</ol></li>` : "");
 }
 
 // Sort a turn's rolls into the panes of whoever rolled them.
@@ -125,7 +126,8 @@ function anchors() {
 
 export function placeReceipt(stage, receipt, button) {
   if (!receipt) return;
-  receipt.style.left = ""; receipt.style.maxWidth = "";
+  const screen = receipt.closest(".screen");
+  receipt.style.left = ""; receipt.style.maxWidth = ""; screen?.style.removeProperty("--rr");
   if (getComputedStyle(receipt).position !== "absolute" || !receipt.offsetParent) return;
   const host = receipt.offsetParent.getBoundingClientRect();
   const cols = anchors();
@@ -138,6 +140,9 @@ export function placeReceipt(stage, receipt, button) {
   const right = stage.getBoundingClientRect().right;
   receipt.style.left = `${a - host.left}px`;
   receipt.style.maxWidth = `${Math.max(240, right - a)}px`;
+  // the record sits in a row of its own height under the table, so a long one never runs over the turn
+  const shown = [...receipt.children].some((c) => !c.hidden && c.textContent.trim());
+  screen?.style.setProperty("--rr", shown ? `${Math.ceil(receipt.getBoundingClientRect().height) + 20}px` : "0px");
 }
 
 export function lead(stage, leader, button) {
@@ -177,13 +182,25 @@ export function lead(stage, leader, button) {
 }
 
 // On a phone the screen is wider than the page and pans: bring a pane into view, or, with none
-// named, the two players' panes, so the characters you play are never off the page.
+// named, the first three panes (the two you play and the lamp), so your characters are never off the page.
 export function showPane(stage, el) {
   const pan = stage.parentElement;
   if (!pan || !pan.classList.contains("pan") || pan.scrollWidth <= pan.clientWidth) return;
   const w = stage.getBoundingClientRect().width;
   const x = el
     ? el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2 - stage.getBoundingClientRect().left
-    : ((PANES[0].l + PANES[1].l + PANES[1].w) / 2 / 100) * w;
+    : ((PANES[0].l + PANES[2].l + PANES[2].w) / 2 / 100) * w;
   pan.scrollLeft = Math.max(0, x - pan.clientWidth / 2);
+}
+
+// How many dice stand off the visible part of a panning screen, said as the reader would want it.
+export function offView(stage) {
+  const pan = stage.parentElement;
+  if (!pan || !pan.classList.contains("pan") || pan.scrollWidth <= pan.clientWidth) return "";
+  const v = pan.getBoundingClientRect();
+  const k = [...stage.querySelectorAll(".die")].filter((d) => {
+    const b = d.getBoundingClientRect();
+    return b.right > v.right + 2 || b.left < v.left - 2;
+  }).length;
+  return k ? `Swipe along the screen: ${k} more ${k === 1 ? "die stands" : "dice stand"} off to the side.` : "";
 }

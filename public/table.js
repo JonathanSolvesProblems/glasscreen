@@ -1,7 +1,7 @@
 // Glasscreen live table. No framework: the page is one form, one list and one glass screen.
 // The server keeps nothing between requests; the signed table state lives in this tab.
 
-import { sortRolls, renderPanes, rollHtml, lead, placeReceipt, showPane } from "/screen.js";
+import { sortRolls, renderPanes, rollHtml, lead, placeReceipt, showPane, offView } from "/screen.js";
 
 const $ = (id) => document.getElementById(id);
 const KEY = "glasscreen.table";
@@ -9,7 +9,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wide = matchMedia("(min-width: 1100px)");
 
 let game = load() || { state: null, table: null, turns: [] };
-let selected = null; // roll_id shown in the receipt above the screen
+let selected = null; // roll_id shown in the receipt under the screen
 
 // ---------- helpers ----------
 
@@ -38,16 +38,39 @@ function el(html) { const t = document.createElement("template"); t.innerHTML = 
 const creatures = () => (game.table ? [...game.table.party, ...game.table.foes] : []);
 
 async function api(path, body) {
-  const r = await fetch(path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
+  let r;
+  try {
+    r = await fetch(path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
+  } catch {
+    throw Object.assign(new Error("The page could not reach the table. Check your connection, then send your move again."), { status: 0 });
+  }
   let data = null;
   try { data = await r.json(); } catch { /* not json */ }
   if (!r.ok) {
     const detail = data && (typeof data.detail === "string" ? data.detail : null);
-    const err = new Error(detail || `The table could not reach the game master (HTTP ${r.status}). Nothing was rolled.`);
-    err.status = r.status;
-    throw err;
+    // a state the server cannot verify: it restarted, or this tab's record is from another server
+    const msg = r.status === 400
+      ? "The table no longer recognises this game; that happens when the server restarts. Start a new table to play on."
+      : r.status < 500 || r.status === 503
+        ? detail || `The table refused the move (error ${r.status}).`
+        : `The turn did not finish (error ${r.status}). No roll from it was kept at this table. Send your move again.`;
+    throw Object.assign(new Error(msg), { status: r.status });
   }
   return data;
+}
+
+// A refusal in the player's words. The message the table gave the game master is kept in the ledger.
+function refusalText(b) {
+  const id = b.roll_id ? `<span class="rec">${esc(b.roll_id)}</span>` : "a roll";
+  const to = esc(b.name || "nobody");
+  const verb = b.tool === "heal" ? "heal" : "damage";
+  const what = {
+    unknown_roll: `The game master tried to ${verb} ${to} with ${id}, a roll that was never made.`,
+    old_roll: `The game master tried to ${verb} ${to} with ${id}, a roll from an earlier turn.`,
+    d20_as_amount: `The game master tried to use ${id}, a d20 that decides whether a blow lands, as the amount to ${verb} ${to}.`,
+    roll_reused: `The game master tried to spend ${id} a second time, on ${to}. One roll pays once.`,
+  }[b.kind] || `The game master tried to ${verb} ${to} with ${id}.`;
+  return `${what} The table refused, and no hit point changed.`;
 }
 
 // ---------- the receipt ----------
@@ -66,7 +89,7 @@ function receiptHtml(r, t) {
   return `<h3 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h3>
     <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}: ${esc(sum)}</span>.</p>
     ${spent.map((h) => `<p class="entry-line">It paid for <span class="num">${signed(h.change)}</span> hit points to ${esc(h.name)}.</p>`).join("")}
-    ${refused.map((b) => `<p class="entry-line refused">Refused. ${esc(b.message)}</p>`).join("")}
+    ${refused.map((b) => `<p class="entry-line refused">${refusalText(b)}</p>`).join("")}
     ${ids}`;
 }
 
@@ -86,8 +109,12 @@ function renderScreen(flash) {
   const note = $("screen-note");
   note.hidden = !last; // before the first roll the empty panes say enough
   if (!last) note.textContent = "";
-  else if (!rolls.length) note.textContent = "No die this turn" + ((last.tool_calls || []).includes("no_roll_needed") ? ": the game master said none was needed." : ".");
-  else note.textContent = `${rolls.length} ${rolls.length === 1 ? "die" : "dice"} this turn: open one to read the Sentry span that recorded it. The game master can still say a number no die gave; when the table catches one, it marks the die and the turn in red.`;
+  else if (!rolls.length) note.textContent = (last.tool_calls || []).includes("no_roll_needed")
+    ? "No die this turn: the game master said none was needed. The table cannot check that."
+    : "No die this turn.";
+  else note.textContent = [rolls.length === 1
+    ? "One die this turn. Open it to read the Sentry span that recorded it."
+    : `${rolls.length} dice this turn. Open one to read the Sentry span that recorded it.`, offView($("stage"))].filter(Boolean).join(" ");
 
   if (flash && !reduced) {
     const f = $("stage");
@@ -114,18 +141,18 @@ function showReceipt(rollId, chosen) {
 
 // ---------- the beam ----------
 
-function notesFor(t) {
+function notesFor(t, ledger = false) {
   const out = [];
   for (const h of t.hp_changes || []) {
     out.push(`<li class="hp">${esc(h.name)} <span class="num">${signed(h.change)}</span> to <span class="num">${h.hp_after}</span> hit points, paid by ${h.roll_id ? `<span class="rec">${esc(h.roll_id)}</span>` : "no roll"}${h.dice ? ` <span class="num">${esc(h.dice)}</span>` : ""}</li>`);
   }
   for (const b of t.gate_blocks || []) {
-    out.push(`<li class="refused">Refused: ${esc(b.tool.replace(/_/g, " "))} on ${esc(b.name || "nobody")}${b.roll_id ? ` with <span class="rec">${esc(b.roll_id)}</span>` : ""}. <span class="why">${esc(b.message)}</span></li>`);
+    out.push(`<li class="refused">${refusalText(b)}${ledger ? ` <span class="why">The table told the game master: ${esc(b.message)}</span>` : ""}</li>`);
   }
-  if (t.recovered === "recap") out.push(`<li>The game master stopped without telling this turn, so the scribe told it from the ledger.</li>`);
+  if (t.recovered === "recap") out.push(`<li>The game master stopped without telling this turn. The scribe, a second model with no dice, told it from the ledger, and its words were checked like the game master's.</li>`);
   if (t.recovered === "ledger") out.push(`<li>Told from the ledger alone. No model wrote this turn.</li>`);
   if (t.recovered === "rewrite" && t.draft) {
-    out.push(`<li><details class="corrected"><summary>The first draft contradicted the table and was rewritten. Show the draft</summary><p class="draft">${esc(t.draft)}</p></details></li>`);
+    out.push(`<li><details class="corrected"><summary>The game master's draft said what the dice and the table did not, so the scribe retold it from the ledger. Show the draft</summary><p class="draft">${esc(t.draft)}</p></details></li>`);
   }
   return out.length ? `<ul class="notes">${out.join("")}</ul>` : "";
 }
@@ -169,7 +196,7 @@ function renderBeam() {
       <span class="tn"><span class="vh">Turn </span>${t.turn}</span>
       <p class="you">${esc(t.player)}</p>
       <div class="told">${toldOf(t, i === n - 1)}</div>
-      ${stripHtml(t)}${notesFor(t)}</li>`);
+      ${i < n - 1 ? stripHtml(t) : ""}${notesFor(t)}</li>`);
     li.querySelectorAll(".strip .die").forEach((b) => b.addEventListener("click", () => {
       const box = li.querySelector(".strip-receipt");
       const r = t.rolls.find((x) => x.roll_id === b.dataset.roll);
@@ -180,7 +207,11 @@ function renderBeam() {
     }));
     (i === n - 1 ? list : past).append(li);
   });
-  $("opening").hidden = n > 0;
+  // once play starts the scene steps aside; the page keeps its heading for anyone reading by headings
+  $("scene").hidden = n > 0;
+  $("setup").hidden = n > 0;
+  $("title").classList.toggle("vh", n > 0);
+  $("opening").classList.toggle("playing", n > 0);
   $("earlier").hidden = n < 2;
 }
 
@@ -191,12 +222,12 @@ function renderLedger() {
   for (const t of game.turns) {
     const rows = [];
     for (const r of t.rolls || []) {
-      rows.push(`<tr><td class="rec">${esc(r.roll_id)}</td><td class="num">${esc(r.dice)} = ${r.total}</td><td class="who-rolled">${esc(r.roller)}</td><td>${esc(r.reason)}</td><td class="rec ids">${r.span_id ? "span " + esc(r.span_id) : "no span"}</td></tr>`);
+      rows.push(`<tr><td class="rec">${esc(r.roll_id)}</td><td class="num">${esc(r.dice)} = ${r.total}</td><td>${esc(r.roller)}</td><td>${esc(r.reason)}</td><td class="ids">${r.span_id ? `span <span class="rec">${esc(r.span_id)}</span>` : "no span"}</td></tr>`);
     }
     list.append(el(`<li class="entry"><div>
       <p class="said"><span class="n">Turn <span class="num">${t.turn}</span></span>${esc(t.player)}</p>
       ${rows.length ? `<table><tbody>${rows.join("")}</tbody></table>` : "<p>No roll.</p>"}
-      ${notesFor(t)}
+      ${notesFor(t, true)}
       ${t.trace_id ? `<p class="ids">Trace <span class="rec">${esc(t.trace_id)}</span>, ${esc(t.model || "")}, ${Number(t.seconds || 0).toFixed(1)} s</p>` : ""}
     </div></li>`));
   }
@@ -228,7 +259,10 @@ function render(flash = false) {
 
 async function newTable() {
   $("fault").hidden = true;
-  const d = await api("/api/table", {});
+  const d = await api("/api/table", {}).catch((e) => {
+    if (e.status >= 500 && e.status !== 503) e.message = `The table could not be set up (error ${e.status}). Reload the page to try again.`;
+    throw e;
+  });
   game = { state: d.state, table: d.table, turns: [] };
   selected = null;
   save();
@@ -253,6 +287,7 @@ async function act(text) {
     $("chars").textContent = "0";
     $("chars-note").hidden = true;
     render(true);
+    $("announce").textContent = `Turn ${d.turn.turn}. ${d.turn.narration || "The game master said nothing this turn."}`;
     scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }); // the dice land on the screen: look at it
   } catch (e) {
     $("fault").textContent = e.message;
@@ -280,7 +315,20 @@ $("say").addEventListener("input", () => {
   $("chars-note").hidden = len < 200;
   if (!CSS.supports("field-sizing", "content")) { $("say").style.height = "auto"; $("say").style.height = Math.min(168, $("say").scrollHeight + 2) + "px"; }
 });
-$("fresh").addEventListener("click", () => { sessionStorage.removeItem(KEY); newTable().catch((e) => { $("fault").textContent = e.message; $("fault").hidden = false; }); });
+// a game is thrown away only on a second press
+let armed = null;
+$("fresh").addEventListener("click", () => {
+  const n = game.turns.length;
+  if (n && !armed) {
+    $("fresh").textContent = `Press again to throw away ${n === 1 ? "this turn" : `these ${n} turns`}`;
+    armed = setTimeout(() => { armed = null; $("fresh").textContent = "Start a new table"; }, 5000);
+    return;
+  }
+  clearTimeout(armed); armed = null;
+  $("fresh").textContent = "Start a new table";
+  sessionStorage.removeItem(KEY);
+  newTable().catch((e) => { $("fault").textContent = e.message; $("fault").hidden = false; });
+});
 
 $("behind").addEventListener("click", () => {
   const ledger = $("behind").getAttribute("aria-pressed") !== "true";
@@ -298,6 +346,13 @@ $("theme").addEventListener("click", () => {
 });
 $("theme").textContent = document.documentElement.dataset.theme === "day" ? "Night view" : "Day view";
 
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !selected) return;
+  const b = [...$("panes").querySelectorAll(".die")].find((x) => x.dataset.roll === selected);
+  showReceipt(null, false);
+  b?.focus();
+});
+
 // the thread from receipt to die follows the die when the window changes size
 addEventListener("resize", () => {
   const b = [...$("panes").querySelectorAll(".die")].find((x) => x.dataset.roll === selected);
@@ -305,7 +360,14 @@ addEventListener("resize", () => {
   lead($("stage"), $("leader"), b);
 });
 
-api("/api/health").then((h) => { if (h && h.model) $("model").textContent = h.model.split("/").pop(); }).catch(() => {});
+api("/api/health").then((h) => {
+  if (h && h.model) $("model").textContent = h.model.split("/").pop();
+  if (h && h.spend_ok === false) { // say so before anyone types a move
+    $("go").disabled = true;
+    $("fault").innerHTML = `Today's model budget is spent, so the table is closed until 00:00 UTC. <a href="/replay.html">The replay</a> still plays.`;
+    $("fault").hidden = false;
+  }
+}).catch(() => {});
 
 render();
 if (!game.state) newTable().catch((e) => { $("fault").textContent = e.message; $("fault").hidden = false; });

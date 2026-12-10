@@ -1,18 +1,64 @@
 {
   "allow_fonts": [],
-  "banned_fonts": ["Cinzel", "Cormorant", "Cormorant Garamond", "IM Fell English", "MedievalSharp", "Uncial Antiqua"],
-  "banned_words": ["adventure awaits", "immersive", "seamless", "AI-powered", "embark"],
-  "banned_hex": ["#fff", "#ffffff", "#000", "#000000", "#362d59", "#6c5fc7"],
+  "banned_fonts": [
+    "Cinzel",
+    "Cormorant",
+    "Cormorant Garamond",
+    "IM Fell English",
+    "MedievalSharp",
+    "Uncial Antiqua"
+  ],
+  "banned_words": [
+    "adventure awaits",
+    "immersive",
+    "seamless",
+    "AI-powered",
+    "embark"
+  ],
+  "banned_hex": [
+    "#fff",
+    "#ffffff",
+    "#000",
+    "#000000",
+    "#362d59",
+    "#6c5fc7"
+  ],
   "allow_hex": [],
   "title_punctuation": "forbid",
   "max_tracked_caps_rules": 0,
   "allow_long_dashes": false,
   "forbid_regex": [
-    {"pattern": "box-shadow\\s*:\\s*(?!none)", "why": "law 13: no shadows"},
-    {"pattern": "text-transform\\s*:\\s*uppercase", "why": "law 9: no tracked capitals"},
-    {"pattern": "backdrop-filter", "why": "anti-brief: the glass is a lens, never a frosted panel"},
-    {"pattern": "class=\"[^\"]*eyebrow", "why": "no eyebrow labels above titles"},
-    {"pattern": "!\\s*</", "why": "law 17: no exclamation marks in the table's voice"},
-    {"pattern": "\\b[Ww]e (built|made|use|are|have)\\b", "why": "law 17: one person built this, no we"}
+    {
+      "pattern": "box-shadow\\s*:\\s*(?!none)",
+      "why": "law 13: no shadows"
+    },
+    {
+      "pattern": "text-transform\\s*:\\s*uppercase",
+      "why": "law 9: no tracked capitals"
+    },
+    {
+      "pattern": "backdrop-filter",
+      "why": "anti-brief: the glass is a lens, never a frosted panel"
+    },
+    {
+      "pattern": "class=\"[^\"]*eyebrow",
+      "why": "no eyebrow labels above titles"
+    },
+    {
+      "pattern": "!\\s*</",
+      "why": "law 17: no exclamation marks in the table's voice"
+    },
+    {
+      "pattern": "\\b[Ww]e (built|made|use|are|have)\\b",
+      "why": "law 17: one person built this, no we"
+    },
+    {
+      "pattern": "text-shadow\\s*:\\s*(?!none)",
+      "why": "law 13: nothing casts a shadow but a die"
+    },
+    {
+      "pattern": "--gilt",
+      "why": "law 1: names on the glass are lamp light, not gilt"
+    }
   ]
 }

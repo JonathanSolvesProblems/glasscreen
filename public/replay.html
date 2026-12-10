@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The replay: the player saw no dice, Glasscreen</title>
-<meta name="description" content="A recorded session of the first release: three turns in a row the game master rolled dice and told the player nothing. The ledger holds every one.">
+<title>Glasscreen replay: the player saw no dice</title>
+<meta name="description" content="A recorded session of the first release: from turn 7 to turn 13 the game master told the player nothing, though it rolled dice in six of those seven turns. The ledger holds every one.">
 <meta name="theme-color" content="#061d21">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
@@ -40,7 +40,7 @@
 <aside class="screen" id="screen" aria-label="The dice in the ledger for this turn">
   <div class="pan">
   <div class="stage" id="stage">
-    <div class="art" role="img" aria-label="An engraving of a game master's folding screen of glass panels standing on a long timber table, an oil lamp burning behind it."></div>
+    <div class="art" role="img" aria-label="A drawing, made with an image model, of a game master&#39;s folding screen of five glass panes on a long timber table, a lamp burning behind the middle pane."></div>
     <span class="flame" aria-hidden="true"></span>
     <span class="art-flame" aria-hidden="true"></span>
     <ol class="panes" id="panes" aria-label="One pane for each creature, with the dice the ledger holds for it this turn"></ol>
@@ -60,13 +60,14 @@
   </section>
 
   <section class="after" aria-label="What changed after this session">
-    <h2>The table now tells a silent turn itself</h2>
-    <p>Release v2 keeps the dice where the player can see them. When the game master stops without telling a turn, the table tells it from the ledger: every die, its total and every hit point change it paid for. The table refuses a hit point change no die paid for, and a die spent once cannot be spent again.</p>
+    <h2>Release v2 tells a silent turn from the ledger</h2>
+    <p>Release v2 keeps the dice where the player can see them. When the game master stops without telling a turn, a second model, the scribe, tells it from the ledger: every die, its total and every hit point change it paid for. Its words face the same checks as the game master&#39;s, and when they fail, the table prints the ledger itself. The table refuses a hit point change no die paid for, and a die spent once cannot be spent again.</p>
     <p><a href="/">Play the table</a> and open any die to read the span that recorded it.</p>
   </section>
 
   <footer class="foot">
-    <p class="sign">Recorded at 00:30 UTC on 10 December 2026 in a pilot of release v1, gpt-oss-120b on Nebius, before tracing was switched on: these dice carry ledger ids, not spans, and the pilot kept no hit points for the panes. The record is <a id="source" href="#">the session file</a>. Built by Jonathan Andrei for the DEV Sentry agent tracing challenge. More of what I build at <a href="https://jonathansolvesproblems.com">jonathansolvesproblems.com</a>.</p>
+    <p>Recorded at 00:30 UTC on 10 December 2026 in a pilot of release v1, gpt-oss-120b on Nebius, before tracing was switched on. No person played: the player&#39;s lines are the scenario&#39;s 24 turns, written before the run and sent by the test runner. Release v1 had no glass screen, so &ldquo;saw&rdquo; means the narration named no die. These dice carry ledger ids, not spans, and the pilot kept no hit points for the panes. From turn 7 to turn 13 the game master told the player nothing, though it rolled dice in six of those seven turns. The record is <a id="source" href="#">the session file</a>.</p>
+    <p class="sign">Built by Jonathan Andrei for the DEV Sentry agent tracing challenge. More of what I build at <a href="https://jonathansolvesproblems.com">jonathansolvesproblems.com</a>.</p>
   </footer>
 </div>
 </main>
