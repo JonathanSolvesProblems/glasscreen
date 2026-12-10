@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 
 import sentry_sdk
+import sentry_sdk.traces
 from agents import RunContextWrapper, function_tool
 
 from ..dice import DiceError
@@ -58,6 +59,14 @@ def roll_dice(ctx: RunContextWrapper[Table], dice: str, roller: str, reason: str
         r = ctx.context.roll(dice, roller, reason)
     except DiceError as e:
         raise TableError(str(e)) from None
+    span = sentry_sdk.traces.get_current_span()
+    if span is not None and getattr(span, "name", "").startswith("execute_tool roll_dice"):
+        # the receipt: the ledger keeps the id of the span Sentry recorded this roll in,
+        # and the span carries the roll's id, so either can be found from the other
+        r.span_id, r.trace_id = span.span_id, span.trace_id
+        span.set_attribute("game.roll_id", r.roll_id)
+        span.set_attribute("game.roll_total", r.total)
+        span.set_attribute("game.session", ctx.context.session_id)
     return json.dumps({"roll_id": r.roll_id, "dice": r.dice, "faces": r.faces,
                        "modifier": r.modifier, "total": r.total})
 

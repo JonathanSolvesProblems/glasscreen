@@ -25,6 +25,8 @@ class Roll:
     modifier: int
     total: int
     at: float = field(default_factory=time.time)
+    span_id: str | None = None    # the Sentry execute_tool span that recorded this roll
+    trace_id: str | None = None
 
     def as_dict(self) -> dict:
         return asdict(self)
