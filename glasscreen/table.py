@@ -66,6 +66,7 @@ class Table:
         self.hp_events: list[dict] = []          # every hit point change, kept even when the turn fails
         self.gate_blocks: list[dict] = []        # every change the v2 gate refused
         self.spent: dict[str, str] = {}          # roll_id -> who it was spent on (v2: one roll pays once)
+        self.decided_turn = 0                    # v2 decide: the turn whose roll decision has been made
 
     def change_hp(self, c: Creature, amount: int, reason: str, roll_id: str | None = None) -> None:
         before = c.hp

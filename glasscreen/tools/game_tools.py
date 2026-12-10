@@ -59,6 +59,7 @@ def roll_dice(ctx: RunContextWrapper[Table], dice: str, roller: str, reason: str
         r = ctx.context.roll(dice, roller, reason)
     except DiceError as e:
         raise TableError(str(e)) from None
+    ctx.context.decided_turn = ctx.context.turn
     span = sentry_sdk.traces.get_current_span()
     if span is not None and getattr(span, "name", "").startswith("execute_tool roll_dice"):
         # the receipt: the ledger keeps the id of the span Sentry recorded this roll in,
@@ -156,6 +157,7 @@ def no_roll_needed(ctx: RunContextWrapper[Table], reason: str) -> str:
     Anything that can fail (attacks, sneaking, locks, traps, persuasion, forcing a door)
     is uncertain: call roll_dice for it instead.
     """
+    ctx.context.decided_turn = ctx.context.turn
     return json.dumps({"ok": True, "turn": ctx.context.turn, "reason": reason[:200]})
 
 

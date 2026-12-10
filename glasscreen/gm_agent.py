@@ -10,7 +10,8 @@ Releases:
         recap    a turn the game master never finished (step cap, cut-off reply, empty answer)
                  is told by the scribe from the rolls already made, instead of being lost
         check    narration with numbers no roll made this turn is rewritten by the scribe
-        decide   the first step of every turn must be a tool call: roll_dice or no_roll_needed
+        decide   the first step of every turn is a roll decision: until roll_dice or no_roll_needed
+                 has been called this turn, they are the only tools the game master has
         compact  history keeps the last turns' words, not every tool call ever made
 """
 from __future__ import annotations
@@ -26,6 +27,12 @@ from .table import Table
 from .tools import GAME_TOOLS, GAME_TOOLS_V2
 
 PROMPTS = Path(__file__).parent / "prompts"
+DECISION_TOOLS = ("roll_dice", "no_roll_needed")
+
+
+def _after_decision(ctx: RunContextWrapper[Table], agent) -> bool:
+    """v2 decide: the other tools appear once the turn's roll decision is on the table."""
+    return ctx.context.decided_turn == ctx.context.turn
 MECHANISMS = ("gate", "recap", "check", "decide", "compact")
 
 
@@ -127,6 +134,8 @@ def build_game_master(model_name: str, release: str = "v1") -> GameMaster:
         if not mech.decide:
             table_tools = [t for t in table_tools if t.name != "no_roll_needed"]
         tools = [*table_tools, npc]
+        if mech.decide:
+            tools = [t if t.name in DECISION_TOOLS else replace(t, is_enabled=_after_decision) for t in tools]
         settings = ModelSettings(max_tokens=2000, parallel_tool_calls=True,
                                  tool_choice="required" if mech.decide else None)
     agent = Agent[Table](
