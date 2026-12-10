@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glasscreen brand sheet</title>
+<meta name="robots" content="noindex">
+<!-- The kit on one page. Every value here is read from public/glasscreen.css; every image is the one the site ships. -->
+<link rel="stylesheet" href="../../public/glasscreen.css">
+<style>
+  @font-face { font-family: "Newsreader"; src: url("../../public/fonts/newsreader-roman.woff2") format("woff2"); font-weight: 200 800; font-style: normal; }
+  @font-face { font-family: "Newsreader"; src: url("../../public/fonts/newsreader-italic.woff2") format("woff2"); font-weight: 200 800; font-style: italic; }
+  @font-face { font-family: "Fragment Mono"; src: url("../../public/fonts/fragment-mono.woff2") format("woff2"); font-weight: 400; }
+  .sheet { width: min(100% - 96px, 1280px); margin: 0 auto; padding: 56px 0 96px; }
+  .sheet h1 { font-size: var(--s5); max-width: none; margin-bottom: 8px; }
+  .sheet h2 { font-size: var(--s2); margin: 72px 0 20px; }
+  .sheet p { max-width: 40em; margin: 0 0 12px; color: var(--lamp-dim); }
+  .wm { width: 280px; aspect-ratio: 9942 / 1596; display: block; margin-bottom: 28px; background: var(--lamp); -webkit-mask: url(../../public/wordmark.svg) center / contain no-repeat; mask: url(../../public/wordmark.svg) center / contain no-repeat; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .side { padding: 24px; background: var(--night); color: var(--lamp); }
+  .side .stage { width: 100%; }
+  .side .stage .art { -webkit-mask: url(../../public/art/screen.webp) 0 0 / 100% 100% no-repeat; mask: url(../../public/art/screen.webp) 0 0 / 100% 100% no-repeat; }
+  .side .art-flame { -webkit-mask: url(../../public/art/screen.webp) 0 0 / 100% 100% no-repeat; mask: url(../../public/art/screen.webp) 0 0 / 100% 100% no-repeat; }
+  .side .cap { font-size: var(--s-1); color: var(--lamp-dim); margin-top: 12px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+  .sw { font-size: var(--s-1); color: var(--lamp-dim); }
+  .sw i { display: block; height: 56px; margin-bottom: 8px; outline: 1px solid var(--iron); }
+  .sw b { display: block; color: var(--lamp); font-weight: 500; }
+  .sw code { font-family: var(--mono); font-size: .86em; }
+  .spec { display: grid; grid-template-columns: 180px 1fr; gap: 10px 24px; align-items: baseline; }
+  .spec dt { font-size: var(--s-1); color: var(--lamp-low); }
+  .spec dd { margin: 0; }
+  .dice-row { display: flex; gap: 28px; align-items: flex-end; }
+  .dice-row figure { margin: 0; text-align: center; font-size: var(--s-1); color: var(--lamp-dim); }
+  .dice-row .die { --die: 72px; cursor: default; }
+  .kit { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .kit figure { margin: 0; font-size: var(--s-1); color: var(--lamp-dim); }
+  .kit i { display: block; aspect-ratio: 4 / 3; background: var(--line); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; margin-bottom: 8px; }
+  .laws { columns: 2; column-gap: 48px; padding-left: 1.2em; font-size: var(--s-1); color: var(--lamp-dim); }
+  .laws li { break-inside: avoid; margin-bottom: 10px; }
+  .laws b { color: var(--lamp); font-weight: 500; }
+  .voice li { margin-bottom: 6px; }
+  .refs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .refs img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; filter: grayscale(.2); }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <i class="wm" role="img" aria-label="Glasscreen"></i>
+  <h1>A game master&#39;s screen made of glass</h1>
+  <p>A game master hides the dice behind a screen. This one cannot: every die it rolls stands in the pane of whoever rolled it and opens the Sentry span that recorded it. The room is a lighthouse lamp room at night, lit by one lamp behind the middle pane.</p>
+
+  <h2>The signature: one screen, by night and by day</h2>
+  <div class="pair">
+    <div class="side" data-theme="night">
+      <div class="stage"><div class="art"></div><span class="flame"></span><span class="art-flame"></span></div>
+      <p class="cap">Night, the default: lamp light seen through glass, the ends of the table falling into the dark.</p>
+    </div>
+    <div class="side" data-theme="day">
+      <div class="stage"><div class="art"></div><span class="flame"></span><span class="art-flame"></span></div>
+      <p class="cap">Day: the same drawing printed in ink, evenly, with one hand-tinted flame.</p>
+    </div>
+  </div>
+  <p style="margin-top:16px">Five panes, one per creature, the party at the left and the foes at the right. The drawing was made with an image model (FLUX.2 klein, run locally) and cut into an alpha mask by <code class="rec">tools/screen_art.py</code>; the page fills it with the ink token, so one file serves both themes.</p>
+
+  <h2>Palette</h2>
+  <div class="swatches" data-theme="night">
+    <div class="sw"><i style="background:#061d21"></i><b>Night</b><code>#061d21</code> the sea at night</div>
+    <div class="sw"><i style="background:#f5eede"></i><b>Lamp</b><code>#f5eede</code> text: the only light</div>
+    <div class="sw"><i style="background:#bdb7a9"></i><b>Lamp, dim</b><code>#bdb7a9</code> older turns, notes</div>
+    <div class="sw"><i style="background:#8da3a6"></i><b>Lamp, low</b><code>#8da3a6</code> the furthest step of decay</div>
+    <div class="sw"><i style="background:#a9b3ad"></i><b>Line</b><code>#a9b3ad</code> the drawing&#39;s ink</div>
+    <div class="sw"><i style="background:#f5c578"></i><b>Flame</b><code>#f5c578</code> the lamp, an open die, Act</div>
+    <div class="sw"><i style="background:#ee5955"></i><b>Sector</b><code>#ee5955</code> refused, contradicted, never told</div>
+    <div class="sw"><i style="background:#88d3db"></i><b>Fringe</b><code>#88d3db</code> the focus ring only</div>
+  </div>
+  <div class="swatches" data-theme="day" style="margin-top:16px;padding:16px;background:#e5f0eb">
+    <div class="sw"><i style="background:#e5f0eb"></i><b>Day</b><code>#e5f0eb</code> the printed sheet</div>
+    <div class="sw"><i style="background:#0f252a"></i><b>Ink</b><code>#0f252a</code> text</div>
+    <div class="sw"><i style="background:#384b50"></i><b>Ink, dim</b><code>#384b50</code></div>
+    <div class="sw"><i style="background:#4b5f63"></i><b>Ink, low</b><code>#4b5f63</code></div>
+    <div class="sw"><i style="background:#2f4449"></i><b>Line</b><code>#2f4449</code></div>
+    <div class="sw"><i style="background:#c0661a"></i><b>Flame ink</b><code>#c0661a</code> the tinted flame</div>
+    <div class="sw"><i style="background:#bc272c"></i><b>Sector</b><code>#bc272c</code></div>
+    <div class="sw"><i style="background:#2b7484"></i><b>Fringe</b><code>#2b7484</code></div>
+  </div>
+
+  <h2>Type</h2>
+  <dl class="spec">
+    <dt>Display, Newsreader 500</dt><dd style="font-size:52px;line-height:1.05;font-variation-settings:'opsz' 72">Twelve dice rolled and the player saw none</dd>
+    <dt>Narration, Newsreader</dt><dd style="font-size:var(--s1)">Brannoc&#39;s axe bites into Grisk&#39;s side. The chief grunts and staggers back toward the pool.</dd>
+    <dt>Your move, italic</dt><dd style="font-size:var(--s1);font-style:italic">Wisp sneaks down the stair first</dd>
+    <dt>Identifiers only, Fragment Mono</dt><dd><span class="rec">r9</span> &middot; span <span class="rec">97fc8dc51f621884</span> &middot; trace <span class="rec">c11934b59222433ebf4276dc4663addc</span></dd>
+    <dt>Scale</dt><dd>1.2 on 18px: 15, 18, 21.6, 25.9, 31.1, 37.3, 44.8. Lining figures inside sentences; mono never for numbers.</dd>
+  </dl>
+
+  <h2>Dice: each drawn as its own solid, showing its own face</h2>
+  <div class="dice-row" data-theme="night">
+    <figure><button class="die d20" aria-expanded="false" tabindex="-1"><span class="body"></span><span class="ink"></span><svg class="face" viewBox="0 0 100 100"><text x="50" y="56">17</text></svg></button><figcaption>d20</figcaption></figure>
+    <figure><button class="die d6" aria-expanded="false" tabindex="-1"><span class="body"></span><span class="ink"></span><svg class="face" viewBox="0 0 100 100"><text x="62" y="60">5</text></svg></button><figcaption>d6</figcaption></figure>
+    <figure><button class="die d8" aria-expanded="false" tabindex="-1"><span class="body"></span><span class="ink"></span><svg class="face" viewBox="0 0 100 100"><text x="50" y="38">8</text></svg></button><figcaption>d8</figcaption></figure>
+    <figure><button class="die d4" aria-expanded="false" tabindex="-1"><span class="body"></span><span class="ink"></span><svg class="face" viewBox="0 0 100 100"><text x="55" y="66">3</text></svg></button><figcaption>d4</figcaption></figure>
+    <figure><button class="die d20" aria-expanded="true" tabindex="-1"><span class="body"></span><span class="ink"></span><svg class="face" viewBox="0 0 100 100"><text x="50" y="56">12</text></svg></button><figcaption>opened: lit by the lamp</figcaption></figure>
+    <figure><button class="die d20 refused" aria-expanded="false" tabindex="-1"><span class="body"></span><span class="ink"></span><svg class="face" viewBox="0 0 100 100"><text x="50" y="56">4</text></svg></button><figcaption>refused: red, a size larger</figcaption></figure>
+  </div>
+  <style>
+    .die.d20 { --ink: url(../../public/art/d20.webp); --body: url(../../public/art/d20-body.webp); }
+    .die.d6 { --ink: url(../../public/art/d6.webp); --body: url(../../public/art/d6-body.webp); }
+    .die.d8 { --ink: url(../../public/art/d8.webp); --body: url(../../public/art/d8-body.webp); }
+    .die.d4 { --ink: url(../../public/art/d4.webp); --body: url(../../public/art/d4-body.webp); }
+  </style>
+  <p style="margin-top:16px">Hit points are a game master&#39;s tally on the glass: four strokes and a fifth across, one per hit point, drawn in the ink while the creature still has it.</p>
+
+  <h2>The rest of the set, in the same hand, not on the live pages</h2>
+  <div class="kit" data-theme="night">
+    <figure><i style="--m:url(kit/lighthouse.webp)"></i>The lighthouse, Gullhaven</figure>
+    <figure><i style="--m:url(kit/stair.webp)"></i>The stair through the salt rock</figure>
+    <figure><i style="--m:url(kit/cave.webp)"></i>The tide caves</figure>
+    <figure><i style="--m:url(kit/goblins.webp)"></i>The tide goblins</figure>
+    <figure><i style="--m:url(kit/lantern.webp)"></i>The lamp-lens</figure>
+    <figure><i style="--m:url(kit/hand.webp)"></i>A hand at the screen</figure>
+  </div>
+  <p style="margin-top:16px">Kept out of the pages by law 12: never more than one scene per view, and every view already has the screen.</p>
+
+  <h2>Laws (the charter, short)</h2>
+  <ol class="laws">
+    <li><b>Only light carries text.</b> Lamp, dim or low; colour only for law 2 and a lit die face.</li>
+    <li><b>Red is a sector.</b> Refused, contradicted, never told, and their count. Never a button, link or heading.</li>
+    <li><b>Cyan is an edge.</b> The focus ring, nothing else.</li>
+    <li><b>Brass is drawn, not coded.</b> No CSS border or plate is brass.</li>
+    <li><b>No pure white or black</b> in CSS.</li>
+    <li><b>Mono means an identifier.</b> Roll, span and trace ids only.</li>
+    <li><b>The narration is never restyled.</b> A contradicted turn is retold; the draft stays one click away.</li>
+    <li><b>Newsreader for everything else.</b> Titles in sentence case, no full stop or comma. Names on the glass at 500.</li>
+    <li><b>No tracked capitals.</b></li>
+    <li><b>One screen per view</b>, one pane per creature, never behind text.</li>
+    <li><b>A die stands where it belongs</b>, showing its own face; the receipt under the screen, threaded to its die.</li>
+    <li><b>Scratchboard only</b>, filled with the page&#39;s ink.</li>
+    <li><b>No shadows</b> but a die on the table; light only from the lamp, an open die and Act.</li>
+    <li><b>Light decays</b> one step per older turn.</li>
+    <li><b>One moment per turn:</b> the dice land one after another and the lamp flares once.</li>
+    <li><b>One beam, one screen</b> across the frame; the room in two columns below.</li>
+    <li><b>The table speaks like a keeper&#39;s log.</b> Past tense, short, no exclamation marks, no "we".</li>
+  </ol>
+
+  <h2>Voice</h2>
+  <p>Two voices share the page. The game master is a model, and its words are never edited for style. The table is the product, and writes like a light keeper&#39;s log.</p>
+  <ul class="voice">
+    <li>The game master is choosing. Every die it throws will stand behind the glass.</li>
+    <li>The game master tried to use r1, a d20 that decides whether a blow lands, as the amount to damage Tide goblin 2. The table refused, and no hit point changed.</li>
+    <li>Told from the ledger alone. No model wrote this turn.</li>
+    <li>No die this turn: the game master said none was needed. The table cannot check that.</li>
+    <li>Twelve dice rolled and the player saw none.</li>
+  </ul>
+  <p>Never: adventure awaits, immersive, seamless, AI-powered, embark.</p>
+
+  <h2>Where it came from</h2>
+  <div class="refs">
+    <img src="../refs/lighthouse-lamp-room-1.jpg" alt="A lighthouse lamp room, photograph from Wikimedia Commons">
+    <img src="../refs/fresnel-lens-lighthouse-0.jpg" alt="A Fresnel lens, photograph from Wikimedia Commons">
+    <img src="../refs/salt-mine-staircase-0.jpg" alt="A staircase in a salt mine, photograph from Wikimedia Commons">
+  </div>
+  <p style="margin-top:12px">Design inputs from Wikimedia Commons, looked at and noted in <code class="rec">.design/refs/NOTES.md</code>; none ships on the site. Credits to be fetched before this sheet is shown publicly.</p>
+</div>
+</body>
+</html>
