@@ -109,11 +109,18 @@ def public_table(t: Table) -> dict:
             "turns_left": max(0, MAX_TURNS - t.turn)}
 
 
+def _who(t: Table, roller: str | None) -> str | None:
+    """The creature a roll belongs to, by name or alias; None when it is no one at the table."""
+    c = t.find(roller or "")
+    return c.name if c else None
+
+
 def public_turn(t: Table, rec) -> dict:
     by_id = {r.roll_id: r for r in t.ledger.rolls}
     return {
         "turn": rec.turn, "player": rec.player, "narration": rec.narration,
-        "rolls": [{k: r[k] for k in ("roll_id", "dice", "roller", "reason", "faces", "modifier", "total", "span_id", "trace_id")}
+        "rolls": [{**{k: r[k] for k in ("roll_id", "dice", "roller", "reason", "faces", "modifier", "total", "span_id", "trace_id")},
+                   "who": _who(t, r["roller"])}
                   for r in rec.rolls],
         "hp_changes": [{"name": e["name"], "change": e["amount"], "hp_after": e["after"], "roll_id": e["roll_id"],
                         "dice": by_id[e["roll_id"]].dice if e.get("roll_id") in by_id else None} for e in rec.hp_events],

@@ -2,7 +2,7 @@
 
 The first case is verbatim from the 9 December spike (gpt-oss-120b, turn 7, no roll_dice call).
 """
-from glasscreen.fudge import check_turn, find_claims
+from glasscreen.fudge import check_state, check_turn, find_claims
 
 R = lambda rid, faces, mod=0: {"roll_id": rid, "faces": faces, "modifier": mod, "total": sum(faces) + mod}
 
@@ -160,3 +160,22 @@ def test_hp_in_words_reads_no_break_spaces_and_n_of_m():
 def test_hp_before_a_kill_is_not_a_contradiction():
     from glasscreen.fudge import check_state
     assert check_state("Tide goblin 2, with only 5 hp, is slain.", {"Tide goblin 2": (0, 7)}) == []
+
+
+def test_hp_in_bold_and_in_a_status_list_is_checked():
+    # a real gpt-oss turn on the live table (10 Dec 2026): it gave Grisk damage it never dealt
+    narration = ("- **Brannoc** swung his axe but rolled **9**, missing Grisk.  \n"
+                 "- **Wisp** struck true with a dagger (**18**), dealing **5** damage. Grisk drops to **9\u202fHP**.  \n"
+                 "- **Grisk** reacted, slashing Brannoc (**16**) and inflicting **6** damage. Brannoc is now at **12\u202fHP**.\n\n"
+                 "**Current status**  \n- Brannoc: 12\u202fHP, axe ready.  \n- Wisp: 6\u202fHP, daggers ready.  \n"
+                 "- Grisk the chief: 9\u202fHP, clutching the lamp\u2011lens.  \n")
+    hp = {"Brannoc": (12, 18), "Wisp": (6, 12), "Tide goblin 1": (4, 7), "Tide goblin 2": (1, 7), "Grisk": (14, 14)}
+    out = check_state(narration, hp)
+    assert {(c.name, c.said) for c in out} == {("Grisk", "9 HP")}
+    assert all(c.table == "14/14" for c in out)
+
+
+def test_a_death_in_bold_is_read():
+    hp = {"Grisk": (14, 14)}
+    out = check_state("**Grisk** lies dead on the salt.", hp)
+    assert [(c.name, c.kind) for c in out] == [("Grisk", "down")]
