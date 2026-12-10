@@ -165,7 +165,32 @@ h1 {{ font-weight: 500; font-variation-settings: "opsz" 72; letter-spacing: -.01
 .wbar.chat {{ background: var(--lamp-low); }}
 .wbar.tool {{ background: var(--lamp); min-width: 6px; }}
 .wbar.refused {{ background: var(--sector); }}
+.waterfall.dense .wrow {{ height: 18.5px; }}
+.tick {{ white-space: nowrap; }}
+.tick:last-child {{ transform: translateX(-100%); }}
+.waterfall.dense .wrow.axis {{ height: 22px; }}
+.waterfall.dense .wlab {{ font-size: 16.5px; }}
+.waterfall.dense .wlab .id {{ font-size: 14.5px; }}
+.waterfall.dense .wbar {{ top: 3px; bottom: 3px; }}
 .callout {{ position: absolute; bottom: 2px; width: 46%; font-size: 19px; line-height: 1.35; color: var(--lamp-dim); white-space: normal; }}
+
+/* scorecard */
+.score {{ margin-top: 40px; border-collapse: collapse; font-size: 25px; width: 100%; }}
+.score th, .score td {{ text-align: left; padding: 9px 28px 9px 0; font-weight: 400; border-bottom: 1px solid var(--iron); }}
+.score thead th {{ font-size: 20px; color: var(--lamp-low); border-bottom: 1px solid var(--lamp-low); }}
+.score tbody th {{ color: var(--lamp-dim); }}
+.score td.num {{ font-size: 28px; text-align: right; font-weight: 500; width: 130px; }}
+.score td.verdict {{ font-size: 23px; color: var(--lamp-dim); width: 110px; padding-right: 0; }}
+.score tr.miss th {{ color: var(--lamp); }}
+
+/* sponsor off */
+.pergame.off {{ width: 100%; font-size: 26px; }}
+.pergame.off td.num {{ text-align: left; padding-right: 40px; font-size: 44px; }}
+.pergame.off th:nth-child(2), .pergame.off td:nth-child(2) {{ width: 330px; }}
+.pergame.off th:nth-child(3), .pergame.off td:nth-child(3) {{ width: 380px; }}
+.pergame.off td.txt {{ font-size: 23px; color: var(--lamp-dim); padding-right: 40px; }}
+.pergame.off tbody th {{ max-width: 520px; padding-right: 40px; }}
+.pergame.off tbody tr {{ border-bottom: 1px solid var(--iron); }}
 .callout i {{ color: var(--lamp); }}
 
 /* honesty */

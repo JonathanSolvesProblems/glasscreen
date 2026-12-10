@@ -47,6 +47,8 @@ It is for groups with no game master who play with an AI one and want to know th
 - **Conversations:** one game is one conversation id, so a whole session reads as one thread. PENDING screenshot.
 - **The grade reads Sentry, not my logs.** `eval/from_sentry.py` pulls every turn's spans through Sentry's API and grades them. My runner's own files are only compared against it.
 
+![Turn 7 as Sentry holds it: fifteen model calls, fourteen tool calls and nothing for the player](devpost/slides/out/02-waterfall.png)
+
 ## What the Traces Showed
 
 I wrote the test down before playing it: five open-weight models, the same 24 scripted turns of one adventure, three seeds no earlier run had used, release v1 (no gate, no recap) and release v2, and ten expected outcomes. All of it was committed and tagged `eval-freeze` before the first game. That came to 720 turns, graded only from Sentry's spans. 6 of the 10 outcomes passed. The 4 misses are in the list below.
@@ -65,7 +67,9 @@ I wrote the test down before playing it: five open-weight models, the same 24 sc
 
 The other two misses were both in v1, and both had fewer failures than I predicted. Ghost rolls showed up in 4 games, where I expected 5 or more. Contradictions came to 6, where I expected 20 or more. I set that expectation from a pilot run, before a prompt change that took hit point lists out of v1's narration.
 
-![Release v1 rolled 69 dice the player never heard about](devpost/slides/out/02-models.png)
+![Written down before the first game: 6 of 10 held](devpost/slides/out/06-scorecard.png)
+
+![Release v1 rolled 69 dice the player was never told about. Release v2 rolled 7, all from DeepSeek-V4.1-Flash](devpost/slides/out/03-models.png)
 
 ## Traces and Screenshots
 
@@ -76,7 +80,7 @@ PENDING, from the Sentry project:
 - the trace of the refused `deal_damage`, with the failed span open
 - the Conversations view of one game
 
-![The table refused a 20-point wound paid with a to-hit roll](devpost/slides/out/04-refusal.png)
+![The table refused 20 damage paid with a to-hit roll](devpost/slides/out/05-refusal.png)
 
 ![Open any die to read the span that recorded it](devpost/slides/out/07-receipt.png)
 
@@ -92,6 +96,8 @@ PENDING, from the Sentry project:
 - The words check finds about one contradiction in three. A turn it misses reaches the player as the model wrote it.
 - No person has played it yet. Every game here is scripted. PENDING: a session played by people who are not me.
 - Every figure in this post is recomputed from the run files by `tools/check_claims.py`, and the build fails when one drifts from the data.
+
+![Every figure in the write-up is recomputed from the run files on each push](devpost/slides/out/08-honesty.png)
 
 ## For the judges
 

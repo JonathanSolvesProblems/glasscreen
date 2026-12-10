@@ -6,37 +6,37 @@ Captions in upload order, one per image.
 ## 01-cover.png
 
 ```
-Turn 7 of a recorded game: the game master rolled twelve dice, ran out of model calls and told the player nothing. Each red die is one of them.
+Turn 7 of a recorded game: the game master rolled thirteen dice, made fifteen model calls and sent an empty reply. Each red die is one.
 ```
 
-## 02-models.png
+## 02-waterfall.png
 
 ```
-Same five models, same 24 turns. v1: 140 dice rolled in silence, 34 hit points with no die behind them. v2, with the glass screen and the gate: 0 and 0.
+Turn 7 in Sentry: 15 model calls, 14 tool calls, 13 dice, input growing from 3,577 to 5,710 tokens a call, and an empty reply.
 ```
 
-## 03-waterfall.png
+## 03-models.png
 
 ```
-Turn 7 in spans. The game master tried to wound Brannoc with a roll it had not made yet; the deal_damage span failed with the gate's reason, and it rolled first.
+Same five models, same 24 turns. v1: 69 dice in silence, 38 hit points with no die. v2: 7 and 0, the 7 from two provider failures.
 ```
 
-## 04-refusal.png
+## 04-sponsor-off.png
 
 ```
-GLM-5.3-Flash tried to deal 22 damage to Brannoc with the d20 that only decided the hit. The gate refused; it rolled 1d8+1 for 8 and Brannoc lived.
+Sentry off: v1's 69 silent dice read as 8 empty replies, and its 38 unpaid hit points as ordinary narration that never states the amount.
 ```
 
-## 05-spans.png
+## 05-refusal.png
 
 ```
-Same 120 turns, two counts: 0 from my runner's summary, 27 from the spans. The spans were right; the fix shipped the next commit.
+Qwen3-30B tried to deal 20 damage to Wisp with the d20 that only decided the hit. The gate refused; it rolled 1d8+1 for 8 and Wisp lived.
 ```
 
-## 06-undealt.png
+## 06-scorecard.png
 
 ```
-Qwen3-30B wrote "6 damage" from r8 but never called deal_damage. The table now catches this and has the turn told again from the ledger.
+Ten outcomes committed before the record games, scored from Sentry's spans: 6 held, 4 missed. Each miss is root-caused in results/README.md.
 ```
 
 ## 07-receipt.png
@@ -48,5 +48,5 @@ The live table: each die stands in the pane of whoever rolled it. Open one for i
 ## 08-honesty.png
 
 ```
-tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 62 checked, 0 failed.
+tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 150 checked, 0 failed.
 ```

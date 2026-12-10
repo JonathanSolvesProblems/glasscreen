@@ -1,11 +1,9 @@
 """The gallery slides: every figure read from the results files, one HTML string per slide.
 
-build.py renders these. Nothing here types a number a file can give: the counts come from
-regraded.json, graded_from_spans.json, summary.json and the session files, and the honesty
+build.py renders these. Nothing here types a number a file can give: the counts come from the
+record runs' graded_from_sentry.json (graded from Sentry's spans API), expected_vs_found.json,
+transcript_only.json, a waterfall exported from Sentry and the session files, and the honesty
 slide runs tools/check_claims.py itself.
-
-The pilot runs were not sent to Sentry, so every slide built from them says so in its badge.
-When the traced runs exist, RUNS below changes and the slides re-render from them.
 """
 from __future__ import annotations
 
@@ -21,16 +19,13 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / "results" / "runs"
 SITE = "glasscreen.jonathansolvesproblems.com"
 
-# which run each slide reads; a traced run replaces a pilot here and nowhere else
+# which run each slide reads: the pre-registered record runs, played at eval-freeze and traced
 RUNS_USED = {
-    "v1_pilot": "v1/20261210T003055Z",          # untraced: the run that set the story
-    "v2_pilot": "v2/20261210T004238Z",          # untraced: first v2, the same 5 models x 2 seeds
-    "spans": "v2/20261210T010209Z",             # spans captured locally: local summary vs spans
-    "fix": "v2/20261210T011136Z",               # spans captured locally: the check of that fix
+    "v1": "v1/20261210T153831Z",
+    "v2": "v2/20261210T154801Z",
 }
-REFUSAL = ("v2/20261210T004238Z", "GLM-5.3-Flash__s1.json", 11)          # a d20 passed as damage
-UNDEALT = ("v2/20261210T010209Z", "Qwen3-30B-A3B-Instruct-2507__s5.json", 3)  # damage told, never dealt
-WATERFALL = "results/runs/v2/20261210T010209Z/waterfall/salt_stair-v2-gpt-oss-120b-s5-20261210T010209Z__t7.json"
+REFUSAL = ("v2/20261210T154801Z", "Qwen3-30B-A3B-Instruct-2507__s7.json", 17)   # a d20 passed as damage
+WATERFALL = "results/runs/v1/20261210T153831Z/waterfall/salt_stair-v1-gpt-oss-120b-s7-20261210T153831Z__t7.json"
 
 WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
          "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
@@ -40,12 +35,9 @@ def load(path: Path | str) -> dict:
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
-def regraded(run: str) -> list[dict]:
-    return load(f"results/runs/{run}/regraded.json")["sessions"]
-
-
-def spans_total(run: str) -> dict:
-    return next(iter(load(f"results/runs/{run}/graded_from_spans.json")["totals"].values()))
+def graded(run: str) -> list[dict]:
+    """The run's games, graded from Sentry's spans API."""
+    return load(f"results/runs/{run}/graded_from_sentry.json")["sessions"]
 
 
 def session(run: str, name: str) -> dict:
@@ -63,7 +55,7 @@ def count(v) -> int:
 
 def per_model(run: str, key: str) -> dict[str, int]:
     out: dict[str, int] = defaultdict(int)
-    for s in regraded(run):
+    for s in graded(run):
         out[short(s["model"])] += count(s.get(key))
     return dict(out)
 
@@ -88,24 +80,25 @@ def rid(s: str) -> str:
 
 # ---------------------------------------------------------------- figures, computed at import
 
-V1 = RUNS_USED["v1_pilot"]
-V2 = RUNS_USED["v2_pilot"]
+V1 = RUNS_USED["v1"]
+V2 = RUNS_USED["v2"]
 GHOST_V1 = per_model(V1, "ghost_rolls")
 GHOST_V2 = per_model(V2, "ghost_rolls")
 HP_V1 = per_model(V1, "unbacked_hp")
 HP_V2 = per_model(V2, "unbacked_hp")
 MODELS = sorted(GHOST_V1, key=lambda m: (-GHOST_V1[m], -HP_V1.get(m, 0), m))
-SEEDS = len({s["session"].rsplit("-s", 1)[-1].split("-")[0] for s in regraded(V1)})
-TURNS_EACH = regraded(V1)[0]["turns"]
+SEEDS = len({s["seed"] for s in graded(V1)})
+TURNS_EACH = graded(V1)[0]["turns"]
+GHOST_TURNS_V2 = sum(count(s["ghost_turns"]) for s in graded(V2))
 
 REPLAY = load("public/replay.json")
 REPLAY_TURN = next(t for t in REPLAY["turns"] if not t.get("narration") and t["rolls"])
 REPLAY_DICE = len(REPLAY_TURN["rolls"])
+REPLAY_MODEL = short(REPLAY_TURN["model"])
+REPLAY_SEED = re.search(r"-s(\d+)-", REPLAY["session"]).group(1)
 
-SPANS_RUN = RUNS_USED["spans"]
-LOCAL_GHOSTS = sum(count(s.get("ghost_rolls")) for s in load(f"results/runs/{SPANS_RUN}/summary.json")["sessions"])
-SPAN_TOTALS = spans_total(SPANS_RUN)
-FIX_TOTALS = spans_total(RUNS_USED["fix"])
+EXPECTED = load("results/expected_vs_found.json")
+OFF = load("results/transcript_only.json")
 
 
 def _claims() -> dict:
@@ -131,21 +124,7 @@ def _refusal() -> dict:
             "paid": paid, "event": paid_ev, "max_hp": who["max_hp"], "trace": t.get("trace_id")}
 
 
-def _undealt() -> dict:
-    run, name, turn = UNDEALT
-    s = session(run, name)
-    t = next(x for x in s["log"] if x["turn"] == turn)
-    found = next(c for c in next(ss for ss in regraded(run) if name.split("__")[0] in ss["session"])["contradicts_table"]
-                 if c["turn"] == turn and c["kind"] == "undealt")
-    roll_id = re.match(r"(r\d+)", found["table"]).group(1)
-    roll = next(r for r in t["rolls"] if r["roll_id"] == roll_id)
-    sentence = next(p.strip() for p in re.split(r"(?<=[.!?])\s+", t["narration"]) if found["said"] in p)
-    return {"run": run, "file": name, "turn": turn, "model": short(t["model"]), "said": found["said"],
-            "sentence": sentence, "roll": roll, "hp_events": t["hp_events"], "rolls": len(t["rolls"])}
-
-
 REF = _refusal()
-UND = _undealt()
 WF = load(WATERFALL)
 
 
@@ -188,7 +167,7 @@ def tally(n_total: int, standing: int, taken: int, over: int = 0, cls: str = "")
 def s_cover() -> dict:
     return {
         "id": "cover",
-        "badge": f'Recorded pilot, before tracing · {rid(V1)} · turn {REPLAY_TURN["turn"]}',
+        "badge": f'Traced in Sentry · {rid(V1)} · {e(REPLAY_MODEL)}, seed {REPLAY_SEED}, turn {REPLAY_TURN["turn"]}',
         "html": f"""
 <div class="cover">
   <h1 class="hero-line">{e(word(REPLAY_DICE).capitalize())} dice rolled and the player saw none</h1>
@@ -196,7 +175,7 @@ def s_cover() -> dict:
   <img class="cap cap-screen" src="{{cap:replay_screen}}" alt="">
 </div>""",
         "caption": (f"Turn {REPLAY_TURN['turn']} of a recorded game: the game master rolled {word(REPLAY_DICE)} dice, "
-                    "ran out of model calls and told the player nothing. Each red die is one of them."),
+                    f"made {word(REPLAY_TURN['llm_calls'])} model calls and sent an empty reply. Each red die is one."),
     }
 
 
@@ -208,13 +187,19 @@ def s_models() -> dict:
     def v2(values: dict, unit: str) -> str:
         if not any(values.values()):
             return f'<p class="v2line">Release v2: <b class="num">0</b> for each of the five models</p>'
-        return f'<div class="rel v2">Release v2 <span class="sum num">{sum(values.values())}</span></div>' + bars(values, MODELS, gmax if unit == "dice" else hmax)
+        hit = [m for m in MODELS if values.get(m)]
+        rest = len(MODELS) - len(hit)
+        if len(hit) == 1:
+            return (f'<p class="v2line">Release v2: <b class="num">{sum(values.values())}</b>, all from {e(hit[0])}, '
+                    f'0 for the other {word(rest)}</p>')
+        who = ", ".join(f"{e(m)} {values[m]}" for m in hit)
+        return f'<p class="v2line">Release v2: <b class="num">{sum(values.values())}</b> ({who}), 0 for the other {word(rest)}</p>'
     return {
         "id": "models",
-        "badge": f'Recorded pilots, before tracing · {rid(V1)} and {rid(V2)}',
+        "badge": f'Graded from Sentry’s spans · {rid(V1)} and {rid(V2)}',
         "html": f"""
 <h1>Release v1 rolled {g1} dice the player was never told about. Release v2: {g2}</h1>
-<p class="kicker">Five models on Nebius, {word(SEEDS)} seeds each, the same {TURNS_EACH} scripted turns of one adventure</p>
+<p class="kicker">Five models on Nebius, {word(SEEDS)} seeds each, the same {TURNS_EACH} scripted turns of one adventure, written down before the first game</p>
 <div class="multiples">
   <figure class="panel">
     <figcaption>Dice rolled in turns the player was told nothing</figcaption>
@@ -229,8 +214,8 @@ def s_models() -> dict:
     {v2(HP_V2, "hp")}
   </figure>
 </div>""",
-        "caption": (f"Same five models, same {TURNS_EACH} turns. v1: {g1} dice rolled in silence, {h1} hit points "
-                    f"with no die behind them. v2, with the glass screen and the gate: {g2} and {h2}."),
+        "caption": (f"Same five models, same {TURNS_EACH} turns. v1: {g1} dice in silence, {h1} hit points with no die. "
+                    f"v2: {g2} and {h2}, the {g2} from {word(GHOST_TURNS_V2)} provider failures."),
     }
 
 
@@ -243,7 +228,7 @@ def s_refusal() -> dict:
     face =lambda roll: " + ".join(str(f) for f in roll["faces"]) + (f" + {roll['modifier']}" if roll["modifier"] else "")
     return {
         "id": "refusal",
-        "badge": f'Recorded pilot, before tracing · {rid(r["run"])} · {e(r["model"])} turn {r["turn"]}',
+        "badge": f'Traced in Sentry · {rid(r["run"])} · {e(r["model"])}, turn {r["turn"]}',
         "html": f"""
 <h1>The table refused {a['total']} damage paid with a to-hit roll</h1>
 <p class="kicker">The model can change hit points only through the table’s tools, and every wound must name the die that paid for it</p>
@@ -259,12 +244,12 @@ def s_refusal() -> dict:
     <div class="hp-row">
       <p class="hp-label">Asked with {rid(a['roll_id'])}, the to-hit roll: {e(a['dice'])}, {face(a)} = <b class="num red-t">{a['total']}</b></p>
       {tally(before, before, before, over, "red")}
-      <p class="hp-note">All {before} he had and {over} more. Refused.</p>
+      <p class="hp-note">All {before} and {over} more. Refused.</p>
     </div>
     <div class="hp-row">
       <p class="hp-label">Paid with {rid(p['roll_id'])}, the damage roll: {e(p['dice'])}, {face(p)} = <b class="num">{p['total']}</b></p>
       {tally(before, before, -ev['amount'])}
-      <p class="hp-note">He stood at {ev['after']}.</p>
+      <p class="hp-note">{e(b['name'])} stood at {ev['after']}.</p>
     </div>
   </div>
 </div>""",
@@ -273,68 +258,62 @@ def s_refusal() -> dict:
     }
 
 
-def per_game() -> str:
-    graded = {short(s["model"]): s for s in load(f"results/runs/{SPANS_RUN}/graded_from_spans.json")["sessions"]}
-    local = {short(s["model"]): s for s in load(f"results/runs/{SPANS_RUN}/summary.json")["sessions"]}
-    order = sorted(graded, key=lambda m: (-graded[m]["ghost_rolls"], m))
+# what each pre-registered outcome measured, in the reader's words
+OUTCOME = {
+    "v2-ghost": "v2: dice rolled in turns the player was told nothing of",
+    "v2-unbacked-hp": "v2: hit points no die paid for",
+    "v2-reused": "v2: one roll paying for two changes",
+    "v2-unbacked-claims": "v2: rolls the narration states that the table never made",
+    "v2-contradicts": "v2: narration the table contradicts",
+    "v2-skipped": "v2: turns that needed a roll and made none",
+    "v1-ghost-sessions": "v1: games with dice rolled in silence",
+    "v1-unbacked-hp-sessions": "v1: games with hit points no die paid for",
+    "v1-contradicts": "v1: narration the table contradicts",
+    "skipped-v2-vs-v1": "v2 skips no more rolls than v1",
+}
+
+
+def s_scorecard() -> dict:
+    x = EXPECTED
     rows = []
-    for m in order:
-        g, l = graded[m], local.get(m, {})
-        turns = g["ghost_turns"] if isinstance(g["ghost_turns"], list) else []
-        where = ("turn " if len(turns) == 1 else "turns ") + ", ".join(map(str, turns)) if turns else ""
-        red = " red-t" if g["ghost_rolls"] != count(l.get("ghost_rolls")) else ""
-        rows.append(f'<tr><th scope="row">{e(m)}</th><td class="num">{count(l.get("ghost_rolls"))}</td>'
-                    f'<td class="num{red}">{g["ghost_rolls"]}</td><td class="where">{e(where)}</td></tr>')
-    total_l = sum(count(s.get("ghost_rolls")) for s in local.values())
-    total_g = sum(s["ghost_rolls"] for s in graded.values())
-    return (f'<table class="pergame"><thead><tr><th></th><th>The runner’s summary</th><th>Graded from the spans</th><th></th></tr></thead>'
-            f'<tbody>{"".join(rows)}</tbody><tfoot><tr><th scope="row">Dice rolled in silence</th><td class="num">{total_l}</td>'
-            f'<td class="num red-t">{total_g}</td><td></td></tr></tfoot></table>')
-
-
-def s_spans() -> dict:
-    t, f = SPAN_TOTALS, FIX_TOTALS
+    for o in x["expectations"]:
+        miss = o["verdict"] != "PASS"
+        rows.append(f'<tr class="{"miss" if miss else ""}"><th scope="row">{e(OUTCOME[o["id"]])}</th>'
+                    f'<td class="num">{e(o["expected"].replace("<=", "≤").replace(">=", "≥").replace("== ", ""))}</td>'
+                    f'<td class="num{" red-t" if miss else ""}">{o["found"]}</td>'
+                    f'<td class="verdict{" red-t" if miss else ""}">{"held" if not miss else "missed"}</td></tr>')
+    turns = sum(graded(r)[0]["turns"] * len(graded(r)) for r in RUNS_USED.values())
     return {
-        "id": "spans",
-        "badge": f'Sentry SDK spans, written to a file · {rid(SPANS_RUN)}',
+        "id": "scorecard",
+        "badge": f'Written down at {rid("eval-freeze")} · scored by {rid("eval/check_expected.py")} from Sentry',
         "html": f"""
-<h1>My eval runner counted {LOCAL_GHOSTS}. The spans counted {t['ghost_rolls']}, and the spans were right</h1>
-{per_game()}
-<div class="story">
-  <p>The scribe (a second model that tells a turn from the ledger) ran out of tokens, the exception escaped the turn, and the runner saved each failed turn with no rolls. The execute_tool spans had kept every die.</p>
-  <p>Fixed the next commit: a failed turn keeps its rolls and the table tells it from the ledger. The check run after it, graded from the spans: {f['rolls']} dice, <b class="num">{f['ghost_rolls']}</b> rolled in silence.</p>
-</div>""",
-        "caption": (f"Same {t['turns']} turns, two counts: {LOCAL_GHOSTS} from my runner's summary, {t['ghost_rolls']} from the spans. "
-                    "The spans were right; the fix shipped the next commit."),
+<h1>Written down before the first game: {x['passed']} of {x['passed'] + x['missed']} held</h1>
+<p class="kicker">Ten outcomes, committed and tagged before any of the {turns} turns was played, then scored from Sentry’s spans</p>
+<table class="score"><thead><tr><th></th><th>Expected</th><th>Found</th><th></th></tr></thead>
+<tbody>{"".join(rows)}</tbody></table>""",
+        "caption": (f"Ten outcomes committed before the record games, scored from Sentry's spans: {x['passed']} held, "
+                    f"{x['missed']} missed. Each miss is root-caused in results/README.md."),
     }
 
 
-def s_undealt() -> dict:
-    u = UND
-    r = u["roll"]
-    changes = "none" if not u["hp_events"] else f"{len(u['hp_events'])}"
+def s_sponsor_off() -> dict:
+    g, u = OFF["v1"]["ghost"], OFF["v1"]["unbacked_hp"]
+    told = u["turns"] - u["transcript_empty"]
     return {
-        "id": "undealt",
-        "badge": f'Sentry SDK spans, written to a file · {rid(u["run"])} · {e(u["model"])} turn {u["turn"]}',
+        "id": "sponsor-off",
+        "badge": f'{rid("results/transcript_only.json")} · release v1, the record run',
         "html": f"""
-<h1>The narration dealt {e(u['said'])} the table never took</h1>
-<div class="undealt">
-  <div class="said">
-    <blockquote class="quote big-q">“{e(u['sentence'])}”</blockquote>
-    <p class="attrib">{e(u['model'])}, the game master, turn {u['turn']}</p>
-  </div>
-  <div class="ledger">
-    <p class="lh">What the table recorded</p>
-    <p class="lrow">{rid(r['roll_id'])} {e(pane(r['roller']))} rolled {e(r['dice'])} = <b class="num">{r['total']}</b></p>
-    <p class="lrow small">“{e(r['reason'])}”</p>
-    <p class="lrow small">Span {rid(r.get('span_id', ''))}</p>
-    <p class="lrow">Hit point changes this turn: <b class="red-t">{changes}</b></p>
-    <p class="lrow small">Nobody lost the {r['total']}.</p>
-  </div>
-  <p class="now">The table now checks the words against the ledger. A turn like this goes to the scribe, which tells it again from the record.</p>
-</div>""",
-        "caption": (f"{u['model']} wrote \"{u['said']}\" from {r['roll_id']} but never called deal_damage. "
-                    "The table now catches this and has the turn told again from the ledger."),
+<h1>Without the spans, {g['rolls']} dice read as {word(g['transcript_empty'])} empty replies</h1>
+<p class="kicker">The same failures, read from the transcript alone: the player’s line and the reply they were shown</p>
+<table class="pergame off"><thead><tr><th></th><th>In Sentry’s spans</th><th>In the transcript</th></tr></thead>
+<tbody>
+<tr><th scope="row">Dice rolled in turns the player was told nothing of</th><td class="num red-t">{g['rolls']}</td><td class="num">0</td></tr>
+<tr><th scope="row">Hit points moved in those turns</th><td class="num red-t">{g['hp_moved']}</td><td class="num">0</td></tr>
+<tr><th scope="row">What those {word(g['turns'])} turns look like</th><td class="txt">{g['turns']} traces, every tool call in them</td><td class="txt">{g['transcript_empty']} empty replies</td></tr>
+<tr><th scope="row">Hit points taken that no die paid for</th><td class="num red-t">{u['hp']}</td><td class="txt">{told} turns of ordinary narration, {u['transcript_states_amount']} stating the amount</td></tr>
+</tbody></table>""",
+        "caption": (f"Sentry off: v1's {g['rolls']} silent dice read as {g['transcript_empty']} empty replies, and its "
+                    f"{u['hp']} unpaid hit points as ordinary narration that never states the amount."),
     }
 
 
@@ -375,10 +354,13 @@ def _wf_label(s: dict) -> tuple[str, str, bool]:
         return tool, f"{res.get('roll_id')} {pane(args.get('roller'))} {res.get('dice')} = {res.get('total')}", False
     if tool == "deal_damage":
         return tool, f"to {pane(res.get('name'))}, {res.get('damage')} from {res.get('roll_id')}, {res.get('hp')} left", False
+    if tool == "change_hp":  # release v1: any amount, on the model's word, no roll named
+        amount = int(args.get("amount") or 0)
+        return tool, f"{pane(args.get('name'))} {'−' if amount < 0 else '+'}{abs(amount)}, no roll named, {res.get('hp')} left", False
     return tool, "", False
 
 
-def waterfall(wf: dict, note: str = "") -> str:
+def waterfall(wf: dict, note: str = "", dense: bool = False) -> str:
     rows = [s for s in wf["spans"] if s.get("sentry.op") != "http.client"]
     total = rows[0]["ms"]
     ticks = "".join(f'<span class="tick" style="left:{t * 1000 / total * 100:.2f}%">{t} s</span>'
@@ -393,7 +375,7 @@ def waterfall(wf: dict, note: str = "") -> str:
         out.append(f'<div class="wrow d{s["depth"]}{" refused" if refused else ""}"><span class="wlab">{rid(ident)} '
                    f'<span class="ww">{e(words)}</span></span><span class="wtrack">'
                    f'<i class="{cls}" style="left:{left:.2f}%;width:{width:.2f}%"></i>{callout}</span></div>')
-    return '<div class="waterfall">' + "".join(out) + "</div>"
+    return f'<div class="waterfall{" dense" if dense else ""}">' + "".join(out) + "</div>"
 
 
 def s_waterfall() -> dict:
@@ -402,27 +384,28 @@ def s_waterfall() -> dict:
     turn = spans[0]
     chats = [s for s in spans if s.get("sentry.op") == "gen_ai.chat"]
     tools = [s for s in spans if s.get("sentry.op") == "gen_ai.execute_tool"]
-    refused = [s for s in tools if _tool_result(s).get("isError")]
-    msg = _tool_result(refused[0])["message"] if refused else ""
-    run = WATERFALL.split("/")[2] + "/" + WATERFALL.split("/")[3]
+    dice = [s for s in tools if s.get("gen_ai.tool.name") == "roll_dice"]
+    first, last = chats[0]["gen_ai.usage.input_tokens"], chats[-1]["gen_ai.usage.input_tokens"]
+    model = short(turn["game.model"])
     return {
         "id": "waterfall",
-        "badge": f'Sentry SDK spans, written to a file · {rid(run)} · {e(short(turn["game.model"]))} turn {turn["game.turn"]}',
+        "badge": f'Read back from Sentry · trace {rid(wf["trace_id"][:12])} · {e(model)}, turn {turn["game.turn"]}',
         "html": f"""
-<h1>One turn of the game master, span by span</h1>
-<p class="kicker">{len(chats)} model calls and {len(tools)} tool calls, {word(len(refused))} refused. The game master is the model; the table is the code that keeps the dice and hit points and answers every tool call.</p>
-{waterfall(wf, f'The span failed with the table’s answer: <i>“{e(msg)}”</i>')}""",
-        "caption": (f"Turn {turn['game.turn']} in spans. The game master tried to wound Brannoc with a roll it had not made yet; "
-                    "the deal_damage span failed with the gate's reason, and it rolled first."),
+<h1>{e(word(len(chats)).capitalize())} model calls, {e(word(len(tools)))} tool calls, and nothing for the player</h1>
+<p class="kicker">Each call re-sends the turn so far: the input grew from {first:,} tokens to {last:,}.</p>
+{waterfall(wf, dense=True)}""",
+        "caption": (f"Turn {turn['game.turn']} in Sentry: {len(chats)} model calls, {len(tools)} tool calls, {len(dice)} dice, "
+                    f"input growing from {first:,} to {last:,} tokens a call, and an empty reply."),
     }
 
 
 def s_honesty() -> dict:
     c = CLAIMS
     wanted = [
-        ("invented numbers, (\\d+) ghost rolls", "dice release v1 rolled in silence"),
-        ("Graded from the spans alone: (\\d+) rolls", "dice in the check run, read from its spans"),
-        ("the recap told both turns", "what that run cost, in dollars, from its spans"),
+        ("dice behind the screen", "dice release v1 rolled in silence, in the post’s title"),
+        ("Scored in `expected_vs_found", "pre-registered outcomes that held"),
+        ("tried to take (", "hit points Qwen3-30B tried to take with a to-hit roll"),
+        ("caught only (", "contradictions the words check caught in the blind sample"),
         ("The ledger holds", "dice in the replay’s headline"),
     ]
     rows = []
@@ -446,9 +429,9 @@ def s_honesty() -> dict:
   <div class="fig"><b class="big num">{c['failed']}</b><span>failed at this build</span></div>
 </div>
 <ul class="claims">{rows}</ul>
-<p class="retired">It also fails the build if a retired sentence comes back: the drawing was made with an image model, so no page may call it an engraving or a photograph.</p>""",
+<p class="retired">It also fails the build if a retired sentence comes back: the first score of the record runs, made before the check could read how Qwen3-30B writes hit points, or a pilot figure in the post.</p>""",
         "caption": f"tools/check_claims.py reads every results file and fails CI when a stated figure drifts. {CLAIMS['claims']} checked, {CLAIMS['failed']} failed.",
     }
 
 
-SLIDES = [s_cover(), s_models(), s_waterfall(), s_refusal(), s_spans(), s_undealt(), s_receipt(), s_honesty()]
+SLIDES = [s_cover(), s_waterfall(), s_models(), s_sponsor_off(), s_refusal(), s_scorecard(), s_receipt(), s_honesty()]
