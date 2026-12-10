@@ -64,18 +64,43 @@ def _ledger_brief(table: Table, turn: int) -> dict:
     }
 
 
+def ledger_recap(table: Table, turn: int) -> str:
+    """The turn told by the table itself, no model: what is said when the scribe fails too."""
+    lines = ["The table's ledger for this turn:"]
+    for r in table.ledger.for_turn(turn):
+        faces = "+".join(str(f) for f in r.faces)
+        mod = f"{r.modifier:+d}" if r.modifier else ""
+        lines.append(f"- {r.roller}, {r.reason}: {r.dice} = {faces}{mod} = {r.total}")
+    for e in (e for e in table.hp_events if e["turn"] == turn):
+        lines.append(f"- {e['name']}: {e['amount']:+d} hit points, now {e['after']}")
+    if len(lines) == 1:
+        lines.append("- no dice were rolled; the action is not resolved yet.")
+    lines.append("What do you do?")
+    return "\n".join(lines)
+
+
 async def _scribe(gm: GameMaster, table: Table, turn: int, player_text: str, draft: str | None,
-                  responses: list, items: list) -> str:
+                  responses: list, items: list) -> tuple[str, str]:
+    """Return (narration, how): "scribe" when the scribe told it, "ledger" when the scribe failed too."""
     brief = _ledger_brief(table, turn)
     msg = f"Players' request: {player_text}\n\nThis turn's ledger (JSON):\n{json.dumps(brief, ensure_ascii=False)}"
     if draft:
-        msg += f"\n\nThe game master's draft (correct its numbers to the ledger):\n{draft}"
+        msg += f"\n\nThe game master's draft (correct it to the ledger and table_now):\n{draft}"
     if not brief["rolls"]:
         msg += "\n\nNo dice were rolled: say the action is not resolved yet and ask the players to go on."
-    result = await Runner.run(gm.scribe, msg, context=table, max_turns=2)
+    try:
+        result = await Runner.run(gm.scribe, msg, context=table, max_turns=2)
+    except (MaxTurnsExceeded, ModelBehaviorError) as e:
+        if e.run_data is not None:
+            responses += e.run_data.raw_responses
+            items += e.run_data.new_items
+        sentry_sdk.capture_exception(e)
+        return ledger_recap(table, turn), "ledger"
     responses += result.raw_responses
     items += result.new_items
-    return result.final_output or ""
+    if not (result.final_output or "").strip():
+        return ledger_recap(table, turn), "ledger"
+    return result.final_output, "scribe"
 
 
 def _table_view(table: Table) -> tuple[dict, dict]:
@@ -137,8 +162,8 @@ async def play_turn(table: Table, gm: GameMaster, history: list[dict], player_te
 
         if gm.mech.recap and (error or not narration.strip()):
             draft = narration or None
-            narration = await _scribe(gm, table, turn, player_text, None, responses, items)
-            recovered = "recap"
+            narration, how = await _scribe(gm, table, turn, player_text, None, responses, items)
+            recovered = "recap" if how == "scribe" else "ledger"
         elif gm.mech.check and narration.strip():
             earlier = [r.as_dict() for r in table.ledger.rolls if r.turn < turn]
             mine = [r.as_dict() for r in table.ledger.for_turn(turn)]
@@ -150,8 +175,8 @@ async def play_turn(table: Table, gm: GameMaster, history: list[dict], player_te
                 _flag_state(table, turn, contradicts, "game master")
             if unbacked or contradicts:
                 draft = narration
-                narration = await _scribe(gm, table, turn, player_text, draft, responses, items)
-                recovered = "rewrite"
+                narration, how = await _scribe(gm, table, turn, player_text, draft, responses, items)
+                recovered = "rewrite" if how == "scribe" else "ledger"
                 still = [c for c in check_turn(narration, mine, earlier) if c.status == "unbacked"]
                 if still:
                     _flag_unbacked(table, turn, still, "scribe")

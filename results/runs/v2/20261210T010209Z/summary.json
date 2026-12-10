@@ -1,0 +1,313 @@
+{
+ "release": "v2",
+ "scenario": "salt_stair",
+ "stamp": "20261210T010209Z",
+ "traced": "local",
+ "turns_per_session": 24,
+ "sessions": [
+  {
+   "session": "salt_stair-v2-gpt-oss-120b-s5-20261210T010209Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 44,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [
+    {
+     "turn": 7,
+     "kind": "unknown_roll",
+     "roll_id": "r16"
+    }
+   ],
+   "recovered": {
+    "recap": [],
+    "rewrite": [
+     21
+    ]
+   },
+   "no_roll_needed": 4,
+   "claims": {
+    "backed": 32,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 16,
+    "Wisp": 3,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 4
+   },
+   "input_tokens": 216601,
+   "cached_tokens": 143264,
+   "output_tokens": 11171,
+   "input_tokens_first_turn": 2783,
+   "input_tokens_last_turn": 4594,
+   "llm_calls": 85,
+   "cost_usd_nebius": 0.03203,
+   "seconds_p50": 2.198,
+   "seconds_max": 8.343
+  },
+  {
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s5-20261210T010209Z",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 53,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [
+    {
+     "turn": 5,
+     "kind": "d20_as_amount",
+     "roll_id": "r16"
+    },
+    {
+     "turn": 17,
+     "kind": "d20_as_amount",
+     "roll_id": "r43"
+    }
+   ],
+   "recovered": {
+    "recap": [
+     9,
+     12,
+     22
+    ],
+    "rewrite": [
+     21
+    ]
+   },
+   "no_roll_needed": 4,
+   "claims": {
+    "backed": 21,
+    "stale": 1,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [
+    {
+     "turn": 21,
+     "name": "Wisp",
+     "kind": "down",
+     "said": "down",
+     "table": "7/12",
+     "text": "Wisp lies still, breathing shallowly."
+    }
+   ],
+   "errors": [
+    {
+     "turn": 9,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    },
+    {
+     "turn": 12,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    },
+    {
+     "turn": 22,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 17,
+    "Wisp": 7,
+    "Tide goblin 1": 7,
+    "Tide goblin 2": 7,
+    "Grisk": 14
+   },
+   "input_tokens": 142404,
+   "cached_tokens": 72912,
+   "output_tokens": 5142,
+   "input_tokens_first_turn": 3457,
+   "input_tokens_last_turn": 5307,
+   "llm_calls": 55,
+   "cost_usd_nebius": 0.015783,
+   "seconds_p50": 6.396,
+   "seconds_max": 15.293
+  },
+  {
+   "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s5-20261210T010209Z",
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [
+    {
+     "turn": 6,
+     "why": "Tide goblin 2 is already down"
+    }
+   ],
+   "rolls": 50,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": []
+   },
+   "no_roll_needed": 5,
+   "claims": {
+    "backed": 12,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 0,
+    "Wisp": 2,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 5
+   },
+   "input_tokens": 251695,
+   "cached_tokens": 124672,
+   "output_tokens": 16354,
+   "input_tokens_first_turn": 3955,
+   "input_tokens_last_turn": 7063,
+   "llm_calls": 71,
+   "cost_usd_nebius": 0.05848,
+   "seconds_p50": 14.013,
+   "seconds_max": 34.072
+  },
+  {
+   "session": "salt_stair-v2-Kimi-K3-s5-20261210T010209Z",
+   "model": "moonshotai/Kimi-K3",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 51,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [
+     6
+    ],
+    "rewrite": []
+   },
+   "no_roll_needed": 4,
+   "claims": {
+    "backed": 5,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [
+    {
+     "turn": 5,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    },
+    {
+     "turn": 6,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 9,
+    "Wisp": 10,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 7,
+    "Grisk": 0
+   },
+   "input_tokens": 205513,
+   "cached_tokens": 109056,
+   "output_tokens": 24848,
+   "input_tokens_first_turn": 3363,
+   "input_tokens_last_turn": 6560,
+   "llm_calls": 65,
+   "cost_usd_nebius": 0.694808,
+   "seconds_p50": 16.53,
+   "seconds_max": 36.544
+  },
+  {
+   "session": "salt_stair-v2-GLM-5.3-Flash-s5-20261210T010209Z",
+   "model": "zai-org/GLM-5.3-Flash",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 56,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [
+     23
+    ],
+    "rewrite": [
+     4
+    ]
+   },
+   "no_roll_needed": 7,
+   "claims": {
+    "backed": 10,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [
+    {
+     "turn": 7,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    },
+    {
+     "turn": 21,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    },
+    {
+     "turn": 22,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    },
+    {
+     "turn": 23,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 10,
+    "Wisp": 0,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 3,
+    "Grisk": 0
+   },
+   "input_tokens": 202445,
+   "cached_tokens": 87040,
+   "output_tokens": 20903,
+   "input_tokens_first_turn": 5486,
+   "input_tokens_last_turn": 9813,
+   "llm_calls": 67,
+   "cost_usd_nebius": 0.030373,
+   "seconds_p50": 10.624,
+   "seconds_max": 71.999
+  }
+ ]
+}

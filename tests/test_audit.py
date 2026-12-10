@@ -74,3 +74,16 @@ def test_down_creatures_excuse_a_missing_roll():
     assert excused({"actor": "Wisp", "target": "Grisk"}, down[7], CREATURES) == "Grisk is already down"
     assert excused({"actor": "party", "target": "foes"}, down[7], CREATURES) == "every foe is down"
     assert excused({"actor": "Wisp"}, down[6], CREATURES) is None
+
+
+def test_ledger_recap_tells_every_roll_without_a_model():
+    from glasscreen.session import ledger_recap
+    from glasscreen.table import Creature, Table
+    t = Table("s", [Creature("Brannoc", "pc", 18, 18), Creature("Grisk", "foe", 14, 14)], "cave", seed=1)
+    t.turn = 5
+    a = t.roll("1d20+4", "Brannoc", "axe attack on Grisk")
+    d = t.roll("1d6+2", "Brannoc", "axe damage to Grisk")
+    t.change_hp(t.find("Grisk"), -d.total, "axe", d.roll_id)
+    text = ledger_recap(t, 5)
+    assert f"= {a.total}" in text and f"= {d.total}" in text and f"-{d.total} hit points" in text
+    assert not audit_turn(5, [a.as_dict(), d.as_dict()], [], text, "ModelBehaviorError", recovered="ledger").ghost

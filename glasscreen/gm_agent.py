@@ -94,7 +94,7 @@ def build_scribe(model_name: str) -> Agent[Table]:
         name="Scribe",
         instructions=_prompt("scribe.md"),
         model=_model(model_name),
-        model_settings=ModelSettings(max_tokens=1200),
+        model_settings=ModelSettings(max_tokens=3000),  # 1200 ran out on reasoning models (GLM, Kimi) in the 10 Dec pilot
     )
 
 

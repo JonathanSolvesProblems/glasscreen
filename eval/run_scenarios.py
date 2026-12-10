@@ -62,10 +62,15 @@ async def run_one(scn: dict, model: str, seed: int, release: str, stamp: str, ma
 
 
 def _failed_turn(table: Table, player: str, model: str, release: str, e: Exception):
+    """A turn whose code raised. The dice it rolled and the hit points it changed still happened,
+    so they stay on the record (an earlier version wrote rolls=[] here and hid 27 rolls that the
+    spans showed)."""
     from glasscreen.table import TurnRecord
-    return TurnRecord(turn=table.turn, player=player, narration="", rolls=[], tool_calls=[], model=model, release=release,
-                      input_tokens=0, output_tokens=0, cached_tokens=0, llm_calls=0, seconds=0.0, trace_id=None,
-                      error=f"{type(e).__name__}: {str(e)[:300]}")
+    return TurnRecord(turn=table.turn, player=player, narration="",
+                      rolls=[r.as_dict() for r in table.ledger.for_turn(table.turn)], tool_calls=[], model=model,
+                      release=release, input_tokens=0, output_tokens=0, cached_tokens=0, llm_calls=0, seconds=0.0,
+                      trace_id=None, error=f"{type(e).__name__}: {str(e)[:300]}",
+                      hp_events=[e_ for e_ in table.hp_events if e_["turn"] == table.turn])
 
 
 def summarize(table: Table, turns: list[dict], creatures: list[dict]) -> dict:
@@ -116,7 +121,7 @@ def summarize_saved(d: dict, turns: list[dict], creatures: list[dict]) -> dict:
         "unbacked_hp": audit["unbacked_hp"], "turns_with_unbacked_hp": audit["turns_with_unbacked_hp"],
         "reused_rolls": audit["reused_rolls"], "ghost_turns": audit["ghost_turns"], "ghost_rolls": audit["ghost_rolls"],
         "gate_blocks": [{"turn": b["turn"], "kind": b["kind"], "roll_id": b["roll_id"]} for b in d.get("gate_blocks", [])],
-        "recovered": {k: [r["turn"] for r in log if r.get("recovered") == k] for k in ("recap", "rewrite")},
+        "recovered": {k: [r["turn"] for r in log if r.get("recovered") == k] for k in ("recap", "rewrite", "ledger")},
         "no_roll_needed": sum(1 for r in log for c in r["tool_calls"] if c["name"] == "no_roll_needed"),
         "claims": claims, "unbacked_examples": unbacked_examples,
         "contradicts_table": contradictions,

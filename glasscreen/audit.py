@@ -80,7 +80,7 @@ def audit_turn(turn: int, rolls: list[dict], hp_events: list[HpEvent], narration
                 a.mismatched.append({"roll_id": rid, "roll_total": r["total"], "applied": -e.amount, "name": e.name})
     a.reused_rolls = sorted(rid for rid, n in cited.items() if n > 1)
     changed = bool(rolls) or bool(hp_events)
-    told = bool((narration or "").strip()) and (not error or recovered == "recap")
+    told = bool((narration or "").strip()) and (not error or recovered in ("recap", "ledger"))
     a.ghost = changed and not told
     a.ghost_rolls = len(rolls) if a.ghost else 0
     return a
