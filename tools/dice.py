@@ -54,7 +54,7 @@ def cut(kind: str) -> None:
     edge &= nd.gaussian_filter(lum, 8) < 0.42
     edge = nd.binary_dilation(edge, iterations=max(1, round(scale * 0.35))) & body
 
-    ink = np.maximum(np.maximum(outline, edge) * 1.0, lum * 0.32) * body
+    ink = np.maximum(np.maximum(outline, edge) * 1.0, lum * 0.14) * body  # hatching only as a trace: one hand, no shading
     alpha = Image.fromarray((ink * 255).astype("uint8")).resize((SIZE, SIZE), Image.LANCZOS)
     solid = Image.fromarray((body * 255).astype("uint8")).resize((SIZE, SIZE), Image.LANCZOS)
     white = Image.new("L", (SIZE, SIZE), 255)

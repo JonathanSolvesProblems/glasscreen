@@ -1,7 +1,7 @@
 // Glasscreen live table. No framework: the page is one form, one list and one glass screen.
 // The server keeps nothing between requests; the signed table state lives in this tab.
 
-import { sortRolls, renderPanes, rollHtml, lead } from "/screen.js";
+import { sortRolls, renderPanes, rollHtml, lead, placeReceipt, showPane } from "/screen.js";
 
 const $ = (id) => document.getElementById(id);
 const KEY = "glasscreen.table";
@@ -61,7 +61,7 @@ function receiptHtml(r, t) {
   const refused = (t.gate_blocks || []).filter((b) => b.roll_id === r.roll_id);
   const why = String(r.reason || "A roll").trim();
   const ids = r.span_id
-    ? `<dl class="ids"><dt>Span</dt><dd class="rec">${esc(r.span_id)}</dd><dt>Trace</dt><dd class="rec">${esc(r.trace_id)}</dd></dl>`
+    ? `<p class="entry-line ids">Sentry recorded it as span <span class="rec">${esc(r.span_id)}</span> of trace <span class="rec">${esc(r.trace_id)}</span>.</p>`
     : `<p class="entry-line">No span: tracing was off for this table, so only the ledger holds this roll.</p>`;
   return `<h3 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h3>
     <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}: ${esc(sum)}</span>.</p>
@@ -79,13 +79,15 @@ function renderScreen(flash) {
   const refusedIds = new Set(((last && last.gate_blocks) || []).map((b) => b.roll_id).filter(Boolean));
   const { byPane, stray } = sortRolls(rolls, cs);
   renderPanes($("panes"), cs, byPane, stray, { refusedIds, lit: flash && !reduced });
+  const first = $("panes").querySelector(".die.refused") || $("panes").querySelector(".die");
+  showPane($("stage"), first ? first.closest(".pane") : null);
   $("panes").querySelectorAll(".die").forEach((b) => b.addEventListener("click", () => showReceipt(b.getAttribute("aria-expanded") === "true" ? null : b.dataset.roll, true)));
 
   const note = $("screen-note");
   note.hidden = !last; // before the first roll the empty panes say enough
   if (!last) note.textContent = "";
   else if (!rolls.length) note.textContent = "No die this turn" + ((last.tool_calls || []).includes("no_roll_needed") ? ": the game master said none was needed." : ".");
-  else note.textContent = `${rolls.length} ${rolls.length === 1 ? "die" : "dice"} this turn. Open one to read the Sentry span that recorded it.`;
+  else note.textContent = `${rolls.length} ${rolls.length === 1 ? "die" : "dice"} this turn: open one to read the Sentry span that recorded it. The game master can still say a number no die gave; when the table catches one, it marks the die and the turn in red.`;
 
   if (flash && !reduced) {
     const f = $("stage");
@@ -99,12 +101,14 @@ function showReceipt(rollId, chosen) {
   const r = ((last && last.rolls) || []).find((x) => x.roll_id === rollId);
   const dice = $("panes").querySelectorAll(".die");
   dice.forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.roll === rollId)));
-  if (!r) { selected = null; $("receipt").hidden = true; $("screen-note").hidden = !last; lead($("stage"), $("leader"), null); return; }
+  if (!r) { selected = null; $("receipt").hidden = true; $("screen-note").hidden = !last; placeReceipt($("stage"), $("receipt").parentElement, null); lead($("stage"), $("leader"), null); return; }
   selected = rollId;
   $("screen-note").hidden = true;
   $("receipt").innerHTML = receiptHtml(r, last);
   $("receipt").hidden = false;
-  lead($("stage"), $("leader"), [...dice].find((b) => b.dataset.roll === rollId));
+  const die = [...dice].find((b) => b.dataset.roll === rollId);
+  placeReceipt($("stage"), $("receipt").parentElement, die);
+  lead($("stage"), $("leader"), die);
   if (chosen && !wide.matches) $("receipt").scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
 }
 
@@ -134,16 +138,37 @@ function stripHtml(t) {
     <div class="strip-receipt" hidden></div>`;
 }
 
+// The game master's own last question, when it ended on one: it becomes the label of your move.
+function askOf(t) {
+  if (!t || !t.narration) return null;
+  const plain = t.narration.replace(/\*+/g, "").trim();
+  const m = /([^.!?\n]*\?)\s*$/.exec(plain);
+  return m && m[1].trim().length <= 110 ? m[1].trim() : null;
+}
+
+// The narration as told, but a closing question that stands alone is not printed twice: it is the
+// label of the move beside it (every word is still on the page).
+function toldOf(t, latest) {
+  if (!t.narration) return "<p>The game master said nothing this turn.</p>";
+  const ask = latest && askOf(t);
+  const paras = t.narration.trim().split(/\n{2,}/);
+  if (ask && paras.length > 1 && paras[paras.length - 1].replace(/\*+/g, "").trim() === ask) paras.pop();
+  return prose(paras.join("\n\n"));
+}
+
+// The latest turn stands under the screen, beside your move; the earlier ones follow below it, in order.
 function renderBeam() {
   const list = $("turns");
+  const past = $("past");
   list.replaceChildren();
+  past.replaceChildren();
   const n = game.turns.length;
   game.turns.forEach((t, i) => {
     const age = Math.min(2, n - 1 - i);
     const li = el(`<li class="turn age-${age}">
       <span class="tn"><span class="vh">Turn </span>${t.turn}</span>
       <p class="you">${esc(t.player)}</p>
-      <div class="told">${t.narration ? prose(t.narration) : "<p>The game master said nothing this turn.</p>"}</div>
+      <div class="told">${toldOf(t, i === n - 1)}</div>
       ${stripHtml(t)}${notesFor(t)}</li>`);
     li.querySelectorAll(".strip .die").forEach((b) => b.addEventListener("click", () => {
       const box = li.querySelector(".strip-receipt");
@@ -153,10 +178,10 @@ function renderBeam() {
       box.innerHTML = open ? "" : receiptHtml(r, t);
       box.hidden = open;
     }));
-    list.append(li);
+    (i === n - 1 ? list : past).append(li);
   });
   $("opening").hidden = n > 0;
-  if (n) $("turns").lastElementChild.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+  $("earlier").hidden = n < 2;
 }
 
 function renderLedger() {
@@ -166,7 +191,7 @@ function renderLedger() {
   for (const t of game.turns) {
     const rows = [];
     for (const r of t.rolls || []) {
-      rows.push(`<tr><td class="rec">${esc(r.roll_id)}</td><td class="num">${esc(r.dice)} = ${r.total}</td><td>${esc(r.roller)}, ${esc(r.reason)}</td><td class="rec ids">${r.span_id ? "span " + esc(r.span_id) : "no span"}</td></tr>`);
+      rows.push(`<tr><td class="rec">${esc(r.roll_id)}</td><td class="num">${esc(r.dice)} = ${r.total}</td><td class="who-rolled">${esc(r.roller)}</td><td>${esc(r.reason)}</td><td class="rec ids">${r.span_id ? "span " + esc(r.span_id) : "no span"}</td></tr>`);
     }
     list.append(el(`<li class="entry"><div>
       <p class="said"><span class="n">Turn <span class="num">${t.turn}</span></span>${esc(t.player)}</p>
@@ -190,12 +215,7 @@ function renderLog() {
 function renderAsk() {
   const last = game.turns[game.turns.length - 1];
   let ask = "What do Brannoc and Wisp do?";
-  if (last && last.narration) {
-    const plain = last.narration.replace(/\*+/g, "").trim();
-    const m = /([^.!?\n]*\?)\s*$/.exec(plain);
-    if (m && m[1].trim().length <= 110) ask = m[1].trim();
-    else ask = "What do you do next?";
-  }
+  if (last && last.narration) ask = askOf(last) || "What do you do next?";
   $("ask").textContent = ask;
   $("say").placeholder = last ? "Say it in a sentence or two" : "Wisp sneaks down the stair first";
 }
@@ -233,6 +253,7 @@ async function act(text) {
     $("chars").textContent = "0";
     $("chars-note").hidden = true;
     render(true);
+    scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }); // the dice land on the screen: look at it
   } catch (e) {
     $("fault").textContent = e.message;
     $("fault").hidden = false;
@@ -264,8 +285,7 @@ $("fresh").addEventListener("click", () => { sessionStorage.removeItem(KEY); new
 $("behind").addEventListener("click", () => {
   const ledger = $("behind").getAttribute("aria-pressed") !== "true";
   $("ledger").hidden = !ledger;
-  $("beam").classList.toggle("away", ledger); // the screen stays; the story steps aside for the ledger
-  $("act").hidden = ledger;
+  $("room").classList.toggle("open-ledger", ledger); // the screen stays; the story steps aside for the ledger
   $("behind").setAttribute("aria-pressed", String(ledger));
   $("behind").textContent = ledger ? "Back to the table" : "Behind the screen";
 });
@@ -275,13 +295,13 @@ $("theme").addEventListener("click", () => {
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem("glasscreen.theme", next); } catch { /* private mode */ }
   $("theme").textContent = next === "day" ? "Night view" : "Day view";
-  renderScreen(false); // each view has its own drawing, so the panes move
 });
 $("theme").textContent = document.documentElement.dataset.theme === "day" ? "Night view" : "Day view";
 
 // the thread from receipt to die follows the die when the window changes size
 addEventListener("resize", () => {
   const b = [...$("panes").querySelectorAll(".die")].find((x) => x.dataset.roll === selected);
+  placeReceipt($("stage"), $("receipt").parentElement, b);
   lead($("stage"), $("leader"), b);
 });
 

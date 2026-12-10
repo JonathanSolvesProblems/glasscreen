@@ -25,17 +25,18 @@ def page(base: str, turn: dict, table: dict) -> str:
 <style>
   html, body {{ width: 1200px; height: 630px; overflow: hidden; }}
   .og {{ position: relative; width: 1200px; height: 630px; }}
-  .og .words {{ position: absolute; left: 64px; top: 64px; width: 470px; }}
-  .og .mark {{ width: 200px; }}
-  .og h1 {{ font-size: 58px; margin: 56px 0 24px; max-width: 8.5em; }}
-  .og .words p {{ color: var(--lamp-dim); font-size: 22px; line-height: 1.4; margin: 0; }}
-  .og .screen {{ position: absolute; right: -30px; bottom: -50px; width: 700px; }}
+  .og .words {{ position: absolute; left: 64px; top: 52px; width: 1072px; }}
+  .og .mark {{ width: 190px; }}
+  .og h1 {{ font-size: 60px; margin: 34px 0 14px; max-width: none; }}
+  .og .words p {{ color: var(--lamp-dim); font-size: 24px; line-height: 1.4; margin: 0; }}
+  .og .screen {{ position: absolute; left: 0; right: 0; bottom: 0; padding: 0; }}
+  .og .stage {{ width: 1200px; min-width: 0; }}
 </style></head><body>
 <div class="og">
   <div class="words"><div class="mark">{mark}</div>
-    <h1>The game master's screen is glass</h1>
+    <h1>A game master who cannot hide a roll</h1>
     <p>Every die it rolls stands behind the glass with the Sentry span that recorded it.</p></div>
-  <aside class="screen inline"><div class="stage" id="stage"><div class="art"></div><span class="flame"></span><ol class="panes" id="panes"></ol></div></aside>
+  <aside class="screen"><div class="stage" id="stage"><div class="art"></div><span class="flame"></span><ol class="panes" id="panes"></ol></div></aside>
 </div>
 <script type="module">
   import {{ sortRolls, renderPanes }} from "{base}/screen.js";

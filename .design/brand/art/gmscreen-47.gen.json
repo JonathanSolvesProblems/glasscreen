@@ -1,0 +1,25 @@
+{
+  "ai_generated": true,
+  "provider": "local",
+  "model": "flux-2-klein-base-4b-fp8.safetensors",
+  "subject": "a low tabletop game master's screen seen from the front and a little above: five clear glass panels in a nearly straight row, each panel a landscape rectangle wider than it is tall, in thin brass frames joined by small hinges, the two outer panels turned slightly back; it stands on a long timber table; behind the middle panel a small oil lamp burns, its flame drawn with three short rays; the panels are almost empty, the table top seen through them",
+  "references": [],
+  "transparent": false,
+  "lock_palette": null,
+  "direction_file": ".design/brand/art-direction-wide.md",
+  "prompt": "a low tabletop game master's screen seen from the front and a little above: five clear glass panels in a nearly straight row, each panel a landscape rectangle wider than it is tall, in thin brass frames joined by small hinges, the two outer panels turned slightly back; it stands on a long timber table; behind the middle panel a small oil lamp burns, its flame drawn with three short rays; the panels are almost empty, the table top seen through them. Line engraving scratched in white on a solid black board with a steel nib: clean contour lines first, one line weight throughout, crisp and even. Hatching is sparse and short: a few parallel strokes to turn a form or mark a shadow, never a dense field of lines; most of every surface is left as black. White lines on pure black and nothing else: monochrome, no colour at all. One light source, a single oil lamp inside the picture, drawn as a small flame with three or four short rays. Clear glass is drawn by its edges: a bevelled frame line, one or two short reflection strokes in a corner, and the objects behind it seen through it; never rain streaks, never diagonal lines across the whole pane. Timber as a few long straight grain lines. No people. One subject, centred, surrounded by a wide margin of solid black; nothing touches the edges of the picture.",
+  "date": "2026-12-09T22:07:39",
+  "runner": "ComfyUI",
+  "mode": "klein-base",
+  "text_encoder": "qwen_3_4b_fp8_mixed.safetensors",
+  "vae": "flux2-vae.safetensors",
+  "seed": 47,
+  "steps": 20,
+  "cfg": 4.0,
+  "negative": "colour, grey wash, soft gradients, airbrush, glow, bloom, lens flare, neon, 3D render, glossy plastic, photograph., dense crosshatching, rain streaks, fantasy painting, parchment, gold leaf, ornate frame, border, vignette, watercolour., text, letters, numbers, runes, signature, watermark, logo., text, letters, numbers, words, caption, logo, watermark, signature, border, frame",
+  "size": [
+    1536,
+    640
+  ],
+  "seconds": 45.6
+}

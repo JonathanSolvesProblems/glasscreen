@@ -1,27 +1,20 @@
 // The glass screen: five panes, one per creature at the table, and the dice standing behind them.
-// Shared by the live table and the replay. Geometry is in percent of the drawing: public/art/screen.webp
-// by night, public/art/screen-day.webp by day (each view has its own drawing, see tools/day_screen.py).
+// Shared by the live table and the replay. Geometry is in percent of the drawing (public/art/screen.webp,
+// cut by tools/screen_art.py): one drawing, printed light on dark by night and dark on light by day.
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-// The inside of each glass pane, measured on the drawing: left, width, top, bottom.
-// `a` is the slope of the pane's top frame in degrees, so the name is written along the glass;
-// `side` is where its dice throw their shadow, away from the lamp.
+// The glass inside each pane's frame, measured on the drawing: left, width, top, bottom.
+// `side` is where its dice throw their shadow, away from the lamp behind the middle pane.
+// The room's second column starts at the fourth pane's left edge (59.7%), in glasscreen.css.
 export const PANES = [
-  { l: 13.6, w: 11.2, t: 7.9, b: 76.0, a: -8.3, side: -1 },
-  { l: 28.1, w: 9.9, t: 6.6, b: 76.0, a: 9.5, side: -1 },
-  { l: 41.6, w: 14.8, t: 7.6, b: 77.4, a: -7.5, side: -1, lamp: true },
-  { l: 60.0, w: 9.0, t: 6.6, b: 76.4, a: 9.8, side: 1 },
-  { l: 73.0, w: 16.0, t: 9.0, b: 72.2, a: 0, side: 1 },
+  { l: 7.88, w: 14.97, t: 13.66, b: 58.01, side: -1 },
+  { l: 25.85, w: 13.67, t: 13.66, b: 58.01, side: -1 },
+  { l: 42.19, w: 14.26, t: 13.66, b: 58.01, side: -1, lamp: true },
+  { l: 59.7, w: 14.78, t: 13.66, b: 58.01, side: 1 },
+  { l: 77.02, w: 14.39, t: 13.66, b: 58.01, side: 1 },
 ];
-export const PANES_DAY = [
-  { l: 24.45, w: 8.47, t: 8.32, b: 59.9, a: 8.4, side: -1 },
-  { l: 35.63, w: 7.69, t: 8.32, b: 58.4, a: -9.5, side: -1 },
-  { l: 46.81, w: 11.44, t: 7.04, b: 57.3, a: 0, side: -1, lamp: true },
-  { l: 61.14, w: 6.03, t: 8.32, b: 58.6, a: 11.7, side: 1 },
-  { l: 69.78, w: 9.17, t: 8.64, b: 57.5, a: -3.9, side: 1 },
-];
-const panes = () => (document.documentElement.dataset.theme === "day" ? PANES_DAY : PANES);
+const panes = () => PANES;
 
 // The name painted on the glass: the scenario's own short alias where the full name is long.
 const SHORT = { "tide goblin 1": "Goblin 1", "tide goblin 2": "Goblin 2" };
@@ -93,11 +86,16 @@ export function whoHtml(c) {
 
 // Draw the panes. `byPane` is a list of five lists of rolls; `stray` holds rolls for no one at the table.
 export function renderPanes(host, creatures, byPane, stray, opts = {}) {
+  host.classList.toggle("untold", !!opts.untold);
   host.innerHTML = panes().map((p, i) => {
     const c = creatures[i];
     if (!c) return "";
     const rolls = byPane[i] || [];
-    return `<li class="pane${p.lamp ? " lamp" : ""}" style="left:${p.l}%;width:${p.w}%;top:${p.t}%;height:${p.b - p.t}%;--slope:${p.a}deg;--side:${p.side}"
+    // the dice stand in one row at the pane's foot, one size: past about three, they stand closer, overlapping
+    const n = rolls.reduce((a, r) => a + Math.max(1, (r.faces || []).length), 0);
+    const lap = n > 3.2 ? ((3.2 - n) / (n - 1)).toFixed(3) : 0;
+    // the lamp lights the glass of whoever acted this turn
+    return `<li class="pane${p.lamp ? " lamp" : ""}${rolls.length ? " acted" : ""}" style="left:${p.l}%;width:${p.w}%;top:${p.t}%;height:${p.b - p.t}%;--slope:${p.a || 0}deg;--side:${p.side};--lap:${lap}"
       aria-label="${esc(c.name)}${c.hp == null ? "" : c.hp <= 0 ? ", down" : `, ${c.hp} of ${c.max_hp} hit points`}${rolls.length ? `, ${rolls.length} ${rolls.length === 1 ? "roll" : "rolls"} this turn` : ""}">
       ${whoHtml(c)}
       <ol class="dice">${rolls.map((r, k) => rollHtml(r, { ...opts, k, refused: opts.refusedIds?.has(r.roll_id), delay: k * 110 })).join("")}</ol></li>`;
@@ -117,21 +115,75 @@ export function sortRolls(rolls, creatures) {
   return { byPane, stray };
 }
 
-// The receipt lies on the table in front of the screen; a thread of lamp light runs from the die down to it.
+// The record of an opened die is set under the screen on one of the room's two left edges (the
+// first column, or the second where the die stands over it). A leader runs down from the die and
+// along to it, as an engraver labels a plate.
+function anchors() {
+  return [...document.querySelectorAll(".room > .now, .room > .act, .room > .after")]
+    .map((e) => Math.round(e.getBoundingClientRect().left)).filter((v, i, a) => v > 0 && a.indexOf(v) === i).sort((x, y) => x - y);
+}
+
+export function placeReceipt(stage, receipt, button) {
+  if (!receipt) return;
+  receipt.style.left = ""; receipt.style.maxWidth = "";
+  if (getComputedStyle(receipt).position !== "absolute" || !receipt.offsetParent) return;
+  const host = receipt.offsetParent.getBoundingClientRect();
+  const cols = anchors();
+  if (!cols.length) return;
+  let a = cols[0];
+  if (button) {
+    const b = button.getBoundingClientRect();
+    for (const c of cols) if (b.left + b.width / 2 >= c) a = c;
+  }
+  const right = stage.getBoundingClientRect().right;
+  receipt.style.left = `${a - host.left}px`;
+  receipt.style.maxWidth = `${Math.max(240, right - a)}px`;
+}
+
 export function lead(stage, leader, button) {
   leader.hidden = !button || !stage.contains(button);
   if (leader.hidden || getComputedStyle(leader).display === "none") return;
   const s = stage.getBoundingClientRect();
   const b = button.getBoundingClientRect();
-  const rc = stage.parentElement.querySelector(".receipt")?.getBoundingClientRect();
-  leader.style.left = `${b.left + b.width / 2 - s.left}px`;
-  if (rc && rc.top > b.bottom) { // the receipt lies below the screen
-    // the thread starts under the pane's nearest die, so it never runs through another die
-    const foot = Math.max(b.bottom, button.closest(".dice")?.getBoundingClientRect().bottom ?? b.bottom);
-    leader.style.top = `${foot - s.top}px`;
-    leader.style.height = `${Math.max(0, rc.top - foot - 6)}px`;
+  const receipt = stage.parentElement.closest(".screen")?.querySelector(".receipt");
+  const head = receipt?.querySelector("#receipt:not([hidden]) .entry-head");
+  const x = b.left + b.width / 2;
+  leader.classList.remove("west", "east", "drop");
+  if (head && head.getBoundingClientRect().top > b.bottom) {
+    // the leader starts under the pane's nearest die, so it never runs through another die, and ends
+    // on the record's heading: straight down onto it, or down and along to the end of its words
+    const foot = Math.max(b.bottom, button.closest(".dice")?.getBoundingClientRect().bottom ?? b.bottom) + 4;
+    const h = head.getBoundingClientRect();
+    const range = document.createRange(); range.selectNodeContents(head);
+    const words = range.getBoundingClientRect();
+    if (x >= words.left - 2 && x <= words.right + 6) {
+      leader.classList.add("drop");
+      leader.style.left = `${x - s.left}px`; leader.style.width = "1px";
+      leader.style.top = `${foot - s.top}px`; leader.style.height = `${Math.max(0, h.top - 6 - foot)}px`;
+    } else {
+      const east = x < words.left;
+      const end = east ? words.left - 10 : words.right + 10;
+      leader.classList.add(east ? "east" : "west");
+      leader.style.left = `${Math.min(x, end) - s.left}px`;
+      leader.style.width = `${Math.abs(x - end)}px`;
+      leader.style.top = `${foot - s.top}px`;
+      leader.style.height = `${Math.max(0, h.top + h.height / 2 - foot)}px`;
+    }
   } else {
+    leader.style.left = `${x - s.left}px`; leader.style.width = "1px";
     leader.style.top = "-26px";
     leader.style.height = `${b.top - s.top + 26}px`;
   }
+}
+
+// On a phone the screen is wider than the page and pans: bring a pane into view, or, with none
+// named, the two players' panes, so the characters you play are never off the page.
+export function showPane(stage, el) {
+  const pan = stage.parentElement;
+  if (!pan || !pan.classList.contains("pan") || pan.scrollWidth <= pan.clientWidth) return;
+  const w = stage.getBoundingClientRect().width;
+  const x = el
+    ? el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2 - stage.getBoundingClientRect().left
+    : ((PANES[0].l + PANES[1].l + PANES[1].w) / 2 / 100) * w;
+  pan.scrollLeft = Math.max(0, x - pan.clientWidth / 2);
 }

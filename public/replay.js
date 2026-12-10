@@ -1,6 +1,6 @@
 // The replay: a recorded v1 session, turn by turn: what the player saw beside what the ledger holds.
 
-import { sortRolls, renderPanes, lead } from "/screen.js";
+import { sortRolls, renderPanes, lead, placeReceipt, showPane } from "/screen.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -48,10 +48,12 @@ function show(i, flash = true) {
   const refusedIds = new Set(silent ? t.rolls.map((r) => r.roll_id) : []);
   const { byPane, stray } = sortRolls(t.rolls, data.creatures);
   renderPanes($("panes"), data.creatures, byPane, stray, { refusedIds, lit: flash && !reduced, untold: silent });
+  showPane($("stage"), null);
   $("panes").querySelectorAll(".die").forEach((b) => b.addEventListener("click", () => receipt(b.dataset.roll)));
   $("screen-note").hidden = false;
   $("screen-note").textContent = "Open a die to read its record.";
   $("receipt").hidden = true;
+  placeReceipt($("stage"), document.querySelector(".receipt"), null);
   lead($("stage"), $("leader"), null);
 }
 
@@ -72,7 +74,9 @@ function receipt(rollId) {
     <p class="entry-line">No span: this pilot ran before tracing was on.</p>`;
   $("receipt").hidden = false;
   $("screen-note").hidden = true;
-  lead($("stage"), $("leader"), [...dice].find((b) => b.dataset.roll === rollId));
+  const die = [...dice].find((b) => b.dataset.roll === rollId);
+  placeReceipt($("stage"), document.querySelector(".receipt"), die);
+  lead($("stage"), $("leader"), die);
 }
 
 $("theme").addEventListener("click", () => {
@@ -80,12 +84,12 @@ $("theme").addEventListener("click", () => {
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem("glasscreen.theme", next); } catch { /* private mode */ }
   $("theme").textContent = next === "day" ? "Night view" : "Day view";
-  if (data) show(current, false); // each view has its own drawing, so the panes move
 });
 $("theme").textContent = document.documentElement.dataset.theme === "day" ? "Night view" : "Day view";
 
 addEventListener("resize", () => {
   const b = [...$("panes").querySelectorAll(".die")].find((x) => x.dataset.roll === selected);
+  placeReceipt($("stage"), document.querySelector(".receipt"), b);
   lead($("stage"), $("leader"), b);
 });
 

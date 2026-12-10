@@ -37,11 +37,12 @@
   --line: #a9b3ad;          /* the drawing's ink: lamp light seen through glass */
   --read: 370;              /* light type on the night irradiates; set it lighter */
   --die-num: #f5eede;       /* a die's face, in the lamp's light */
-  --drawing: url(/art/screen.webp);
-  --lx: 53.5%; --ly: 47.6%; /* the lamp, in the drawing */
-  --pl: .136; --pr: .89;    /* where the panes start and end across the drawing */
-  --rt: 82%; --rtf: .82;    /* the table front, where the receipt lies */
   --grain: .05;
+  --glint: rgb(169 179 173 / .22);  /* the drawing's ink, thinned, for the reflection on the glass */
+  --gilt: #d2b27a;                  /* gold leaf on the glass */
+  --gilt-shade: #021216;            /* the sign painter's shade under each gilt letter */
+  --flame-ink: #fff1cf;             /* the drawn flame, lit */
+  --cast: rgb(0 0 0 / .55);         /* a die's shadow on the table */
   color-scheme: dark;
 }
 [data-theme="day"] {
@@ -57,11 +58,12 @@
   --line: #2f4449;          /* by day the drawing prints in dark ink */
   --read: 400;
   --die-num: #0f252a;
-  --drawing: url(/art/screen-day.webp); /* a positive engraving of its own, not the night drawing reversed */
-  --lx: 50.2%; --ly: 46.2%;
-  --pl: .2445; --pr: .7895;
-  --rt: 68%; --rtf: .68;
   --grain: .09;
+  --glint: rgb(47 68 73 / .16);
+  --gilt: #7d5a22;
+  --gilt-shade: rgb(15 37 42 / .28);
+  --flame-ink: #c0661a;
+  --cast: rgb(15 37 42 / .28);
   color-scheme: light;
 }
 
@@ -78,6 +80,8 @@
   --flash: 600ms;
   --state: 180ms;
   --measure: 30em;
+  --frame: 1360px;          /* the widest the table and the room under it are drawn */
+  --gap: clamp(40px, 5vw, 72px);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -110,10 +114,12 @@ strong, b { font-weight: 600; }
 .rec { font-family: var(--mono); font-size: .86em; font-weight: 400; font-variant-numeric: tabular-nums; letter-spacing: 0; }
 
 /* ---------- masthead ---------- */
+/* one frame: the masthead, the table and the room under it share their left and right edges */
+.masthead, .headline, .stage, .room { width: min(100% - var(--gutter) * 2, var(--frame) - var(--gutter) * 2); margin-inline: auto; }
 .masthead {
   position: relative; z-index: 3;
   display: flex; align-items: center; gap: calc(var(--u) * 6);
-  padding: calc(var(--u) * 6) var(--gutter) calc(var(--u) * 4);
+  padding: calc(var(--u) * 6) 0 calc(var(--u) * 4);
 }
 .mark { width: 168px; flex: none; color: var(--lamp); }
 .wordmark { display: block; flex: 1; min-width: 0; height: auto; overflow: visible; }
@@ -127,14 +133,13 @@ strong, b { font-weight: 600; }
 }
 .behind:hover { text-decoration-color: var(--lamp); }
 
-/* ---------- the room: one beam, the screen fixed beside it ---------- */
-.room:not(.replay) { min-height: calc(100vh - 92px); display: flex; flex-direction: column; }
-.room:not(.replay) > .foot { margin-top: auto; padding-top: calc(var(--u) * 16); }
-.room {
-  position: relative; z-index: 2;
-  width: min(100%, calc(var(--measure) + var(--gutter) * 2));
-  padding: 0 var(--gutter);
-}
+/* ---------- the room: under the screen, this turn and your move side by side, earlier turns below ---------- */
+.room { position: relative; z-index: 2; }
+.room.open-ledger > :not(.ledger, .foot) { display: none; }
+/* the replay's headline stands over the screen, in line with the room's first column */
+.headline { position: relative; z-index: 2; padding: calc(var(--u) * 4) 0 calc(var(--u) * 6); }
+.headline h1 { margin-bottom: calc(var(--u) * 3); }
+.headline .lede { margin: 0; max-width: 36em; }
 h1, h2 {
   font-weight: 500;
   font-variation-settings: "opsz" 72;
@@ -177,9 +182,9 @@ h2 { font-size: var(--s4); }
 /* the move: the game master's question, then yours */
 .act { margin-top: calc(var(--u) * 12); padding-bottom: calc(var(--u) * 4); }
 .act label { display: block; font-size: var(--s1); line-height: 1.3; margin-bottom: calc(var(--u) * 1); color: var(--lamp); text-wrap: balance; }
-.say-row { display: grid; grid-template-columns: 1fr auto; gap: calc(var(--u) * 5); align-items: end; }
 /* your move is written on a line, as in the keeper's log */
 textarea {
+  display: block; width: 100%;
   font: inherit; font-size: var(--s1); font-weight: var(--read); color: var(--lamp); background: transparent;
   border: 0; border-bottom: 1px solid var(--lamp-low); border-radius: 0; padding: 10px 0 8px; resize: none;
   field-sizing: content; min-height: 52px; max-height: 190px; line-height: 1.4;
@@ -188,18 +193,21 @@ textarea {
 textarea::placeholder { color: var(--lamp-low); opacity: 1; font-style: italic; }
 textarea:hover { border-bottom-color: var(--lamp-dim); }
 textarea:focus-visible { outline: none; border-bottom: 2px solid var(--fringe); padding-bottom: 7px; }
-/* Act is a word written at the end of the line, underlined in the lamp's flame */
+.act-row { display: flex; align-items: center; gap: calc(var(--u) * 5); margin-top: calc(var(--u) * 5); }
+.act-row .count { margin: 0; }
+/* Act is a plate of the lamp's flame, square cut like the glass: the one filled thing on the page */
 button#go {
-  font: inherit; font-size: var(--s1); font-weight: 500; min-width: 56px; min-height: 48px; flex: none;
-  color: var(--lamp); background: none; border: 0; padding: 10px 4px 8px; cursor: pointer;
-  text-decoration: underline; text-decoration-color: var(--flame); text-decoration-thickness: 2px; text-underline-offset: 6px;
-  transition: color var(--state) var(--ease), text-underline-offset var(--state) var(--ease);
+  font: inherit; font-size: var(--s1); font-weight: 600; line-height: 1; min-width: 112px; min-height: 48px; flex: none;
+  color: var(--core-ink); background: var(--flame); border: 0; border-radius: 0; padding: 12px 26px; cursor: pointer;
+  transition: background-color var(--state) var(--ease), translate var(--state) var(--ease);
 }
-button#go:hover { text-underline-offset: 4px; }
+button#go:hover { background: color-mix(in oklab, var(--flame) 82%, #fff); }
+button#go:active { translate: 0 1px; }
 button#go:focus-visible { outline: 2px solid var(--fringe); outline-offset: 3px; }
-button#go:disabled { color: var(--lamp-low); text-decoration-color: var(--iron); cursor: progress; }
-.limit { margin: calc(var(--u) * 6) 0 0; font-size: var(--s-1); color: var(--lamp-dim); max-width: 30em; text-wrap: pretty; }
-.count { margin: calc(var(--u) * 3) 0 0; font-size: var(--s-1); color: var(--lamp-low); }
+button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: progress; }
+[data-theme="day"] button#go { color: var(--night); background: var(--lamp); }
+[data-theme="day"] button#go:hover { background: color-mix(in oklab, var(--lamp) 82%, var(--fringe)); }
+.count { margin: calc(var(--u) * 3) 0 0; font-size: var(--s-1); color: var(--lamp-dim); }
 .count .quiet { margin-left: .6em; }
 .quiet { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--lamp-low); text-underline-offset: 3px; min-height: 24px; }
 .quiet:hover { color: var(--lamp); text-decoration-color: var(--lamp); }
@@ -216,74 +224,89 @@ button#go:disabled { color: var(--lamp-low); text-decoration-color: var(--iron);
 .entry .ids { color: var(--lamp-low); }
 .empty-ledger { color: var(--lamp-low); margin-top: calc(var(--u) * 6); }
 
-/* ---------- the glass screen ---------- */
-.screen { position: relative; z-index: 1; }
-.stage { position: relative; aspect-ratio: 860 / 704; container-type: inline-size; }
-/* the drawing is a mask filled with the room's ink; the lamp lights the middle and the rest falls into the night */
+/* ---------- the glass screen: the full width of the page, the table running edge to edge ---------- */
+.screen { position: relative; z-index: 1; --rr: 0px; }
+.stage { position: relative; container-type: inline-size; aspect-ratio: 1536 / 374; }
+/* the drawing is a mask filled with the room's ink; by night the lamp lights the middle and the ends fall into the dark */
 .art {
   position: absolute; inset: 0; background-color: var(--line);
-  --falloff: radial-gradient(ellipse 58% 74% at var(--lx) var(--ly), #000 30%, rgb(0 0 0 / .14) 100%);
-  --edge-x: linear-gradient(to right, transparent 4%, #000 15%, #000 92%, transparent 100%);
-  --edge-y: linear-gradient(to bottom, #000 74%, transparent 93%);
-  -webkit-mask: var(--drawing) 0 0 / 100% 100% no-repeat, var(--falloff), var(--edge-x), var(--edge-y); -webkit-mask-composite: source-in;
-  mask: var(--drawing) 0 0 / 100% 100% no-repeat, var(--falloff), var(--edge-x), var(--edge-y); mask-composite: intersect;
+  --falloff: radial-gradient(ellipse 62% 150% at 50% 34%, #000 40%, rgb(0 0 0 / .3) 100%);
+  -webkit-mask: url(/art/screen.webp) 0 0 / 100% 100% no-repeat, var(--falloff); -webkit-mask-composite: source-in;
+  mask: url(/art/screen.webp) 0 0 / 100% 100% no-repeat, var(--falloff); mask-composite: intersect;
 }
-/* by day the drawing prints in ink, and ink thins where the lamp is brightest */
-[data-theme="day"] .art { --falloff: linear-gradient(#000, #000); --edge-y: linear-gradient(to bottom, #000 60%, transparent 74%); }
-/* by day the lamp is a single spot of hand-tinting on the print: a small flame, not a glow */
-[data-theme="day"] .flame { width: 1.1%; aspect-ratio: .62; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: var(--flame); box-shadow: inset 0 -.25em .3em -.1em color-mix(in oklab, var(--flame) 70%, var(--brass)); }
+/* by day the same drawing prints in ink on the page, evenly: daylight has no falloff */
+[data-theme="day"] .art { --falloff: linear-gradient(#000, #000); }
 
-/* the lamp behind the middle pane: the one light in the room */
+/* the lamp's flame: a spot of colour laid under the drawn flame, the one hand-tinted thing in the print */
 .flame {
-  position: absolute; left: var(--lx); top: var(--ly); width: 3.4%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, var(--flame) 0 28%, color-mix(in oklab, var(--flame) 38%, transparent) 52%, transparent 72%);
+  position: absolute; z-index: -1; left: 50%; top: 34.4%; width: 1.4%; aspect-ratio: .5; translate: -50% -50%; pointer-events: none;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: var(--flame);
+  box-shadow: 0 0 1.4cqi .2cqi color-mix(in oklab, var(--flame) 30%, transparent);
+}
+[data-theme="day"] .flame { box-shadow: none; }
+/* the flame's own strokes, drawn again in the lamp's light over the ink, so it reads lit by day and by night */
+.art-flame {
+  position: absolute; inset: 0; pointer-events: none; background-color: var(--flame-ink);
+  -webkit-mask: url(/art/screen.webp) 0 0 / 100% 100% no-repeat; mask: url(/art/screen.webp) 0 0 / 100% 100% no-repeat;
+  clip-path: inset(24.5% 49% 58.5% 49%);
 }
 .choosing .flame { animation: flicker 1.6s var(--ease) infinite; }
-@keyframes flicker { 0%, 100% { scale: 1; opacity: 1; } 30% { scale: 1.5; opacity: .8; } 60% { scale: .9; opacity: 1; } }
+@keyframes flicker { 0%, 100% { scale: 1; opacity: 1; } 30% { scale: 1.25 1.4; opacity: .85; } 60% { scale: .92; opacity: 1; } }
 .landed .flame { animation: flare var(--flash) var(--ease) both; }
-@keyframes flare { 0% { scale: 3; } 100% { scale: 1; } }
+@keyframes flare { 0% { scale: 1.8 2.4; } 100% { scale: 1; } }
 
-/* the panes: one per creature; its name and hit points written on the glass */
+/* the panes: one per creature; its name and hit points written along the top of the glass */
 .panes { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; z-index: 1; }
 .pane { position: absolute; }
-.who {
-  position: absolute; left: 0; right: 0; top: 1.5%; margin: 0;
-  display: grid; justify-items: center; gap: 2px; text-align: center;
-  font-size: clamp(10px, 1.8cqi, 14px); line-height: 1.15; white-space: nowrap;
-  transform: skewY(var(--slope, 0deg)); transform-origin: 50% 0;
+/* glass: a breath of the sea's colour in the pane, and the two strokes an engraver uses for a reflection */
+.pane:not(.stray)::before {
+  content: ""; position: absolute; inset: 1.5% 1%; pointer-events: none;
+  background:
+    linear-gradient(122deg, transparent 0 15%, var(--glint) 15% 15.6%, transparent 15.6% 19.2%, var(--glint) 19.2% 19.5%, transparent 19.5%),
+    color-mix(in oklab, var(--fringe) 5%, transparent);
 }
-.who .nm, .who .hp { background: var(--night); padding: 0 .35em; }
-.who .nm { color: var(--lamp); font-weight: 500; }
+/* the lamp lights the glass of whoever acted this turn */
+.pane.acted::before {
+  background:
+    linear-gradient(122deg, transparent 0 15%, var(--glint) 15% 15.6%, transparent 15.6% 19.2%, var(--glint) 19.2% 19.5%, transparent 19.5%),
+    radial-gradient(ellipse 80% 70% at 50% 100%, color-mix(in oklab, var(--flame) 16%, transparent), transparent 72%),
+    color-mix(in oklab, var(--fringe) 5%, transparent);
+}
+.who {
+  position: absolute; left: 0; right: 0; top: 7%; margin: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: .45em; row-gap: 3px; text-align: center;
+  font-size: clamp(12px, 1.4cqi, 20px); line-height: 1.15; white-space: nowrap;
+}
+/* names are gilded on the glass, as a sign painter letters a window: gold leaf with a shade under it */
+.who .nm { color: var(--gilt); font-weight: 600; text-shadow: .06em .07em 0 var(--gilt-shade); }
 .who .hp { color: var(--lamp-dim); }
-.who .hp .rec { font-size: .9em; }
 .who.down .nm { color: var(--lamp-low); font-style: italic; text-decoration: line-through; text-decoration-color: var(--lamp-low); }
 .who.down .hp { font-style: italic; color: var(--lamp-low); }
-.tally { display: block; height: max(8px, 1.25cqi); width: auto; max-width: 92%; overflow: visible; margin-top: 2px; }
+.tally { display: block; flex-basis: 100%; height: max(9px, 1.15cqi); width: auto; max-width: 86%; margin: 2px auto 0; overflow: visible; }
 .tally line { stroke: var(--iron); stroke-width: 1.25; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .tally line.on { stroke: var(--line); }
 .who.down .tally line { stroke: var(--iron); }
-.stray { left: 2%; top: 80%; width: 30%; height: 18%; }
-.stray .who { position: static; justify-items: start; }
-.stray .dice { position: static; flex-direction: row; }
+.stray { left: 1%; top: 62%; width: 30%; height: 30%; }
+.stray .who { position: static; justify-content: start; }
+.stray .dice { position: static; }
 
-/* the dice stand on the table behind the glass: the first roll lowest, later rolls above it */
+/* the dice stand on the table at the foot of their pane: the first roll at the front, later rolls a step back.
+   They keep one size; a crowded pane's dice stand closer, one partly behind the next, as a handful does. */
 .dice { list-style: none; margin: 0; padding: 0; }
-.pane .dice { position: absolute; left: 0; right: 0; bottom: 1.5%; display: flex; flex-direction: column-reverse; align-items: center; }
-.pane.lamp .dice { align-items: flex-start; padding-left: 7%; }
-/* the first roll stands at the front of the table; each later one a step further back, smaller and dimmer */
-.roll { position: relative; z-index: calc(20 - var(--k, 0)); display: flex; flex-wrap: wrap; justify-content: center; gap: .4cqi; transform-origin: 50% 100%; }
-.pane .roll { scale: calc(1 - min(var(--k, 0), 4) * .09); filter: brightness(calc(1 - min(var(--k, 0), 4) * .1)); }
-.pane .roll + .roll { margin-bottom: -2.8cqi; }
-/* thrown, not stacked: each roll lands a little off the one before it */
-.pane .roll:nth-child(2) { translate: 26% 0; }
-.pane .roll:nth-child(3) { translate: -22% 0; }
-.pane .roll:nth-child(4) { translate: 14% 0; }
-.pane .roll:nth-child(5) { translate: -12% 0; }
+.pane .dice { position: absolute; left: -6%; right: -6%; bottom: -50%; display: flex; flex-wrap: nowrap; justify-content: center; align-items: flex-end; gap: 0 .45cqi; }
+.pane .roll + .roll, .pane .die + .die { margin-left: calc(var(--die, 4.7cqi) * var(--lap, 0)); }
+.roll { position: relative; z-index: calc(20 - var(--k, 0)); display: flex; flex-wrap: nowrap; justify-content: center; gap: .3cqi; transform-origin: 50% 100%; }
+.pane .roll { translate: 0 calc(min(var(--k, 0), 4) * -.5cqi); scale: calc(1 - min(var(--k, 0), 4) * .06); }
 .die {
   all: unset; box-sizing: border-box; position: relative; display: block; cursor: pointer;
-  width: var(--die, 6.6cqi); aspect-ratio: 1; rotate: var(--r, 0deg);
+  width: var(--die, 4.7cqi); aspect-ratio: 1; rotate: var(--r, 0deg);
 }
 .die .body, .die .ink { position: absolute; inset: 0; }
+/* each die casts a short shadow on the table, away from the lamp */
+.pane .die::before {
+  content: ""; position: absolute; z-index: -1; left: 14%; right: 14%; bottom: 3%; height: 16%; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--cast), transparent); translate: calc(var(--side, 0) * 14%) 34%;
+}
 .die .body { background: var(--night); -webkit-mask: var(--body) center / contain no-repeat; mask: var(--body) center / contain no-repeat; }
 .die .ink { background: var(--line); -webkit-mask: var(--ink) center / contain no-repeat; mask: var(--ink) center / contain no-repeat; transition: background-color var(--state) var(--ease); }
 .die.d20 { --ink: url(/art/d20.webp); --body: url(/art/d20-body.webp); }
@@ -291,32 +314,40 @@ button#go:disabled { color: var(--lamp-low); text-decoration-color: var(--iron);
 .die.d8 { --ink: url(/art/d8.webp); --body: url(/art/d8-body.webp); }
 .die.d4 { --ink: url(/art/d4.webp); --body: url(/art/d4-body.webp); }
 .die .face { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-/* the shadow is the drawing's own: solid night on the table, thrown away from the lamp */
-.die::after { content: ""; position: absolute; z-index: -1; left: calc(12% + var(--side, 0) * 16%); right: calc(12% - var(--side, 0) * 16%); bottom: -5%; height: 26%; border-radius: 50%; background: var(--night); }
 .die .face text { font-family: var(--serif); font-weight: 600; font-variant-numeric: lining-nums; font-size: 40px; fill: var(--die-num); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--night); stroke-width: 9px; stroke-linejoin: round; }
 .die:hover .ink { background-color: var(--lamp); }
 .die[aria-expanded="true"] .ink { background-color: var(--flame); }
-/* a die the table refused stands a size larger than the rest: it is the one to look at */
-.die.refused { width: calc(var(--die, 6.6cqi) * 1.18); }
+[data-theme="day"] .die[aria-expanded="true"] .ink { background-color: var(--brass); }
+/* a die the table refused is drawn in the sector red, a size larger than the rest: it is the one to look at */
+.die.refused { width: calc(var(--die, 4.7cqi) * 1.18); }
+/* in the replay every die of a silent turn is red, so none is drawn larger than the rest */
+.untold .die.refused { width: var(--die, 4.7cqi); }
 .die.refused .ink { background-color: var(--sector); }
-.die.refused .body { background: color-mix(in oklab, var(--sector) 28%, var(--night)); }
-[data-theme="day"] .die.refused .body { background: var(--sector); }
-[data-theme="day"] .die.refused .ink { background-color: color-mix(in oklab, var(--sector) 45%, var(--lamp)); }
-[data-theme="day"] .die.refused .face text { fill: var(--night); stroke: var(--sector); }
+.die.refused .face text { fill: var(--sector); }
 .die:focus-visible { outline: 2px solid var(--fringe); outline-offset: 2px; }
 .die.lit { animation: land 520ms var(--ease) both; animation-delay: var(--d, 0ms); }
 @keyframes land { from { opacity: 0; translate: 0 -45%; } to { opacity: 1; translate: 0 0; } }
 
-/* the thread of lamp light from a die down to its receipt on the table front */
-.leader { position: absolute; width: 1px; translate: -50% 0; background: var(--flame); pointer-events: none; z-index: 0; }
+/* the thread of lamp light from a die down across the table to its receipt */
+.leader { position: absolute; width: 1px; pointer-events: none; z-index: 2; border: 0 solid var(--flame); }
+.leader.west { border-right-width: 1px; border-bottom-width: 1px; }
+.leader.east { border-left-width: 1px; border-bottom-width: 1px; }
+.leader::after { content: ""; position: absolute; bottom: -3px; width: 5px; height: 5px; border-radius: 50%; background: var(--flame); }
+.leader.west::after { left: -2px; }
+.leader.east::after { right: -2px; }
+.leader.drop { border-left-width: 1px; }
+.leader.drop::after { left: -3px; }
+[data-theme="day"] .leader { border-color: var(--brass); }
+[data-theme="day"] .leader::after { background: var(--brass); }
 
-/* the receipt: no box, the record set on the table in front of the screen */
+/* the receipt: no box, the record set on the table's front edge, under its die */
 .receipt { font-size: var(--s-1); line-height: 1.35; }
 .screen-note { margin: 0; color: var(--lamp-dim); text-wrap: pretty; }
 .entry-head { font-size: var(--s1); font-weight: 500; line-height: 1.25; margin: 0 0 calc(var(--u) * 1); text-wrap: balance; }
 .entry-line { margin: 0 0 calc(var(--u) * 1); color: var(--lamp-dim); }
 .entry-line.refused { color: var(--sector); }
-.ids { display: grid; grid-template-columns: max-content 1fr; gap: 0 12px; margin: calc(var(--u) * 2) 0 0; color: var(--lamp-low); }
+.receipt p.ids { margin-top: calc(var(--u) * 2); overflow-wrap: anywhere; }
+dl.ids { display: grid; grid-template-columns: max-content 1fr; gap: 0 12px; margin: calc(var(--u) * 2) 0 0; color: var(--lamp-low); }
 .ids dd { margin: 0; overflow-wrap: anywhere; color: var(--lamp-dim); }
 
 /* a phone keeps each turn's dice under its narration */
@@ -324,37 +355,43 @@ button#go:disabled { color: var(--lamp-low); text-decoration-color: var(--iron);
 .strip .roll { gap: 3px; }
 .strip-receipt { margin-top: calc(var(--u) * 3); font-size: var(--s-1); }
 
+/* the turns before this one: a quieter record below the move */
+.earlier { margin-top: calc(var(--u) * 16); }
+.earlier-head { margin: 0; font-size: var(--s-1); color: var(--lamp-dim); }
+.turns.past .turn { padding-top: calc(var(--u) * 8); }
+.turns.past .turn .tn { top: calc(var(--u) * 8 + .1em); }
+
 /* ---------- footer ---------- */
-.foot { padding: calc(var(--u) * 6) 0 calc(var(--u) * 10); color: var(--lamp-low); font-size: var(--s-1); }
-.foot p { margin: 0 0 calc(var(--u) * 2); }
+.foot { padding: calc(var(--u) * 16) 0 calc(var(--u) * 10); color: var(--lamp-dim); font-size: var(--s-1); }
+.foot p { margin: 0 0 calc(var(--u) * 2); max-width: 46em; }
 
-/* ---------- wide screens: the screen stands at the right, its panes filling the room beside the story ---------- */
+/* ---------- wide screens: this turn on the left, the move on the right, under the screen ---------- */
 @media (min-width: 1100px) {
-  .screen:not(.inline) {
-    /* the panes span 75.4% of the drawing (13.6% to 89%); they fill the width the story leaves, and the
-       drawing's empty right margin runs off the window */
-    --stage-w: min(calc((100vw - var(--measure) - var(--gutter) * 2 - 24px) / (var(--pr) - var(--pl))), calc((100vh - 264px) / var(--rtf) * 1.2216), 1200px);
-    position: fixed; top: 84px; right: calc(var(--stage-w) * (var(--pr) - 1) + 22px); width: var(--stage-w); z-index: 1;
-  }
-  .screen:not(.inline) { pointer-events: none; }
-  .screen:not(.inline) .die, .screen:not(.inline) .receipt { pointer-events: auto; }
-  .screen:not(.inline) .receipt { position: absolute; top: var(--rt); left: 14%; right: 12%; z-index: 2; }
-  .screen:not(.inline) .receipt > * { text-shadow: 0 0 3px var(--night), 0 0 8px var(--night); }
+  .screen { --rr: 7.4em; padding-bottom: max(var(--rr), 40px); }
+  .screen:not(:has(.receipt > :not([hidden]))) { --rr: 0px; }
+  .screen .receipt { position: absolute; top: calc(100% - var(--rr) + 10px); left: max(var(--gutter), calc((100% - var(--frame)) / 2 + var(--gutter))); width: min(34em, calc(100% - var(--gutter) * 2)); }
   .strip, .strip-receipt { display: none !important; }
+  .room { display: grid; grid-template-columns: calc(59.7% - var(--gap)) minmax(0, 1fr); column-gap: var(--gap); align-items: start; }
+  .act { max-width: 25em; }
+  .room > .now, .room > .earlier, .room > .ledger { grid-column: 1; }
+  .room > .act { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 24px; margin-top: calc(var(--u) * 4); }
+  .room > .foot { grid-column: 1 / -1; }
+  .room.open-ledger > .ledger { grid-column: 1 / -1; }
+  .opening { padding-top: calc(var(--u) * 4); }
+  .opening h1 { font-size: 52px; max-width: 10em; }
   .opening .scene { font-size: var(--s1); line-height: 1.45; }
-  .opening { padding-top: calc(var(--u) * 8); }
-  .opening h1 { font-size: 56px; max-width: 9em; margin-bottom: calc(var(--u) * 6); }
+  .now .turn:first-child { padding-top: calc(var(--u) * 4); }
+  .now .turn:first-child .tn { top: calc(var(--u) * 4 + .1em); }
 }
-.beam.away > :not(.screen) { display: none; }
 
-/* ---------- narrow screens: the screen stands above the game, cropped to its panes ---------- */
+/* ---------- narrow screens: the screen across the top, its table ends cut, the game below ---------- */
 @media (max-width: 1099.98px) {
-  .screen { overflow: hidden; margin: calc(var(--u) * 6) calc(var(--gutter) * -1) 0; padding-bottom: calc(var(--u) * 2); display: flex; flex-direction: column-reverse; }
-  /* the panes fill the width; the stage below its table line is cut away */
-  .stage { width: calc(94% / (var(--pr) - var(--pl))); margin-left: calc(var(--pl) * -94% / (var(--pr) - var(--pl)) + 3%); margin-bottom: calc(94% / (var(--pr) - var(--pl)) / 1.2216 * (var(--rtf) + .04 - 1)); }
-  .receipt { position: relative; z-index: 2; padding: 0 var(--gutter); }
+  .screen { overflow: hidden; }
+
+  .receipt { padding: calc(var(--u) * 3) var(--gutter) 0; }
   .leader { display: none; }
-  .turn .tn { position: static; display: block; margin-bottom: calc(var(--u) * 2); font-size: var(--s1); }
+  .turn .tn { position: static; float: left; margin: .12em .45em 0 0; font-size: var(--s1); line-height: 1.38; }
+  .act { margin-top: calc(var(--u) * 10); }
 }
 @media (max-width: 640px) {
   .masthead { padding-top: calc(var(--u) * 5); gap: calc(var(--u) * 1) calc(var(--u) * 3); justify-content: space-between; flex-wrap: wrap; }
@@ -365,16 +402,19 @@ button#go:disabled { color: var(--lamp-low); text-decoration-color: var(--iron);
   .log { display: none; }
   h1 { font-size: var(--s4); }
   .lede { font-size: var(--s0); }
-  .who { font-size: 10px; }
-  .who .hp { display: none; }
+  /* a phone pans along the table: the screen is drawn large enough to read, a few panes at a time */
+  .pan { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .pan::-webkit-scrollbar { display: none; }
+  .pan .stage { width: 900px; margin: 0; }
+  .pane { scroll-snap-align: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .choosing .flame { scale: 1.3; }
+  .choosing .flame { scale: 1.2; }
 }
 
-/* ---------- the replay ---------- */
+/* ---------- the replay: the same screen, the record of one session under it ---------- */
 /* the turns are numerals inside a sentence; a silent turn is underlined in red */
 .steps p { margin: 0; color: var(--lamp-dim); font-size: var(--s0); max-width: 30em; text-wrap: pretty; }
 .step {
@@ -382,35 +422,20 @@ button#go:disabled { color: var(--lamp-low); text-decoration-color: var(--iron);
   padding: 10px 1px; margin: -10px 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
   text-decoration-color: var(--lamp-low);
 }
-.step.silent { text-decoration-color: color-mix(in oklab, var(--sector) 60%, transparent); }
-.step[aria-current="step"] { text-decoration-thickness: 3px; text-decoration-color: var(--lamp); }
-.step.silent[aria-current="step"] { text-decoration-color: var(--sector); }
+.step.silent { color: var(--sector); }
+.step[aria-current="step"] { text-decoration-thickness: 2px; text-decoration-color: currentColor; }
 .step:hover { text-decoration-color: var(--lamp); }
 .nothing { color: var(--lamp-low); font-style: italic; }
-.after { margin-top: calc(var(--u) * 16); color: var(--lamp-dim); }
+.after { color: var(--lamp-dim); }
 .after h2 { font-size: var(--s2); color: var(--lamp); }
 .after p { margin: 0 0 .8em; }
-
-/* ---------- the replay: the table page turned round; the screen at the left, the record beside it ---------- */
-.replay { width: min(100%, calc(var(--measure) + var(--gutter) * 2)); }
-.screen.inline { display: flex; flex-direction: column-reverse; margin: calc(var(--u) * 8) 0 0; }
-.screen.inline .receipt { min-height: 7.5em; margin-top: calc(var(--u) * 3); }
 @media (min-width: 1100px) {
-  .replay {
-    width: 100%; padding-left: 0;
-    display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, var(--measure)); column-gap: clamp(32px, 4vw, 72px);
-    align-items: start;
-  }
-  .replay > .beam:first-of-type { grid-column: 2; grid-row: 1; }
-  .replay > .screen { grid-column: 1; grid-row: 1 / span 3; position: sticky; top: 0; margin: 0; }
-  .replay > .beam:last-of-type { grid-column: 2; grid-row: 2; }
-  .replay > .foot { grid-column: 2; grid-row: 3; }
-  .replay .stage {
-    --rw: min(calc(81% / (var(--pr) - var(--pl))), calc((100vh - 200px) * 1.2216 / (var(--rtf) + .1)));
-    width: var(--rw); margin: 0 0 calc(var(--rw) / 1.2216 * (var(--rtf) + .1 - 1)) calc(var(--rw) * var(--pl) * -1 + 3%);
-  }
-  .replay .screen.inline .receipt { padding-left: 4%; max-width: 36em; }
+  .replay > .after { grid-column: 2; grid-row: 1 / span 2; margin-top: calc(var(--u) * 4); position: sticky; top: 24px; }
+  .headline h1 { font-size: 52px; max-width: none; }
+  main:has(.replay) .screen { --rr: 6.2em; }
+  .steps { margin-top: calc(var(--u) * 2); }
 }
 @media (max-width: 1099.98px) {
-  .screen.inline { margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1); }
+  .after { margin-top: calc(var(--u) * 14); }
+  .steps { margin-top: calc(var(--u) * 5); }
 }
