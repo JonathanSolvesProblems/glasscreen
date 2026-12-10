@@ -88,9 +88,9 @@ h1 {{ font-weight: 500; font-variation-settings: "opsz" 72; letter-spacing: -.01
 .prow {{ display: grid; grid-template-columns: 200px 1fr; align-items: center; margin-bottom: 12px; }}
 .pair {{ display: flex; flex-direction: column; gap: 3px; border-left: 1px solid var(--lamp-low); }}
 .ptrack {{ position: relative; display: flex; align-items: center; gap: 8px; height: 24px; }}
-.prel {{ width: 30px; padding-left: 6px; font-size: 16px; color: var(--lamp-low); flex: none; }}
+.prel {{ width: 36px; padding-left: 8px; font-size: 20px; color: var(--lamp-low); flex: none; }}
 .ptrack .bar {{ height: 18px; }}
-.ptrack .bar.v2 {{ opacity: .55; }}
+.ptrack {{ height: 26px; }}
 .ptrack .bval {{ font-size: 19px; }}
 .why {{ margin: auto 0 40px; font-size: 24px; color: var(--lamp-dim); max-width: 50em; }}
 
@@ -148,8 +148,8 @@ h1 {{ font-weight: 500; font-variation-settings: "opsz" 72; letter-spacing: -.01
 .now {{ grid-column: 1 / -1; margin: 0 0 44px; font-size: 24px; color: var(--lamp-dim); max-width: 44em; }}
 
 /* receipt capture */
-.cap-play {{ width: 100%; margin: 30px 0 0; }}
-.readback {{ margin: auto 0 46px; padding-left: 68px; }}
+.cap-play {{ width: calc(100% + 68px); margin: 30px 0 0 -68px; }}
+.readback {{ margin: auto 0 46px; }}
 .rbh {{ margin: 0 0 10px; font-size: 22px; color: var(--lamp-dim); }}
 .rb {{ display: grid; grid-template-columns: 330px 1fr; margin: 0 0 4px; font-size: 21px; }}
 .rb .k .id {{ color: var(--lamp-low); }}
@@ -217,8 +217,8 @@ h1 {{ font-weight: 500; font-variation-settings: "opsz" 72; letter-spacing: -.01
 .score thead th.num {{ text-align: right; }}
 .score tr.group th {{ font-size: 21px; color: var(--lamp); font-weight: 500; padding-top: 22px; border-bottom: 1px solid var(--lamp-low); }}
 .score {{ margin-top: 28px; font-size: 24px; }}
-.score th, .score td {{ padding-top: 6px; padding-bottom: 6px; }}
-.score tr.group th {{ padding-top: 16px; }}
+.score th, .score td {{ padding-top: 5px; padding-bottom: 5px; }}
+.score tr.group th {{ padding-top: 12px; }}
 
 /* sponsor off */
 .pergame.off {{ width: 100%; font-size: 29px; margin-top: 56px; }}

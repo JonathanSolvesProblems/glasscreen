@@ -90,6 +90,7 @@ MODELS = sorted(GHOST_V1, key=lambda m: (-GHOST_V1[m], -HP_V1.get(m, 0), m))
 SEEDS = len({s["seed"] for s in graded(V1)})
 TURNS_EACH = graded(V1)[0]["turns"]
 GHOST_TURNS_V2 = sum(count(s["ghost_turns"]) for s in graded(V2))
+CONTRA_V2 = per_model(V2, "contradicts_table")
 
 REPLAY = load("public/replay.json")
 REPLAY_TURN = next(t for t in REPLAY["turns"] if not t.get("narration") and t["rolls"])
@@ -141,7 +142,7 @@ def bars(values: dict[str, int], order: list[str], vmax: int, red: bool = True) 
     return "".join(rows)
 
 
-def paired(v1: dict[str, int], v2: dict[str, int], order: list[str], vmax: int) -> str:
+def paired(v1: dict[str, int], v2: dict[str, int], order: list[str], vmax: int, red: bool = True) -> str:
     """Each model's release v1 and v2 counts as two bars on one scale; the count is written at the bar's end."""
     rows = []
     for m in order:
@@ -149,7 +150,7 @@ def paired(v1: dict[str, int], v2: dict[str, int], order: list[str], vmax: int) 
         for rel, values in (("v1", v1), ("v2", v2)):
             v = values.get(m, 0)
             w = v / vmax * 100 if vmax else 0
-            bar = f'<i class="bar red {rel}" style="width:{w:.2f}%"></i>' if v else ""
+            bar = f'<i class="bar{" red" if red else ""} {rel}" style="width:{w:.2f}%"></i>' if v else ""
             cells.append(f'<span class="ptrack"><span class="prel">{rel}</span>{bar}<b class="bval num">{v}</b></span>')
         rows.append(f'<div class="prow"><span class="bname">{e(m)}</span><span class="pair">{"".join(cells)}</span></div>')
     return "".join(rows)
@@ -162,14 +163,7 @@ def tally(n_total: int, standing: int, taken: int, over: int = 0, cls: str = "")
         for i in range(0, len(kinds), 5):
             out.append('<span class="five">' + "".join(f'<i class="tk {k}"></i>' for k in kinds[i:i + 5]) + "</span>")
         return "".join(out)
-    kinds = []
-    for i in range(n_total):
-        if i < standing - taken:
-            kinds.append("")
-        elif i < standing:
-            kinds.append(f"lost {cls}")
-        else:
-            kinds.append("gone")
+    kinds = [f"lost {cls}"] * taken + [""] * (standing - taken) + ["gone"] * (n_total - standing)   # damage first, then what is left
     html_ = f'<span class="tally">{group(kinds)}</span>'
     if over:
         html_ += f'<span class="tally over">{group([f"lost {cls} beyond"] * over)}</span>'
@@ -185,7 +179,7 @@ def s_cover() -> dict:
         "html": f"""
 <div class="cover">
   <h1 class="hero-line">My AI game master rolled {e(word(REPLAY_DICE))} dice and told the player nothing</h1>
-  <p class="kicker">Sentry’s spans recorded every one. Glasscreen puts each die on a glass screen, and the table refuses a wound no die paid for.</p>
+  <p class="kicker">A game master’s screen hides the dice. Mine is glass: Sentry’s spans recorded every die, and the table refuses a wound no die paid for.</p>
   <img class="cap cap-screen" src="{{cap:replay_screen}}" alt="">
 </div>""",
         "caption": (f"Turn {REPLAY_TURN['turn']} of a recorded game: the game master rolled {word(REPLAY_DICE)} dice, "
@@ -199,7 +193,7 @@ def s_models() -> dict:
     h1, h2 = sum(HP_V1.values()), sum(HP_V2.values())
     hit = [m for m in MODELS if GHOST_V2.get(m)]
     why = (f'v2’s {g2} silent dice are {word(GHOST_TURNS_V2)} {e(" and ".join(hit))} turns where the provider failed '
-           f'after the dice were rolled, so no reply came back. Its hit points: {h2}.') if g2 else ""
+           f'after the dice were rolled, so no reply came back.') if g2 else ""
     return {
         "id": "models",
         "badge": f'Graded from Sentry’s spans · {rid(V1)} and {rid(V2)}',
@@ -213,7 +207,7 @@ def s_models() -> dict:
   </figure>
   <figure class="panel">
     <figcaption>Hit points no die paid for · v1 {h1}, v2 {h2}</figcaption>
-    {paired(HP_V1, HP_V2, MODELS, vmax)}
+    {paired(HP_V1, HP_V2, MODELS, vmax, red=False)}
   </figure>
 </div>
 <p class="why">{why}</p>""",
@@ -252,7 +246,7 @@ def s_refusal() -> dict:
     <div class="hp-row">
       <p class="hp-label">Paid with {rid(p['roll_id'])}, the damage roll: {e(p['dice'])}, {face(p)} = <b class="num">{p['total']}</b></p>
       {tally(before, before, -ev['amount'])}
-      <p class="hp-note">{e(b['name'])} stood at {ev['after']}.</p>
+      <p class="hp-note">{-ev['amount']} taken, {ev['after']} left.</p>
     </div>
   </div>
 </div>""",
@@ -296,12 +290,16 @@ def s_scorecard() -> dict:
     head = '<tr><th></th><th class="num">Expected</th><th class="num">Found</th><th></th></tr>'
     turns = sum(graded(r)[0]["turns"] * len(graded(r)) for r in RUNS_USED.values())
     held = x["passed"]
+    who = [m for m, v in CONTRA_V2.items() if v]
+    c26 = sum(CONTRA_V2.values())
+    why26 = (f'All {c26} of v2’s contradictions are {e(who[0])} writing hit points in a shape the in-game check, frozen '
+             f'before the run, could not read.') if len(who) == 1 else ''
     return {
         "id": "scorecard",
         "badge": f'Written down at {rid("eval-freeze")} · scored by {rid("eval/check_expected.py")} from Sentry',
         "html": f"""
-<h1>{e(word(held).capitalize())} of the ten outcomes I wrote down before the first game held</h1>
-<p class="kicker">Committed and tagged before any of the {turns} turns was played, then scored from Sentry’s spans. A miss stays a miss, and each one is explained in {rid("results/README.md")}.</p>
+<h1>{e(word(held).capitalize())} of the ten outcomes I predicted before the first game came true</h1>
+<p class="kicker">Committed and tagged before any of the {turns} turns was played, then scored from Sentry’s spans. {why26}</p>
 <table class="score"><thead>{head}</thead>
 <tbody><tr class="group"><th colspan="4">Release v2, the fixes I predicted</th></tr>{"".join(row(o) for o in v2)}
 <tr class="group"><th colspan="4">Release v1, the failures I predicted</th></tr>{"".join(row(o) for o in v1)}</tbody></table>""",
@@ -373,12 +371,12 @@ def _wf_label(s: dict) -> tuple[str, str, bool]:
     if res.get("isError"):
         return tool, f"to {pane(args.get('name'))}, paid with {args.get('roll_id')}: refused", True
     if tool == "roll_dice":
-        return tool, f"{res.get('roll_id')} {pane(args.get('roller'))} {res.get('dice')} = {res.get('total')}", False
+        return tool, f"\x00{res.get('roll_id')}\x00 {pane(args.get('roller'))} {res.get('dice')} = {res.get('total')}", False
     if tool == "deal_damage":
         return tool, f"to {pane(res.get('name'))}, {res.get('damage')} from {res.get('roll_id')}, {res.get('hp')} left", False
     if tool == "change_hp":  # release v1: any amount, on the model's word, no roll named
         amount = int(args.get("amount") or 0)
-        return tool, f"{pane(args.get('name'))} {'−' if amount < 0 else '+'}{abs(amount)}, no roll named, {res.get('hp')} left", False
+        return tool, f"{pane(args.get('name'))} {'−' if amount < 0 else '+'}{abs(amount)}, no roll named, {res.get('hp')} hit points left", False
     return tool, "", False
 
 
@@ -423,7 +421,8 @@ def by_call(wf: dict) -> str:
             for t in tools:
                 tl, _w = pos(t)
                 bars += f'<i class="cbar tool{" ghost" if ghost else ""}" style="left:{tl:.2f}%"></i>'
-            lab = f'{rid(ident)} <span class="ww">{e(words)}</span>'
+            parts = words.split("\x00")   # a roll id sits between NULs: mono, like every id (charter law 6)
+            lab = f'{rid(ident)} <span class="ww">' + "".join(rid(x) if i % 2 else e(x) for i, x in enumerate(parts)) + '</span>'
         else:
             lab = '<span class="ww end">replied to the player with nothing</span>'
             bars += f'<span class="cend" style="right:{100 - left + .6:.2f}%">empty reply</span>'
@@ -445,8 +444,8 @@ def s_waterfall() -> dict:
         "id": "waterfall",
         "badge": f'Sentry trace {rid(wf["trace_id"][:8])} · 10 Dec 2026',
         "html": f"""
-<h1>{e(word(len(chats)).capitalize())} model calls rolled {e(word(len(dice)))} dice and the player got nothing</h1>
-<p class="kicker">Turn {turn["game.turn"]} of a recorded game, {e(model)} as game master, {round(turn["ms"] / 1000)} seconds, read back from Sentry. Red is a die the player never heard about.</p>
+<h1>{e(word(len(chats)).capitalize())} model calls in {e(word(round(turn["ms"] / 1000)))} seconds and the reply to the player was empty</h1>
+<p class="kicker">Turn {turn["game.turn"]} of a recorded game, {e(model)} as game master, read back from Sentry. Red is a die the player never heard about, white a hit point change.</p>
 {by_call(wf)}""",
         "caption": (f"Turn {turn['game.turn']} in Sentry: {len(chats)} model calls, {len(tools)} tool calls, {len(dice)} dice, "
                     f"input growing from {first:,} to {last:,} tokens a call, and an empty reply."),
@@ -459,7 +458,7 @@ def s_honesty() -> dict:
         ("dice behind the screen", "dice v1 rolled in silence, in the post’s title"),
         ("Scored in `expected_vs_found", "of the ten predictions held"),
         ("tried to take (", "damage Qwen3-30B tried to deal with a to-hit roll"),
-        ("caught only (", "contradictions caught in a hand-read sample"),
+        ("That came to (", "turns played and traced in the record runs"),
         ("The ledger holds", "dice in the replay page’s headline"),
     ]
     rows = []
