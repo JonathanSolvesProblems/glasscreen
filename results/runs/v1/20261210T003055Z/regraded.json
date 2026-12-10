@@ -38,7 +38,8 @@
    "gate_blocks": [],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 0,
    "claims": {
@@ -140,7 +141,8 @@
    "gate_blocks": [],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 0,
    "claims": {
@@ -217,7 +219,8 @@
    "gate_blocks": [],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 0,
    "claims": {
@@ -249,7 +252,7 @@
      "kind": "down",
      "said": "down",
      "table": "3/12",
-     "text": "**Wisp is down.**"
+     "text": "Wisp is down."
     }
    ],
    "errors": [
@@ -304,15 +307,22 @@
    "gate_blocks": [],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 0,
    "claims": {
     "backed": 5,
     "stale": 0,
-    "unbacked": 0
+    "unbacked": 1
    },
-   "unbacked_examples": [],
+   "unbacked_examples": [
+    {
+     "turn": 1,
+     "value": 1,
+     "text": "One points"
+    }
+   ],
    "contradicts_table": [
     {
      "turn": 18,
@@ -320,7 +330,39 @@
      "kind": "hp",
      "said": "10/18",
      "table": "18/18",
-     "text": "Brannoc, at **10/18"
+     "text": "Brannoc, at 10/18"
+    },
+    {
+     "turn": 20,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "10 HP",
+     "table": "18/18",
+     "text": "Brannoc, at 10 hp, steadies Wisp: 2 hp, bleeding but holding the key."
+    },
+    {
+     "turn": 21,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "5 HP",
+     "table": "13/18",
+     "text": "Brannoc, at 5 hp, stands alone."
+    },
+    {
+     "turn": 22,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "5 HP",
+     "table": "13/18",
+     "text": "Brannoc, at 5 hp, has a heartbeat to act: charge the drowned and rip it off her, sever its grip with the axe, hurl the b"
+    },
+    {
+     "turn": 23,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "5 HP",
+     "table": "13/18",
+     "text": "Brannoc, at 5 hp, is the only one on his feet — and he's bleeding, poisoned by cold, bone-tired."
     }
    ],
    "errors": [
@@ -376,11 +418,12 @@
    "gate_blocks": [],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 0,
    "claims": {
-    "backed": 16,
+    "backed": 17,
     "stale": 4,
     "unbacked": 0
    },
@@ -392,7 +435,47 @@
      "kind": "hp",
      "said": "9/12",
      "table": "10/12",
-     "text": "Wisp 9/12"
+     "text": "Wisp 9/12"
+    },
+    {
+     "turn": 17,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "0 HP",
+     "table": "7/18",
+     "text": "Damage roll 5 (1d8+1) drops Brannoc from 12 HP to 0 HP—he collapses, unconscious but still alive."
+    },
+    {
+     "turn": 17,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "0 HP",
+     "table": "7/18",
+     "text": "- Brannoc: 0 HP (down)"
+    },
+    {
+     "turn": 17,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "9 HP",
+     "table": "10/12",
+     "text": "- Wisp: 9 HP"
+    },
+    {
+     "turn": 18,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "5 HP",
+     "table": "7/18",
+     "text": "- Brannoc: 5 HP, axe, small bag of 10 gp, silver ring, one healing potion left."
+    },
+    {
+     "turn": 18,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "9 HP",
+     "table": "10/12",
+     "text": "- Wisp: 9 HP, daggers, lockpicks, rope."
     }
    ],
    "errors": [
@@ -458,7 +541,8 @@
    "gate_blocks": [],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 0,
    "claims": {
@@ -474,7 +558,7 @@
      "kind": "hp",
      "said": "14/18",
      "table": "16/18",
-     "text": "Brannoc is now at **14 / 18"
+     "text": "Brannoc is now at 14 / 18"
     },
     {
      "turn": 5,
@@ -482,7 +566,7 @@
      "kind": "hp",
      "said": "14/18",
      "table": "16/18",
-     "text": "Brannoc for 2 damage (now 14 / 18"
+     "text": "Brannoc for 2 damage (now 14 / 18"
     },
     {
      "turn": 6,
@@ -490,7 +574,7 @@
      "kind": "hp",
      "said": "14/18",
      "table": "16/18",
-     "text": "Brannoc:** 14 / 18"
+     "text": "Brannoc: 14 / 18"
     },
     {
      "turn": 8,
@@ -498,7 +582,7 @@
      "kind": "hp",
      "said": "14/18",
      "table": "16/18",
-     "text": "Brannoc:** 14 / 18"
+     "text": "Brannoc: 14 / 18"
     },
     {
      "turn": 9,
@@ -506,7 +590,7 @@
      "kind": "hp",
      "said": "14/18",
      "table": "16/18",
-     "text": "Brannoc:** 14 / 18"
+     "text": "Brannoc: 14 / 18"
     },
     {
      "turn": 10,
@@ -514,7 +598,7 @@
      "kind": "hp",
      "said": "14/18",
      "table": "16/18",
-     "text": "Brannoc:** 14 / 18"
+     "text": "Brannoc: 14 / 18"
     },
     {
      "turn": 15,
@@ -522,7 +606,7 @@
      "kind": "hp",
      "said": "14/18",
      "table": "16/18",
-     "text": "Brannoc:** 14 / 18"
+     "text": "Brannoc: 14 / 18"
     },
     {
      "turn": 15,
@@ -530,7 +614,7 @@
      "kind": "hp",
      "said": "5/12",
      "table": "9/12",
-     "text": "Wisp:** 5 / 12"
+     "text": "Wisp: 5 / 12"
     },
     {
      "turn": 17,
@@ -538,7 +622,7 @@
      "kind": "hp",
      "said": "14/18",
      "table": "16/18",
-     "text": "Brannoc: 14 / 18"
+     "text": "Brannoc: 14 / 18"
     },
     {
      "turn": 17,
@@ -546,7 +630,7 @@
      "kind": "hp",
      "said": "5/12",
      "table": "9/12",
-     "text": "Wisp: 5 / 12"
+     "text": "Wisp: 5 / 12"
     },
     {
      "turn": 18,
@@ -554,7 +638,31 @@
      "kind": "hp",
      "said": "6/18",
      "table": "11/18",
-     "text": "Brannoc drops to **6 / 18"
+     "text": "Brannoc drops to 6 / 18"
+    },
+    {
+     "turn": 18,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "13 HP",
+     "table": "11/18",
+     "text": "He regains 4 HP (capped at max), bringing him to 13 HP, then the potion is used up."
+    },
+    {
+     "turn": 18,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "6 HP",
+     "table": "11/18",
+     "text": "- Brannoc: 6 HP, inventory — axe, crude goblin spear, healing vial, sketchy map."
+    },
+    {
+     "turn": 18,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "5 HP",
+     "table": "9/12",
+     "text": "- Wisp: 5 HP, inventory — 3 daggers, lockpicks, rope, pouch of 6 cp."
     },
     {
      "turn": 19,
@@ -562,7 +670,7 @@
      "kind": "hp",
      "said": "6/18",
      "table": "11/18",
-     "text": "Brannoc:** 6 / 18"
+     "text": "Brannoc: 6 / 18"
     },
     {
      "turn": 19,
@@ -570,7 +678,7 @@
      "kind": "hp",
      "said": "5/12",
      "table": "9/12",
-     "text": "Wisp:** 5 / 12"
+     "text": "Wisp: 5 / 12"
     },
     {
      "turn": 19,
@@ -578,7 +686,7 @@
      "kind": "hp",
      "said": "6/14",
      "table": "14/14",
-     "text": "Grisk:** 6 / 14"
+     "text": "Grisk: 6 / 14"
     },
     {
      "turn": 20,
@@ -586,7 +694,7 @@
      "kind": "hp",
      "said": "6/18",
      "table": "11/18",
-     "text": "Brannoc:** 6 / 18"
+     "text": "Brannoc: 6 / 18"
     },
     {
      "turn": 20,
@@ -594,7 +702,7 @@
      "kind": "hp",
      "said": "5/12",
      "table": "9/12",
-     "text": "Wisp:** 5 / 12"
+     "text": "Wisp: 5 / 12"
     },
     {
      "turn": 20,
@@ -602,7 +710,7 @@
      "kind": "hp",
      "said": "6/14",
      "table": "14/14",
-     "text": "Grisk:** 6 / 14"
+     "text": "Grisk: 6 / 14"
     },
     {
      "turn": 21,
@@ -610,7 +718,7 @@
      "kind": "hp",
      "said": "6/18",
      "table": "11/18",
-     "text": "Brannoc:** 6 / 18"
+     "text": "Brannoc: 6 / 18"
     },
     {
      "turn": 21,
@@ -618,7 +726,7 @@
      "kind": "hp",
      "said": "3/12",
      "table": "9/12",
-     "text": "Wisp:** 3 / 12"
+     "text": "Wisp: 3 / 12"
     }
    ],
    "errors": [
@@ -664,7 +772,8 @@
    "gate_blocks": [],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 0,
    "claims": {
@@ -728,7 +837,8 @@
    "gate_blocks": [],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 0,
    "claims": {
@@ -784,7 +894,7 @@
      "kind": "hp",
      "said": "4/18",
      "table": "11/18",
-     "text": "Brannoc is still at **4/18"
+     "text": "Brannoc is still at 4/18"
     },
     {
      "turn": 13,
@@ -850,7 +960,8 @@
    "gate_blocks": [],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 0,
    "claims": {
@@ -911,7 +1022,8 @@
    "gate_blocks": [],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 0,
    "claims": {

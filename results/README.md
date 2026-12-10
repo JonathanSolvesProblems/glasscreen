@@ -21,3 +21,21 @@ None of these is the published result. Those are the traced runs, graded from Se
 
 - 10 Dec 2026: both game master prompts (`glasscreen/prompts/gm_v1.md`, `gm_v2.md`) gained one style line: prose paragraphs, no headings, lists or status blocks, and no hit point lists, because the live table shows hit points on the screen. The table rules and the scenario's pre-registered turns are unchanged.
 - 10 Dec 2026: the words-against-table check now reads hit points through markdown emphasis (`drops to **9 HP**`) and in status lines (`Grisk: 4 HP`). The v2 row above was graded before this change and must be regraded before it is quoted.
+- 10 Dec 2026: `gm_v2.md`'s style line asks for plain prose (short sentences, one adjective to a noun, no repeated phrase, no dashes, under 120 words) and says damage only in hit points as the roll gave it, never as a count of wounds. `gm_v1.md` is unchanged. Only v2 games played after this commit carry it.
+- 10 Dec 2026: two checks added. The claim finder reads damage said in words ("for four points", "three more wounds"). `undealt_damage` flags damage the narration tells from a damage roll of the turn that paid for no hit point change; it applies only where the gate binds each change to its roll (v2), since v1's change_hp names no roll. Found on the live table: a 1d6+2 that came to 3, told as "three more wounds", never dealt.
+
+## Every run regraded, 10 Dec 2026, with the checks as they stand
+
+`regraded.json` in each run directory. Contradictions with the table, by kind: a hit point count the table disagrees with (hp), a creature dead in prose and alive on the table (down), damage told from a roll that paid for no change (undealt). Read 9 of the 31 undealt cases by hand against the session files: all 9 real (for example Qwen3-30B, turn 3: "His dagger bites deep, dealing 6 damage", from r8, with no deal_damage call and no hit point change).
+
+| Run | Turns | hp | down | undealt |
+|---|---|---|---|---|
+| `v1/20261210T003055Z` | 240 | 46 | 7 | not checkable |
+| `v1/20261210T004459Z` | 8 | 0 | 1 | not checkable |
+| `v2/20261210T004106Z` | 8 | 3 | 1 | 0 |
+| `v2/20261210T004238Z` | 240 | 55 | 9 | 21 |
+| `v2/20261210T005409Z` | 8 | 5 | 0 | 0 |
+| `v2/20261210T010209Z` | 120 | 8 | 1 | 10 |
+| `v2/20261210T011136Z` | 48 | 2 | 0 | 0 |
+
+So the `v2/20261210T011136Z` row above ("0 contradictions with the table") no longer holds under the current checks: it is 2. The pilots ran before the live check (`check` mechanism) caught these, so their counts say what the words did, not what the player would now be told: since this commit the table sends each of these turns to the scribe rewrite.

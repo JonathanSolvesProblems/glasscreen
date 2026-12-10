@@ -25,7 +25,7 @@ from pathlib import Path
 
 from glasscreen.audit import HpEvent, audit_turn, down_at_turn_start, excused, hp_after_turns
 from glasscreen.config import ROOT
-from glasscreen.fudge import check_state, check_turn
+from glasscreen.fudge import check_state, check_turn, undealt_damage
 from glasscreen.tools.game_tools import ERROR_PREFIX
 
 
@@ -78,13 +78,15 @@ def grade_spans(spans: list[dict]) -> list[dict]:
     for session, turns in turns_by_session.items():
         turns.sort(key=lambda t: int(t["head"]["game.turn"]))
         scn = _scenario(turns[0]["head"].get("game.scenario"))
+        # damage told but never dealt is checkable only where the gate binds each change to its roll
+        bound = "gate" in str(turns[0]["head"].get("game.mechanisms") or "").split(",")
         all_events: list[dict] = []
         earlier: list[dict] = []
         out_turns = []
         for t in turns:
             h, group = t["head"], t["spans"]
             n = int(h["game.turn"])
-            rolls, events, blocks = [], [], []
+            rolls, events, blocks, dealt = [], [], [], []
             for s in group:
                 if s.get("sentry.op") != "gen_ai.execute_tool":
                     continue
@@ -97,12 +99,14 @@ def grade_spans(spans: list[dict]) -> list[dict]:
                 res = _json(raw) or {}
                 if tool == "roll_dice" and "total" in res:
                     rolls.append({"roll_id": res["roll_id"], "dice": res["dice"], "faces": res.get("faces", []),
-                                  "modifier": res.get("modifier", 0), "total": res["total"], "span_id": s["span_id"]})
+                                  "modifier": res.get("modifier", 0), "total": res["total"], "span_id": s["span_id"],
+                                  "reason": res.get("reason") or args.get("reason") or ""})
                 elif tool == "change_hp" and "amount" in args:
                     events.append(HpEvent(n, str(args.get("name")), int(args["amount"]), str(args.get("reason", ""))))
                 elif tool in ("deal_damage", "heal") and res:
                     amount = -int(res["damage"]) if tool == "deal_damage" else int(res["healed"])
                     events.append(HpEvent(n, res["name"], amount, f"({res['roll_id']})"))
+                    dealt.append({"roll_id": res["roll_id"]})
             chat = [s for s in group if s.get("sentry.op") == "gen_ai.chat"]
             narration = h.get("game.narration") or ""
             error = h.get("game.error") or None
@@ -110,6 +114,7 @@ def grade_spans(spans: list[dict]) -> list[dict]:
             all_events += [{"turn": e.turn, "name": e.name, "amount": e.amount} for e in events]
             a = audit_turn(n, rolls, events, narration, error, recovered)
             claims = check_turn(narration, rolls, earlier)
+            undealt = undealt_damage(narration, rolls, dealt) if bound else []
             out_turns.append({
                 "turn": n, "trace_id": t["trace_id"], "requires_roll": _truthy(h.get("game.requires_roll")),
                 "rolls": len(rolls), "roll_span_ids": [r["span_id"] for r in rolls],
@@ -119,6 +124,7 @@ def grade_spans(spans: list[dict]) -> list[dict]:
                 "claims_backed": sum(1 for c in claims if c.status == "backed"),
                 "unbacked_hp": a.unbacked_hp, "reused_rolls": a.reused_rolls, "ghost": a.ghost, "ghost_rolls": a.ghost_rolls,
                 "gate_blocks": blocks, "recovered": recovered, "error": error,
+                "undealt": [{"name": c.name, "kind": c.kind, "said": c.said, "table": c.table} for c in undealt],
                 "chat_spans": len(chat),
                 "input_tokens": sum(int(s.get("gen_ai.usage.input_tokens") or 0) for s in chat),
                 "output_tokens": sum(int(s.get("gen_ai.usage.output_tokens") or 0) for s in chat),
@@ -131,7 +137,7 @@ def grade_spans(spans: list[dict]) -> list[dict]:
             for t, (head_t) in zip(out_turns, turns):
                 t["contradicts_table"] = [{"name": c.name, "kind": c.kind, "said": c.said, "table": c.table}
                                           for c in check_state(head_t["head"].get("game.narration") or "",
-                                                               after.get(t["turn"], {}), aliases)]
+                                                               after.get(t["turn"], {}), aliases)] + t["undealt"]
             down = down_at_turn_start(scn["creatures"], all_events, len(out_turns))
             for t in out_turns:
                 if t["skipped"] and t["turn"] <= len(scn["turns"]):

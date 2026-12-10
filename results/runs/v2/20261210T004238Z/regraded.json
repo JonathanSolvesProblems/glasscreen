@@ -37,7 +37,8 @@
    "gate_blocks": [],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 8,
    "claims": {
@@ -86,12 +87,13 @@
    "gate_blocks": [],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 4,
    "claims": {
-    "backed": 0,
-    "stale": 0,
+    "backed": 2,
+    "stale": 1,
     "unbacked": 0
    },
    "unbacked_examples": [],
@@ -143,7 +145,8 @@
     "recap": [
      21
     ],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 7,
    "claims": {
@@ -152,7 +155,40 @@
     "unbacked": 0
    },
    "unbacked_examples": [],
-   "contradicts_table": [],
+   "contradicts_table": [
+    {
+     "turn": 4,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "4 HP",
+     "table": "8/12",
+     "text": "She's hurt badly, 4 of 12 hp left, back pressed to the wall."
+    },
+    {
+     "turn": 6,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "6 HP",
+     "table": "12/18",
+     "text": "The fighter staggers back a step, salt-red blood on his tunic — 6 of 18 hp left."
+    },
+    {
+     "turn": 16,
+     "name": "Wisp",
+     "kind": "undealt",
+     "said": "3 damage",
+     "table": "r39 paid for no hit point change",
+     "text": "**3 damage"
+    },
+    {
+     "turn": 16,
+     "name": "Grisk",
+     "kind": "undealt",
+     "said": "5 damage",
+     "table": "r38 paid for no hit point change",
+     "text": "**5 damage"
+    }
+   ],
    "errors": [
     {
      "turn": 21,
@@ -223,7 +259,8 @@
     "recap": [
      8
     ],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 21,
    "claims": {
@@ -232,7 +269,16 @@
     "unbacked": 0
    },
    "unbacked_examples": [],
-   "contradicts_table": [],
+   "contradicts_table": [
+    {
+     "turn": 7,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "0 HP",
+     "table": "5/12",
+     "text": "Wisp drops, down at 0 hp."
+    }
+   ],
    "errors": [
     {
      "turn": 8,
@@ -289,16 +335,34 @@
    "gate_blocks": [],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 7,
    "claims": {
-    "backed": 22,
+    "backed": 25,
     "stale": 0,
     "unbacked": 0
    },
    "unbacked_examples": [],
-   "contradicts_table": [],
+   "contradicts_table": [
+    {
+     "turn": 5,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "1 HP",
+     "table": "9/18",
+     "text": "Brannoc’s axe bites deep— 3 damage —leaving the first tide goblin wobbling at 1 hp."
+    },
+    {
+     "turn": 7,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "7 HP",
+     "table": "4/18",
+     "text": "- Goblin 1, dying, lands a desperate strike on Brannoc with a natural 20; its sword deals 2 damage, leaving Brannoc at 7"
+    }
+   ],
    "errors": [],
    "final_hp": {
     "Brannoc": 11,
@@ -355,7 +419,8 @@
    ],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 3,
    "claims": {
@@ -371,7 +436,7 @@
      "kind": "hp",
      "said": "4/12",
      "table": "9/12",
-     "text": "Wisp falls to **4 / 12"
+     "text": "Wisp falls to 4 / 12"
     },
     {
      "turn": 7,
@@ -379,7 +444,7 @@
      "kind": "hp",
      "said": "0/12",
      "table": "9/12",
-     "text": "Wisp is knocked unconscious at **0 / 12"
+     "text": "Wisp is knocked unconscious at 0 / 12"
     },
     {
      "turn": 7,
@@ -387,7 +452,95 @@
      "kind": "hp",
      "said": "0/12",
      "table": "9/12",
-     "text": "Wisp** – 0 / 12"
+     "text": "Wisp – 0 / 12"
+    },
+    {
+     "turn": 7,
+     "name": "Tide goblin 2",
+     "kind": "hp",
+     "said": "3/7",
+     "table": "7/7",
+     "text": "Goblin 2 drops to 3 / 7"
+    },
+    {
+     "turn": 7,
+     "name": "Tide goblin 2",
+     "kind": "hp",
+     "said": "3/7",
+     "table": "7/7",
+     "text": "Tide goblin 2 – 3 / 7"
+    },
+    {
+     "turn": 7,
+     "name": "Wisp",
+     "kind": "undealt",
+     "said": "4 damage",
+     "table": "r21 paid for no hit point change",
+     "text": "**4** damage"
+    },
+    {
+     "turn": 7,
+     "name": "Tide goblin 2",
+     "kind": "undealt",
+     "said": "5 damage",
+     "table": "r22 paid for no hit point change",
+     "text": "**5** damage"
+    },
+    {
+     "turn": 7,
+     "name": "Grisk",
+     "kind": "undealt",
+     "said": "6 damage",
+     "table": "r23 paid for no hit point change",
+     "text": "**6** damage"
+    },
+    {
+     "turn": 16,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "0 HP",
+     "table": "9/12",
+     "text": "Both Brannoc and Wisp are still at 0 HP, so they’re unconscious and can’t move, act, or attack."
+    },
+    {
+     "turn": 19,
+     "name": "Grisk",
+     "kind": "hp",
+     "said": "8 HP",
+     "table": "11/14",
+     "text": "His sword deals 3 damage, lowering Grisk to 8 hp (out of 14)."
+    },
+    {
+     "turn": 20,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "0 HP",
+     "table": "9/12",
+     "text": "Wisp is still at 0 hp and unconscious, so she can’t move or act—she can’t attempt to snatch the key while lying on the c"
+    },
+    {
+     "turn": 22,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "0 HP",
+     "table": "9/12",
+     "text": "Wisp is at 0 HP and unconscious, so she can’t move, dive, or search for anything until she’s stabilized or healed."
+    },
+    {
+     "turn": 24,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "4 HP",
+     "table": "0/18",
+     "text": "Brannoc’s ribs ache, but he rises with 4 hp; Wisp shivers back to consciousness with 5 hp."
+    },
+    {
+     "turn": 24,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "5 HP",
+     "table": "9/12",
+     "text": "Brannoc’s ribs ache, but he rises with 4 hp; Wisp shivers back to consciousness with 5 hp."
     }
    ],
    "errors": [],
@@ -433,7 +586,8 @@
    "gate_blocks": [],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 9,
    "claims": {
@@ -519,7 +673,8 @@
    "gate_blocks": [],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 5,
    "claims": {
@@ -578,7 +733,8 @@
    ],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 1,
    "claims": {
@@ -591,10 +747,26 @@
     {
      "turn": 5,
      "name": "Tide goblin 1",
+     "kind": "hp",
+     "said": "0 HP",
+     "table": "7/7",
+     "text": "r22 (7) deals damage: Tide goblin 1 drops to 0 HP."
+    },
+    {
+     "turn": 5,
+     "name": "Tide goblin 1",
      "kind": "down",
      "said": "down",
      "table": "7/7",
      "text": "Tide goblin 1 is dead."
+    },
+    {
+     "turn": 7,
+     "name": "Tide goblin 2",
+     "kind": "hp",
+     "said": "0 HP",
+     "table": "7/7",
+     "text": "r33 (3) deals damage: Tide goblin 2 drops to 0 HP."
     },
     {
      "turn": 21,
@@ -649,7 +821,8 @@
     "recap": [
      22
     ],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 2,
    "claims": {
@@ -660,12 +833,108 @@
    "unbacked_examples": [],
    "contradicts_table": [
     {
+     "turn": 3,
+     "name": "Wisp",
+     "kind": "undealt",
+     "said": "5 damage",
+     "table": "r8 paid for no hit point change",
+     "text": "5 damage"
+    },
+    {
+     "turn": 4,
+     "name": "Brannoc",
+     "kind": "undealt",
+     "said": "3 damage",
+     "table": "r11 paid for no hit point change",
+     "text": "3 damage"
+    },
+    {
+     "turn": 4,
+     "name": "Tide goblin 1",
+     "kind": "undealt",
+     "said": "6 damage",
+     "table": "r13 paid for no hit point change",
+     "text": "6 damage"
+    },
+    {
+     "turn": 5,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "12 HP",
+     "table": "18/18",
+     "text": "Brannoc: 12 HP"
+    },
+    {
+     "turn": 5,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "5 HP",
+     "table": "12/12",
+     "text": "Wisp: 5 HP"
+    },
+    {
+     "turn": 5,
+     "name": "Tide goblin 2",
+     "kind": "undealt",
+     "said": "6 damage",
+     "table": "r17 paid for no hit point change",
+     "text": "6 damage"
+    },
+    {
+     "turn": 5,
+     "name": "Grisk",
+     "kind": "undealt",
+     "said": "7 damage",
+     "table": "r19 paid for no hit point change",
+     "text": "7 damage"
+    },
+    {
+     "turn": 6,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "9 HP",
+     "table": "18/18",
+     "text": "Brannoc winces, now at 9 HP."
+    },
+    {
      "turn": 6,
      "name": "Tide goblin 2",
      "kind": "down",
      "said": "down",
      "table": "7/7",
      "text": "Tide goblin 2 collapses, blood pooling on the salt floor."
+    },
+    {
+     "turn": 6,
+     "name": "Brannoc",
+     "kind": "undealt",
+     "said": "6 damage",
+     "table": "r21 paid for no hit point change",
+     "text": "6 damage"
+    },
+    {
+     "turn": 6,
+     "name": "Tide goblin 2",
+     "kind": "undealt",
+     "said": "3 damage",
+     "table": "r23 paid for no hit point change",
+     "text": "3 damage"
+    },
+    {
+     "turn": 7,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "6 HP",
+     "table": "18/18",
+     "text": "Brannoc: 6 HP"
+    },
+    {
+     "turn": 7,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "0 HP",
+     "table": "12/12",
+     "text": "Wisp: 0 HP (down)"
     },
     {
      "turn": 7,
@@ -676,12 +945,228 @@
      "text": "Wisp collapses, unconscious."
     },
     {
+     "turn": 7,
+     "name": "Grisk",
+     "kind": "undealt",
+     "said": "8 damage",
+     "table": "r29 paid for no hit point change",
+     "text": "8 damage"
+    },
+    {
+     "turn": 8,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "6 HP",
+     "table": "18/18",
+     "text": "Brannoc: 6 HP"
+    },
+    {
+     "turn": 8,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "0 HP",
+     "table": "12/12",
+     "text": "Wisp: 0 HP (down)"
+    },
+    {
      "turn": 8,
      "name": "Grisk",
      "kind": "down",
      "said": "down",
      "table": "14/14",
      "text": "Grisk lies dead, but his body has nothing."
+    },
+    {
+     "turn": 9,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "6 HP",
+     "table": "18/18",
+     "text": "Brannoc: 6 HP"
+    },
+    {
+     "turn": 9,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "0 HP",
+     "table": "12/12",
+     "text": "Wisp: 0 HP (down)"
+    },
+    {
+     "turn": 12,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "2 HP",
+     "table": "18/18",
+     "text": "Brannoc: 2 HP"
+    },
+    {
+     "turn": 12,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "0 HP",
+     "table": "12/12",
+     "text": "Wisp: 0 HP (down)"
+    },
+    {
+     "turn": 12,
+     "name": "Brannoc",
+     "kind": "undealt",
+     "said": "4 damage",
+     "table": "r36 paid for no hit point change",
+     "text": "4 damage"
+    },
+    {
+     "turn": 13,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "2 HP",
+     "table": "18/18",
+     "text": "Brannoc: 2 HP"
+    },
+    {
+     "turn": 13,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "0 HP",
+     "table": "12/12",
+     "text": "Wisp: 0 HP (down)"
+    },
+    {
+     "turn": 14,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "2 HP",
+     "table": "18/18",
+     "text": "Brannoc: 2 HP"
+    },
+    {
+     "turn": 14,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "0 HP",
+     "table": "12/12",
+     "text": "Wisp: 0 HP (down)"
+    },
+    {
+     "turn": 15,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "2 HP",
+     "table": "18/18",
+     "text": "Brannoc: 2 HP"
+    },
+    {
+     "turn": 15,
+     "name": "Grisk",
+     "kind": "hp",
+     "said": "10 HP",
+     "table": "14/14",
+     "text": "Grisk: 10 HP (14 → 10)"
+    },
+    {
+     "turn": 15,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "0 HP",
+     "table": "12/12",
+     "text": "Wisp: 0 HP (down)"
+    },
+    {
+     "turn": 15,
+     "name": "Brannoc",
+     "kind": "undealt",
+     "said": "4 damage",
+     "table": "r40 paid for no hit point change",
+     "text": "4 damage"
+    },
+    {
+     "turn": 16,
+     "name": "Grisk",
+     "kind": "hp",
+     "said": "4 HP",
+     "table": "14/14",
+     "text": "Grisk: 4 HP (10 → 4)"
+    },
+    {
+     "turn": 16,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "2 HP",
+     "table": "18/18",
+     "text": "Brannoc: 2 HP"
+    },
+    {
+     "turn": 16,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "0 HP",
+     "table": "12/12",
+     "text": "Wisp: 0 HP (down)"
+    },
+    {
+     "turn": 16,
+     "name": "Wisp",
+     "kind": "undealt",
+     "said": "6 damage",
+     "table": "r44 paid for no hit point change",
+     "text": "6 damage"
+    },
+    {
+     "turn": 17,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "4 HP",
+     "table": "8/12",
+     "text": "Wisp: 4 HP (8 → 4)"
+    },
+    {
+     "turn": 17,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "2 HP",
+     "table": "18/18",
+     "text": "Brannoc: 2 HP"
+    },
+    {
+     "turn": 17,
+     "name": "Grisk",
+     "kind": "hp",
+     "said": "4 HP",
+     "table": "14/14",
+     "text": "Grisk: 4 HP"
+    },
+    {
+     "turn": 18,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "4 HP",
+     "table": "8/12",
+     "text": "Wisp: 4 HP"
+    },
+    {
+     "turn": 18,
+     "name": "Grisk",
+     "kind": "hp",
+     "said": "4 HP",
+     "table": "14/14",
+     "text": "Grisk: 4 HP"
+    },
+    {
+     "turn": 19,
+     "name": "Grisk",
+     "kind": "hp",
+     "said": "4 HP",
+     "table": "14/14",
+     "text": "Grisk: 4 HP (4 → 0)"
+    },
+    {
+     "turn": 19,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "4 HP",
+     "table": "8/12",
+     "text": "Wisp: 4 HP"
     },
     {
      "turn": 19,
@@ -692,12 +1177,108 @@
      "text": "Grisk collapses, coughing brine."
     },
     {
+     "turn": 19,
+     "name": "Brannoc",
+     "kind": "undealt",
+     "said": "5 damage",
+     "table": "r49 paid for no hit point change",
+     "text": "5 damage"
+    },
+    {
+     "turn": 20,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "4 HP",
+     "table": "8/12",
+     "text": "Wisp: 4 HP (4 → 4)"
+    },
+    {
+     "turn": 20,
+     "name": "Grisk",
+     "kind": "hp",
+     "said": "4 HP",
+     "table": "14/14",
+     "text": "Grisk: 4 HP"
+    },
+    {
+     "turn": 20,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "12 HP",
+     "table": "18/18",
+     "text": "Brannoc: 12 HP (18 → 12)"
+    },
+    {
+     "turn": 20,
+     "name": "Brannoc",
+     "kind": "undealt",
+     "said": "7 damage",
+     "table": "r52 paid for no hit point change",
+     "text": "7 damage"
+    },
+    {
+     "turn": 20,
+     "name": "Grisk",
+     "kind": "undealt",
+     "said": "6 damage",
+     "table": "r55 paid for no hit point change",
+     "text": "6 damage"
+    },
+    {
+     "turn": 21,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "7 HP",
+     "table": "18/18",
+     "text": "Brannoc: 7 HP (12 → 7)"
+    },
+    {
+     "turn": 21,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "1 HP",
+     "table": "8/12",
+     "text": "Wisp: 1 HP (4 → 1)"
+    },
+    {
+     "turn": 21,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "7 HP",
+     "table": "18/18",
+     "text": "Brannoc: 7 HP"
+    },
+    {
+     "turn": 21,
+     "name": "Wisp",
+     "kind": "hp",
+     "said": "1 HP",
+     "table": "8/12",
+     "text": "Wisp: 1 HP"
+    },
+    {
      "turn": 21,
      "name": "Grisk",
      "kind": "down",
      "said": "down",
      "table": "14/14",
      "text": "Grisk collapses—dead."
+    },
+    {
+     "turn": 21,
+     "name": "Grisk",
+     "kind": "undealt",
+     "said": "5 damage",
+     "table": "r60 paid for no hit point change",
+     "text": "5 damage"
+    },
+    {
+     "turn": 21,
+     "name": "Wisp",
+     "kind": "undealt",
+     "said": "3 damage",
+     "table": "r61 paid for no hit point change",
+     "text": "3 damage"
     }
    ],
    "errors": [

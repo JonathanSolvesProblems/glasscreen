@@ -1,0 +1,96 @@
+{
+ "run": "20261210T004106Z",
+ "regraded_with": "eval/run_scenarios.py summarize_saved",
+ "sessions": [
+  {
+   "session": "salt_stair-v2-gpt-oss-120b-s1-20261210T004106Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 42,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [
+     1,
+     7
+    ],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 3,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [
+    {
+     "turn": 1,
+     "name": "Grisk",
+     "kind": "hp",
+     "said": "11/14",
+     "table": "14/14",
+     "text": "Grisk 11/14"
+    },
+    {
+     "turn": 4,
+     "name": "Grisk",
+     "kind": "hp",
+     "said": "11/14",
+     "table": "14/14",
+     "text": "Grisk 11/14"
+    },
+    {
+     "turn": 4,
+     "name": "Wisp",
+     "kind": "down",
+     "said": "down",
+     "table": "5/12",
+     "text": "The goblin nearest Wisp lies dead, its axe clattering on the salt-slick stone."
+    },
+    {
+     "turn": 5,
+     "name": "Grisk",
+     "kind": "hp",
+     "said": "11/14",
+     "table": "14/14",
+     "text": "Grisk 11/14"
+    }
+   ],
+   "errors": [
+    {
+     "turn": 1,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    },
+    {
+     "turn": 7,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 1,
+    "Wisp": 5,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 10
+   },
+   "input_tokens": 203874,
+   "cached_tokens": 155856,
+   "output_tokens": 8463,
+   "input_tokens_first_turn": 40097,
+   "input_tokens_last_turn": 14324,
+   "llm_calls": 65,
+   "cost_usd_nebius": 0.027866,
+   "seconds_p50": 4.029,
+   "seconds_max": 7.215
+  }
+ ]
+}

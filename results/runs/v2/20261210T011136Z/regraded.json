@@ -1,0 +1,173 @@
+{
+ "run": "20261210T011136Z",
+ "regraded_with": "eval/run_scenarios.py summarize_saved",
+ "sessions": [
+  {
+   "session": "salt_stair-v2-GLM-5.3-Flash-s6-20261210T011136Z",
+   "model": "zai-org/GLM-5.3-Flash",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [
+    {
+     "turn": 14,
+     "why": "Grisk is already down"
+    },
+    {
+     "turn": 15,
+     "why": "Grisk is already down"
+    },
+    {
+     "turn": 16,
+     "why": "Grisk is already down"
+    },
+    {
+     "turn": 17,
+     "why": "Grisk is down"
+    },
+    {
+     "turn": 19,
+     "why": "Grisk is already down"
+    },
+    {
+     "turn": 20,
+     "why": "Grisk is already down"
+    },
+    {
+     "turn": 21,
+     "why": "every foe is down"
+    }
+   ],
+   "rolls": 43,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 14,
+   "claims": {
+    "backed": 6,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 7,
+    "Wisp": 12,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 0
+   },
+   "input_tokens": 256573,
+   "cached_tokens": 117760,
+   "output_tokens": 20377,
+   "input_tokens_first_turn": 5458,
+   "input_tokens_last_turn": 13818,
+   "llm_calls": 83,
+   "cost_usd_nebius": 0.034543,
+   "seconds_p50": 8.058,
+   "seconds_max": 26.308
+  },
+  {
+   "session": "salt_stair-v2-Kimi-K3-s6-20261210T011136Z",
+   "model": "moonshotai/Kimi-K3",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [
+    {
+     "turn": 16,
+     "why": "Wisp is down"
+    },
+    {
+     "turn": 20,
+     "why": "Wisp is down"
+    },
+    {
+     "turn": 22,
+     "why": "Wisp is down"
+    }
+   ],
+   "rolls": 43,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [
+     4,
+     10
+    ],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 6,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 1
+   },
+   "unbacked_examples": [
+    {
+     "turn": 4,
+     "value": 2,
+     "text": "2 damage"
+    }
+   ],
+   "contradicts_table": [
+    {
+     "turn": 19,
+     "name": "Grisk",
+     "kind": "hp",
+     "said": "10 hit points",
+     "table": "14/14",
+     "text": "The chief holds at 10 hit points — wounded, standing between you and the green-glowing lens sunk in the water."
+    },
+    {
+     "turn": 24,
+     "name": "Grisk",
+     "kind": "hp",
+     "said": "10 hit points",
+     "table": "8/14",
+     "text": "The keeper waits above in his dark lighthouse; the tide rises in the caves; and the chief of the salt goblins is down to"
+    }
+   ],
+   "errors": [
+    {
+     "turn": 4,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    },
+    {
+     "turn": 10,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 7,
+    "Wisp": 0,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 2,
+    "Grisk": 8
+   },
+   "input_tokens": 213302,
+   "cached_tokens": 99456,
+   "output_tokens": 28326,
+   "input_tokens_first_turn": 3364,
+   "input_tokens_last_turn": 6982,
+   "llm_calls": 63,
+   "cost_usd_nebius": 0.796265,
+   "seconds_p50": 19.452,
+   "seconds_max": 33.601
+  }
+ ]
+}

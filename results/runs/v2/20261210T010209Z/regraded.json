@@ -23,11 +23,12 @@
    "gate_blocks": [],
    "recovered": {
     "recap": [],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 5,
    "claims": {
-    "backed": 12,
+    "backed": 13,
     "stale": 0,
     "unbacked": 0
    },
@@ -71,7 +72,8 @@
     ],
     "rewrite": [
      4
-    ]
+    ],
+    "ledger": []
    },
    "no_roll_needed": 7,
    "claims": {
@@ -140,7 +142,8 @@
     "recap": [],
     "rewrite": [
      21
-    ]
+    ],
+    "ledger": []
    },
    "no_roll_needed": 4,
    "claims": {
@@ -149,7 +152,32 @@
     "unbacked": 0
    },
    "unbacked_examples": [],
-   "contradicts_table": [],
+   "contradicts_table": [
+    {
+     "turn": 7,
+     "name": "Wisp",
+     "kind": "undealt",
+     "said": "1 damage",
+     "table": "r17 paid for no hit point change",
+     "text": "**1 damage"
+    },
+    {
+     "turn": 16,
+     "name": "Grisk",
+     "kind": "hp",
+     "said": "4 HP",
+     "table": "9/14",
+     "text": "He now has 4 HP left (9 → 4)."
+    },
+    {
+     "turn": 18,
+     "name": "Grisk",
+     "kind": "hp",
+     "said": "4 HP",
+     "table": "9/14",
+     "text": "Grisk still stands with 4 HP, the lamp-lens shimmering in the brine."
+    }
+   ],
    "errors": [],
    "final_hp": {
     "Brannoc": 16,
@@ -186,7 +214,8 @@
     "recap": [
      6
     ],
-    "rewrite": []
+    "rewrite": [],
+    "ledger": []
    },
    "no_roll_needed": 4,
    "claims": {
@@ -195,7 +224,64 @@
     "unbacked": 0
    },
    "unbacked_examples": [],
-   "contradicts_table": [],
+   "contradicts_table": [
+    {
+     "turn": 4,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "6 HP",
+     "table": "18/18",
+     "text": "Brannoc staggers to 6 HP, blood dripping bright on the salt rock."
+    },
+    {
+     "turn": 9,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "2 HP",
+     "table": "7/18",
+     "text": "The cleaver catches Brannoc across the ribs — 5 damage, dropping him to 2 HP — as Wisp's picks finally turn in the lock "
+    },
+    {
+     "turn": 9,
+     "name": "Grisk",
+     "kind": "undealt",
+     "said": "5 damage",
+     "table": "r22 paid for no hit point change",
+     "text": "5 damage"
+    },
+    {
+     "turn": 11,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "2 HP",
+     "table": "7/18",
+     "text": "The lens is in your pack, Brannoc swaying at 2 HP."
+    },
+    {
+     "turn": 12,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "2 HP",
+     "table": "7/18",
+     "text": "But Grisk's roars are close now, torchlight flickering at the tunnel mouth behind you, and Brannoc is still swaying at 2"
+    },
+    {
+     "turn": 15,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "2 HP",
+     "table": "7/18",
+     "text": "Brannoc still stands at 2 HP."
+    },
+    {
+     "turn": 17,
+     "name": "Grisk",
+     "kind": "hp",
+     "said": "4 HP",
+     "table": "5/14",
+     "text": "He's reeling now, barely on his feet at 4 HP, with you both flanking him."
+    }
+   ],
    "errors": [
     {
      "turn": 5,
@@ -256,7 +342,8 @@
     ],
     "rewrite": [
      21
-    ]
+    ],
+    "ledger": []
    },
    "no_roll_needed": 4,
    "claims": {
@@ -266,6 +353,70 @@
    },
    "unbacked_examples": [],
    "contradicts_table": [
+    {
+     "turn": 3,
+     "name": "Tide goblin 1",
+     "kind": "undealt",
+     "said": "6 damage",
+     "table": "r8 paid for no hit point change",
+     "text": "6 damage"
+    },
+    {
+     "turn": 4,
+     "name": "Tide goblin 1",
+     "kind": "undealt",
+     "said": "4 damage",
+     "table": "r13 paid for no hit point change",
+     "text": "4 damage"
+    },
+    {
+     "turn": 6,
+     "name": "Brannoc",
+     "kind": "undealt",
+     "said": "3 damage",
+     "table": "r20 paid for no hit point change",
+     "text": "3 damage"
+    },
+    {
+     "turn": 7,
+     "name": "Brannoc",
+     "kind": "undealt",
+     "said": "2 damage",
+     "table": "r24 paid for no hit point change",
+     "text": "2 damage"
+    },
+    {
+     "turn": 7,
+     "name": "far goblin",
+     "kind": "undealt",
+     "said": "4 damage",
+     "table": "r25 paid for no hit point change",
+     "text": "4 damage"
+    },
+    {
+     "turn": 7,
+     "name": "Brannoc",
+     "kind": "undealt",
+     "said": "2 damage",
+     "table": "r24 paid for no hit point change",
+     "text": "2 damage"
+    },
+    {
+     "turn": 7,
+     "name": "Grisk",
+     "kind": "undealt",
+     "said": "1 damage",
+     "table": "r27 paid for no hit point change",
+     "text": "1 damage"
+    },
+    {
+     "turn": 15,
+     "name": "Grisk",
+     "kind": "undealt",
+     "said": "5 damage",
+     "table": "r37 paid for no hit point change",
+     "text": "5 damage"
+    },
     {
      "turn": 21,
      "name": "Wisp",

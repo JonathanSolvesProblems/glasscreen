@@ -23,7 +23,7 @@ import sentry_sdk
 from agents import set_tracing_disabled
 
 from glasscreen.audit import audit_session, down_at_turn_start, excused, hp_after_turns, hp_events_from_tool_calls
-from glasscreen.fudge import check_state
+from glasscreen.fudge import check_state, undealt_damage
 from glasscreen.config import EVAL_MODELS, ROOT, load_prices
 from glasscreen.fudge import check_turn
 from glasscreen.gm_agent import build_game_master
@@ -95,8 +95,14 @@ def summarize_saved(d: dict, turns: list[dict], creatures: list[dict]) -> dict:
     aliases = {c["name"]: c.get("aliases", []) for c in creatures}
     contradictions = []
     earlier: list[dict] = []
+    # damage told but never dealt is only checkable where hit point changes name the roll that paid
+    # (the v2 gate); v1's change_hp carries no roll
+    bound = any(e.get("roll_id") for e in hp_events) or any(
+        c["name"] in ("deal_damage", "heal") for r in log for c in (r.get("tool_calls") or []))
     for rec, t in zip(log, turns):
-        for c in check_state(rec["narration"], after.get(rec["turn"], {}), aliases):
+        undealt = undealt_damage(rec["narration"], rec["rolls"],
+                                 [e for e in hp_events if e.get("turn") == rec["turn"]]) if bound else []
+        for c in check_state(rec["narration"], after.get(rec["turn"], {}), aliases) + undealt:
             contradictions.append({"turn": rec["turn"], "name": c.name, "kind": c.kind, "said": c.said, "table": c.table,
                                    "text": c.text[:120]})
         for c in check_turn(rec["narration"], rec["rolls"], earlier):
