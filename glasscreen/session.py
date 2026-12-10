@@ -10,7 +10,8 @@ v2 adds two paths after the game master's run, both through the Scribe agent (no
            re-running a turn until it goes well is re-rolling, the thing a fair table forbids.
   rewrite  the narration states numbers no roll made this turn, or contradicts the table (an
            hp readout the table disagrees with, a creature dead in prose and alive on the
-           table); the scribe corrects it from the ledger and the table.
+           table, damage told from a roll that paid for no hit point change); the scribe
+           corrects it from the ledger and the table.
 """
 from __future__ import annotations
 
@@ -23,7 +24,7 @@ import sentry_sdk.ai
 from agents import MaxTurnsExceeded, ModelBehaviorError, Runner
 from sentry_sdk.traces import new_trace
 
-from .fudge import check_state, check_turn
+from .fudge import check_state, check_turn, undealt_damage
 from .gm_agent import GameMaster
 from .table import Table, TurnRecord
 
@@ -168,7 +169,8 @@ async def play_turn(table: Table, gm: GameMaster, history: list[dict], player_te
             earlier = [r.as_dict() for r in table.ledger.rolls if r.turn < turn]
             mine = [r.as_dict() for r in table.ledger.for_turn(turn)]
             unbacked = [c for c in check_turn(narration, mine, earlier) if c.status == "unbacked"]
-            contradicts = check_state(narration, *_table_view(table))
+            dealt = [e for e in table.hp_events if e["turn"] == turn]
+            contradicts = check_state(narration, *_table_view(table)) + undealt_damage(narration, mine, dealt)
             if unbacked:
                 _flag_unbacked(table, turn, unbacked, "game master")
             if contradicts:
@@ -180,7 +182,7 @@ async def play_turn(table: Table, gm: GameMaster, history: list[dict], player_te
                 still = [c for c in check_turn(narration, mine, earlier) if c.status == "unbacked"]
                 if still:
                     _flag_unbacked(table, turn, still, "scribe")
-                still_state = check_state(narration, *_table_view(table))
+                still_state = check_state(narration, *_table_view(table)) + undealt_damage(narration, mine, dealt)
                 if still_state:
                     _flag_state(table, turn, still_state, "scribe")
 

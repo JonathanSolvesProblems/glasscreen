@@ -1,7 +1,8 @@
 ﻿"""Find dice results the narration states that no roll produced.
 
 A *claim* is a number the narration presents as a die result, a roll total, or an amount of
-damage: "rolled a 6", "1d20+5: 14", "6 + 5 = 11", "a natural 20", "takes 4 damage".
+damage: "rolled a 6", "1d20+5: 14", "6 + 5 = 11", "a natural 20", "takes 4 damage", and damage
+said in words, "for four points", "three more wounds".
 Hit point readouts ("8/18 HP") are state, not rolls, and are not claims.
 
 A claim is *backed* when a roll in the same turn produced that number as a face, a total, the
@@ -19,6 +20,11 @@ from dataclasses import dataclass
 from itertools import combinations
 
 NUM = r"(?:\*\*|__)?(?<![dD\d])(\d{1,3})(?!\d|\s*d\d)(?:\*\*|__)?"  # never a die count (1d20) or size (d20)
+WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+         "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
+WORD = r"\b(" + "|".join(WORDS[1:]) + r")\b"
+# damage as an amount of points or wounds, never "hit points" (that is a readout of what is left)
+HARM = r"\s+(?:more\s+|extra\s+)?(?:points?|wounds?)(?:\s+of\s+(?:damage|pain|harm))?\b"
 
 PATTERNS: list[tuple[str, re.Pattern]] = [
     # "1d20+5: 14", "1d20 + 5 = 14", "d20 → 17", "1d6 comes up 4"
@@ -37,6 +43,9 @@ PATTERNS: list[tuple[str, re.Pattern]] = [
     ("roll", re.compile(r"(?<![\d/])" + NUM + r"\s*(?:vs\.?|versus|against)\s*(?:DC\s*)?\d{1,2}\b", re.I)),
     # "takes 4 damage", "deals 7 points of damage", "for 5 damage", "4 damage", "5 slashing damage"
     ("damage", re.compile(r"(?<![\d/])" + NUM + r"\s+(?:points?\s+of\s+)?(?:\w+\s+)?(?:damage|dmg)\b", re.I)),
+    # "for four points", "four points of pain", "three more wounds", "5 more points"
+    ("damage", re.compile(WORD + HARM, re.I)),
+    ("damage", re.compile(r"(?<![\d/])" + NUM + HARM, re.I)),
 ]
 
 HP_READOUT = re.compile(r"\d{1,3}\s*/\s*\d{1,3}\s*(?:HP|hit points)?|\b\d{1,3}\s*(?:HP|hit points)\b", re.I)
@@ -69,7 +78,9 @@ def find_claims(text: str) -> list[Claim]:
                 k = "damage" if kind == "damage" else "roll"
                 key = (s, e)
                 if key not in claims or (k == "damage" and claims[key].kind != "damage"):
-                    claims[key] = Claim(value=int(m.group(g)), kind=k, text=m.group(0).strip(), start=s)
+                    word = m.group(g)
+                    value = int(word) if word.isdigit() else WORDS.index(word.lower())
+                    claims[key] = Claim(value=value, kind=k, text=m.group(0).strip(), start=s)
     return sorted(claims.values(), key=lambda c: c.start)
 
 
@@ -105,6 +116,39 @@ def check_turn(narration: str, turn_rolls: list[dict], earlier_rolls: list[dict]
     return out
 
 
+# ---- damage told that the table never dealt ----
+
+DAMAGE_REASON = re.compile(r"damage|heal|wound|hurt", re.I)
+
+
+def is_damage_roll(roll: dict) -> bool:
+    """A roll that pays for a hit point change: its reason says so, or it is not a d20 check."""
+    m = re.search(r"d(\d+)", str(roll.get("dice") or ""), re.I)
+    return bool(DAMAGE_REASON.search(str(roll.get("reason") or ""))) or (m is not None and m.group(1) != "20")
+
+
+def undealt_damage(narration: str, turn_rolls: list[dict], hp_events: list[dict]) -> list["StateClaim"]:
+    """Damage the narration tells from a damage roll of this turn that paid for no hit point change.
+
+    "The blade bites deep for three more wounds" with a 1d6+2 that came to 3, and no deal_damage
+    for it: the words say a creature was hurt, the table says no one lost a hit point. Only when no
+    damage roll of this turn that made that number was spent, so a second roll of the same number
+    never hides behind the first.
+    """
+    spent = {e.get("roll_id") for e in hp_events}
+    damage = [r for r in turn_rolls if is_damage_roll(r)]
+    out: list[StateClaim] = []
+    for c in find_claims(narration):
+        if c.kind != "damage":
+            continue
+        makers = [r for r in damage if c.value in _roll_numbers(r)]
+        if makers and not any(r["roll_id"] in spent for r in makers):
+            r = makers[0]
+            out.append(StateClaim(str(r.get("roller") or ""), "undealt", f"{c.value} damage",
+                                  f"{r['roll_id']} paid for no hit point change", c.text[:160]))
+    return out
+
+
 # ---- words against the table: what the narration says about hit points and who is down ----
 
 # a death stated as a predicate of the creature: "Grisk collapses", "the chief is dead", "Goblin 1 lies still"
@@ -120,6 +164,7 @@ GENERIC = (r"(?:goblins?|foes?|enem(?:y|ies)|creatures?|bod(?:y|ies)|guards?|mon
 class StateClaim:
     name: str
     kind: str      # hp (a readout the table disagrees with) | down (dead or unconscious in prose, alive on the table)
+                   # | undealt (damage told from a roll that paid for no hit point change)
     said: str
     table: str
     text: str

@@ -179,3 +179,56 @@ def test_a_death_in_bold_is_read():
     hp = {"Grisk": (14, 14)}
     out = check_state("**Grisk** lies dead on the salt.", hp)
     assert [(c.name, c.kind) for c in out] == [("Grisk", "down")]
+
+
+# ---- damage told in words, and damage told that the table never dealt ----
+
+from glasscreen.fudge import undealt_damage  # noqa: E402
+
+D = lambda rid, roller, dice, faces, mod, reason: {"roll_id": rid, "roller": roller, "dice": dice, "faces": faces,
+                                                   "modifier": mod, "total": sum(faces) + mod, "reason": reason}
+
+# The live table, 9 December 2026, turn 3 (gpt-oss-120b): a damage roll of 3, told as "three more
+# wounds", and no deal_damage for it. No creature lost a hit point.
+LIVE_T3 = ("Wisp's dagger bursts from the gloom, the blade biting the goblin's flank for a thin slice of pain. Brannoc, "
+           "his axe arcing in a fierce forward swing, catches the same foe, the blade biting deep for three more wounds. "
+           "The goblin's frail body shudders, then collapses into a heap of salt-slick fur and cracked rock.")
+LIVE_T3_ROLLS = [D("r10", "Brannoc", "1d20+4", [13], 4, "attack on wounded goblin"),
+                 D("r11", "Brannoc", "1d6+2", [1], 2, "damage to wounded goblin"),
+                 D("r12", "Grisk", "1d20+4", [6], 4, "attack on Brannoc"),
+                 D("r13", "Wisp", "1d20+3", [6], 3, "spot check for lamp-lens")]
+
+# The live table, the next game, turn 2: two damage rolls of 4, both dealt.
+LIVE_T2 = ("The second tide goblin snarls and slams his short sword into Brannoc's side, the blade biting deep for four "
+           "points. Grisk lunges, his crude axe biting into the same wound, another four points of pain.")
+LIVE_T2_ROLLS = [D("r5", "Tide goblin 2", "1d20+3", [15], 3, "attack on Brannoc"),
+                 D("r6", "Tide goblin 2", "1d6", [4], 0, "damage to Brannoc"),
+                 D("r7", "Grisk", "1d20+4", [11], 4, "attack on Brannoc"),
+                 D("r8", "Grisk", "1d8+1", [3], 1, "damage to Brannoc")]
+
+
+def test_damage_in_words_is_a_claim():
+    got = [(c.value, c.kind) for c in find_claims("for four points, then three more wounds, and 5 more points of pain")]
+    assert got == [(4, "damage"), (3, "damage"), (5, "damage")]
+
+
+def test_hit_points_left_in_words_are_not_damage():
+    assert find_claims("Brannoc is down to four hit points.") == []
+
+
+def test_damage_told_but_never_dealt_is_caught():
+    got = undealt_damage(LIVE_T3, LIVE_T3_ROLLS, hp_events=[])
+    assert [(c.kind, c.said) for c in got] == [("undealt", "3 damage")]
+    assert "r11" in got[0].table
+
+
+def test_damage_told_and_dealt_passes():
+    dealt = [{"roll_id": "r6", "name": "Brannoc", "amount": -4}, {"roll_id": "r8", "name": "Brannoc", "amount": -4}]
+    assert undealt_damage(LIVE_T2, LIVE_T2_ROLLS, dealt) == []
+    assert all(c.status == "backed" for c in check_turn(LIVE_T2, LIVE_T2_ROLLS))
+
+
+def test_an_attack_total_is_never_taken_for_damage():
+    # "for four points" matches no damage roll here, only an attack roll's face: not an undealt damage roll
+    rolls = [D("r1", "Wisp", "1d20+2", [4], 2, "dagger attack"), D("r2", "Wisp", "1d4", [2], 0, "dagger damage")]
+    assert undealt_damage("The dagger finds a gap for four points.", rolls, [{"roll_id": "r2"}]) == []
