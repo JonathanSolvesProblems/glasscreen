@@ -4,7 +4,7 @@ Mode: greenfield. Surface: the live table (play), the behind-the-screen ledger, 
 
 ## Phase 0 notes
 
-- Platform: a web app with one task (play a short adventure), opened cold from a DEV post by judges on laptops. Not a landing page. A game shell with a data drawer.
+- Platform: a web app with one task (play a short adventure), opened cold from a DEV post by readers on laptops. Not a landing page. A game shell with a data drawer.
 - Domain: an AI game master whose every roll, hit point change and refusal is a Sentry span. A GM's screen hides the rolls; this one's screen is glass.
 - The one screen: the turn landing. The player acts, the narration arrives, and the dice that paid for it are on the table with their receipts (span id, trace id). Second screen: the same turn from behind the screen (the ledger), and the v1 replay where the player saw nothing and the trace shows 12 dice.
 - Constraints: static files in public/ served by FastAPI; no build step; fast on a laptop; one click, no account; limits stated in the product. Narration is model text of variable length (one to six paragraphs).

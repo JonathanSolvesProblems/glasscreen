@@ -9,4 +9,4 @@ Numbers in [brackets] are filled from `results/` once the traced runs exist; `to
 | 0:25 to 0:40 | The before trace beside an after trace: the same turn, now with roll_dice spans; the Issue Sentry opened for an unbacked roll. | "Nothing errored, so nothing alerted. The traces were the only place it showed. So the fix lives where the traces can see it." |
 | 0:40 to 0:55 | v2 on the live table: a die chip clicked, the span opens with the faces, the dice and the trace id. | "Now every die on the table is a receipt. Click it and you get the span that rolled it." |
 | 0:55 to 1:10 | Release comparison: unbacked rolls [X] to 0, cost per session [$], p95 seconds per turn [s]. | "After the fix: zero rolls without a span in [M] narrated rolls, and it got [cheaper/faster] too." |
-| 1:10 to 1:20 | Final shot: a judge-style click on the live table's die, the span opening. | "Glasscreen. Roll it in the open. The link's below; your dice are on the record." |
+| 1:10 to 1:20 | Final shot: a click on the live table's die, the span opening. | "Glasscreen. Roll it in the open. The link's below; your dice are on the record." |
