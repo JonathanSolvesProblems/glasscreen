@@ -7,3 +7,6 @@ tmp/
 data/tables/
 .pytest_cache/
 !.env.example
+
+# rendered slide HTML holds absolute local paths
+devpost/slides/.render/

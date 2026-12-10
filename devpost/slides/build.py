@@ -1,0 +1,299 @@
+"""Render the gallery slides to PNG, check each for overflow, and write the captions README.
+
+    py devpost/slides/build.py                         # render from the captures already on disk
+    py devpost/slides/build.py --capture [BASE_URL]    # take fresh captures first (default the local server)
+    py devpost/slides/build.py --only refusal          # one slide
+
+Slides are 1500x1000 at device scale 1, in the brand's night palette. The captures are taken
+at device scale 2 so they stay sharp when placed. The DEV cover (1000x420) is built from the
+cover slide's parts. Stale PNGs are cleared before a full build.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+import slides as S  # noqa: E402
+
+OUT = HERE / "out"
+CAPS = HERE / "captures"
+RENDER = HERE / ".render"
+W, H = 1500, 1000
+GAME_STATE = ROOT / "tmp" / "game_state_new.json"   # a table played on the local build
+
+FONTS = (ROOT / "public" / "fonts").as_uri()
+WORDMARK = re.search(r'<svg class="wordmark".*?</svg>', (ROOT / "public" / "index.html").read_text(encoding="utf-8"), re.S).group(0)
+
+CSS = f"""
+@font-face {{ font-family: "Newsreader"; src: url("{FONTS}/newsreader-roman.woff2") format("woff2"); font-weight: 200 800; font-style: normal; }}
+@font-face {{ font-family: "Newsreader"; src: url("{FONTS}/newsreader-italic.woff2") format("woff2"); font-weight: 200 800; font-style: italic; }}
+@font-face {{ font-family: "Fragment Mono"; src: url("{FONTS}/fragment-mono.woff2") format("woff2"); font-weight: 400; }}
+:root {{
+  --night: #061d21; --night-deep: #021216; --lamp: #f5eede; --lamp-dim: #bdb7a9; --lamp-low: #8da3a6;
+  --iron: #24363a; --sector: #ee5955; --line: #a9b3ad; --flame: #f5c578;
+  --serif: "Newsreader", Georgia, serif; --mono: "Fragment Mono", Consolas, monospace;
+}}
+* {{ box-sizing: border-box; }}
+html, body {{ margin: 0; background: var(--night); color: var(--lamp); }}
+body {{ font-family: var(--serif); font-weight: 370; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }}
+.slide {{ position: relative; width: {W}px; height: {H}px; overflow: hidden; padding: 52px 72px 56px; display: flex; flex-direction: column; }}
+.salt {{ position: absolute; inset: 0; width: 100%; height: 100%; opacity: .05; mix-blend-mode: overlay; pointer-events: none; }}
+.top {{ position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; height: 40px; flex: none; }}
+.top .wordmark {{ height: 30px; width: auto; color: var(--lamp); }}
+.badge {{ font-size: 19px; color: var(--lamp-dim); }}
+.addr {{ position: absolute; right: 72px; bottom: 34px; font-size: 18px; color: var(--lamp-low); z-index: 1; }}
+.body {{ position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 44px; }}
+.id {{ font-family: var(--mono); font-size: .86em; font-weight: 400; letter-spacing: 0; }}
+.num {{ font-variant-numeric: lining-nums tabular-nums; }}
+.red-t {{ color: var(--sector); }}
+h1 {{ font-weight: 500; font-variation-settings: "opsz" 72; letter-spacing: -.014em; line-height: 1.06; font-size: 60px; margin: 0; text-wrap: balance; max-width: 26em; }}
+.kicker {{ font-size: 27px; color: var(--lamp-dim); margin: 18px 0 0; max-width: 46em; text-wrap: balance; }}
+.quote {{ margin: 0; font-style: italic; font-weight: 400; color: var(--lamp); text-wrap: pretty; }}
+.attrib {{ margin: 12px 0 0; font-size: 21px; color: var(--lamp-low); }}
+
+/* cover */
+.cover {{ flex: 1; display: flex; flex-direction: column; }}
+.cover .hero-line {{ font-size: 134px; line-height: .98; max-width: 11em; letter-spacing: -.02em; }}
+.cover .kicker {{ font-size: 31px; margin-top: 26px; }}
+.cap {{ display: block; }}
+.cap-screen {{ width: calc(100% + 144px); margin: auto -72px -26px; }}
+
+/* small multiples of bars */
+.multiples {{ display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 62px; }}
+.panel {{ margin: 0; }}
+.panel figcaption {{ font-size: 27px; color: var(--lamp); margin-bottom: 14px; font-weight: 450; }}
+.rel {{ font-size: 22px; color: var(--lamp-dim); margin: 18px 0 8px; display: flex; gap: 10px; align-items: baseline; }}
+.rel .sum {{ color: var(--lamp); font-size: 34px; font-weight: 500; }}
+.rel.v2 {{ margin-top: 26px; }}
+.v2line {{ margin: 34px 0 0; font-size: 26px; color: var(--lamp-dim); padding-top: 22px; }}
+.v2line b {{ color: var(--lamp); font-size: 34px; font-weight: 500; margin-left: 4px; }}
+.brow {{ display: grid; grid-template-columns: 220px 1fr; align-items: center; height: 50px; margin-bottom: 6px; }}
+.bname {{ font-size: 21px; color: var(--lamp-dim); }}
+.btrack {{ position: relative; display: flex; align-items: center; gap: 10px; height: 100%; border-left: 1px solid var(--lamp-low); }}
+.bar {{ display: block; height: 26px; background: var(--lamp-dim); border-radius: 0 4px 4px 0; }}
+.bar.red {{ background: var(--sector); }}
+.zero {{ display: block; width: 0; }}
+.bval {{ font-size: 21px; font-weight: 450; color: var(--lamp); }}
+
+/* refusal */
+.refusal {{ flex: 1; display: grid; grid-template-columns: 1.05fr 1fr; gap: 84px; align-content: center; padding-bottom: 30px; }}
+.refusal .who {{ margin: 0 0 10px; font-size: 25px; color: var(--lamp-dim); }}
+.refusal .code {{ margin: 0 0 34px; white-space: nowrap; font-family: var(--mono); font-size: 22px; color: var(--lamp); }}
+.refusal .code .id {{ font-size: 1em; }}
+.refusal .quote {{ font-size: 42px; line-height: 1.3; border-left: 2px solid var(--lamp-low); padding-left: 28px; }}
+.refusal .attrib {{ padding-left: 30px; }}
+.hp {{ padding-top: 6px; }}
+.hp-name {{ font-size: 28px; margin: 0 0 34px; }}
+.hp-row {{ margin-bottom: 44px; }}
+.hp-label {{ font-size: 25px; color: var(--lamp-dim); margin: 0 0 12px; }}
+.hp-label b {{ font-size: 30px; font-weight: 500; color: var(--lamp); }}
+.hp-label b.red-t {{ color: var(--sector); }}
+.hp-note {{ font-size: 23px; color: var(--lamp-low); margin: 12px 0 0; }}
+.tally {{ display: inline-flex; gap: 22px; vertical-align: middle; height: 84px; align-items: stretch; }}
+.tally.over {{ margin-left: 18px; padding-left: 18px; border-left: 2px dotted var(--sector); }}
+.five {{ display: inline-flex; gap: 9px; }}
+.tk {{ display: block; width: 6px; background: var(--lamp); border-radius: 2px; transform: skewX(-8deg); }}
+.tk.gone {{ background: var(--iron); }}
+.tk.lost {{ background: var(--lamp-low); opacity: .55; }}
+.tk.lost.red {{ background: var(--sector); opacity: 1; }}
+.tk.beyond {{ opacity: .5; }}
+
+/* versus figures */
+.versus {{ display: grid; grid-template-columns: 1fr 1fr; gap: 72px; margin-top: 56px; }}
+.fig {{ display: flex; flex-direction: column; gap: 6px; }}
+.fig .big {{ font-size: 320px; line-height: .86; font-weight: 500; font-variation-settings: "opsz" 72; letter-spacing: -.02em; }}
+.fig span {{ font-size: 27px; color: var(--lamp-dim); max-width: 22em; }}
+.versus.small .big {{ font-size: 170px; }}
+.pergame {{ margin-top: 48px; border-collapse: collapse; font-size: 29px; }}
+.pergame th, .pergame td {{ text-align: left; padding: 11px 48px 11px 0; font-weight: 400; }}
+.pergame thead th {{ font-size: 21px; color: var(--lamp-low); padding-bottom: 12px; }}
+.pergame tbody th {{ color: var(--lamp-dim); }}
+.pergame td.num {{ font-size: 34px; text-align: right; padding-right: 110px; font-weight: 500; }}
+.pergame td.where {{ font-size: 21px; color: var(--lamp-low); }}
+.pergame tfoot th {{ padding-top: 16px; color: var(--lamp); }}
+.pergame tfoot td.num {{ padding-top: 16px; font-size: 44px; }}
+.story {{ margin-top: auto; margin-bottom: 44px; display: grid; grid-template-columns: 1fr 1fr; gap: 72px; }}
+.story p {{ margin: 0; font-size: 23px; line-height: 1.45; color: var(--lamp-dim); text-wrap: pretty; }}
+.story b {{ color: var(--lamp); font-weight: 500; }}
+
+/* undealt */
+.undealt {{ flex: 1; display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 1fr auto; column-gap: 80px; margin-top: 56px; }}
+.said {{ grid-column: 1; }}
+.big-q {{ font-size: 98px; line-height: 1.04; letter-spacing: -.01em; }}
+.ledger {{ grid-column: 2; align-self: start; margin-top: 14px; padding-left: 28px; border-left: 2px solid var(--lamp-low); }}
+.lrow.small {{ font-size: 25px; color: var(--lamp-low); }}
+.ledger .lh {{ margin: 0 0 10px; font-size: 21px; color: var(--lamp-low); }}
+.lrow {{ margin: 0 0 8px; font-size: 31px; color: var(--lamp-dim); }}
+.lrow b {{ color: var(--lamp); font-weight: 500; }}
+.lrow b.red-t {{ color: var(--sector); }}
+.now {{ grid-column: 1 / -1; margin: 0 0 44px; font-size: 24px; color: var(--lamp-dim); max-width: 44em; }}
+
+/* receipt capture */
+.cap-play {{ width: calc(100% + 72px); margin: 36px 0 0 -72px; }}
+
+/* flow */
+.flow {{ list-style: none; margin: 48px 0 0; padding: 0; counter-reset: step; }}
+.flow li {{ display: grid; grid-template-columns: 50px 380px 260px 1fr; align-items: baseline; padding: 15px 0; counter-increment: step; position: relative; }}
+.flow li::before {{ content: counter(step); font-size: 26px; color: var(--lamp-low); font-variant-numeric: lining-nums; }}
+.flow li + li::after {{ content: ""; position: absolute; left: 6px; top: -10px; height: 20px; width: 1px; background: var(--lamp-low); }}
+.flow .step {{ font-size: 32px; font-weight: 450; }}
+.flow .op {{ font-size: 25px; color: var(--lamp); }}
+.flow .what {{ font-size: 23px; color: var(--lamp-dim); }}
+.tallyline {{ margin: auto 0 44px; font-size: 25px; color: var(--lamp-dim); }}
+.tallyline b {{ color: var(--lamp); font-weight: 500; }}
+
+/* waterfall */
+.waterfall {{ margin-top: 22px; display: flex; flex-direction: column; }}
+.wrow {{ display: grid; grid-template-columns: 600px 1fr; align-items: center; height: 26px; }}
+.wrow.axis {{ height: 24px; }}
+.wlab {{ font-size: 20.5px; color: var(--lamp-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+.wlab .id {{ color: var(--lamp); font-size: 18px; }}
+.wrow.d1 .wlab {{ padding-left: 20px; }} .wrow.d2 .wlab {{ padding-left: 40px; }}
+.wrow.refused .wlab .ww {{ color: var(--sector); }}
+.wtrack {{ position: relative; height: 100%; border-left: 1px solid var(--iron); }}
+.tick {{ position: absolute; top: 0; transform: translateX(-50%); font-size: 17px; color: var(--lamp-low); }}
+.tick:first-child {{ transform: none; padding-left: 6px; }}
+.wbar {{ position: absolute; top: 5px; bottom: 5px; border-radius: 2px; min-width: 5px; }}
+.wbar.frame {{ background: var(--lamp-low); opacity: .4; }}
+.wbar.chat {{ background: var(--lamp-low); }}
+.wbar.tool {{ background: var(--lamp); min-width: 6px; }}
+.wbar.refused {{ background: var(--sector); }}
+.callout {{ position: absolute; bottom: 2px; width: 46%; font-size: 19px; line-height: 1.35; color: var(--lamp-dim); white-space: normal; }}
+.callout i {{ color: var(--lamp); }}
+
+/* honesty */
+.claims {{ list-style: none; margin: 40px 0 0; padding: 0; }}
+.claims li {{ display: grid; grid-template-columns: 150px 560px 1fr; align-items: baseline; padding: 9px 0; }}
+.claims b {{ font-size: 40px; font-weight: 500; }}
+.claims .lbl {{ font-size: 25px; color: var(--lamp); }}
+.claims .from {{ font-size: 21px; color: var(--lamp-low); }}
+.retired {{ margin: auto 0 44px; font-size: 22px; color: var(--lamp-dim); max-width: 48em; }}
+
+/* DEV cover, 1000x420 */
+.devcover {{ width: 1000px; height: 420px; padding: 30px 44px 0; }}
+.devcover .top {{ height: 28px; }}
+.devcover .top .wordmark {{ height: 24px; }}
+.devcover .body {{ padding-top: 18px; }}
+.devcover h1 {{ font-size: 43px; white-space: nowrap; max-width: none; }}
+.devcover .cap-screen {{ position: absolute; left: -44px; bottom: -14px; width: 1000px; margin: 0; }}
+.devcover .kicker {{ font-size: 21px; margin-top: 8px; }}
+"""
+
+SALT = ('<svg class="salt" aria-hidden="true"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".9" '
+        'numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0"/>'
+        '</filter><rect width="100%" height="100%" filter="url(#g)"/></svg>')
+
+
+def page(inner: str, badge: str, cls: str = "slide", addr: bool = True) -> str:
+    inner = re.sub(r"\{cap:([a-z_]+)\}", lambda m: (CAPS / f"{m.group(1)}.png").as_uri(), inner)
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><style>{CSS}</style></head><body>'
+            f'<div class="{cls}">{SALT}<div class="top">{WORDMARK}<span class="badge">{badge}</span></div>'
+            f'<div class="body">{inner}</div>' + (f'<span class="addr">{S.SITE}</span>' if addr else "") + '</div></body></html>')
+
+
+def capture(base: str) -> None:
+    CAPS.mkdir(exist_ok=True)
+    state = GAME_STATE.read_text(encoding="utf-8")
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        ctx = b.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+        ctx.add_init_script("localStorage.setItem('glasscreen.theme','night');")
+        pg = ctx.new_page()
+        pg.goto(base + "replay.html"); pg.wait_for_timeout(1800)
+        st = pg.locator(".stage").bounding_box()
+        pg.screenshot(path=str(CAPS / "replay_screen.png"),
+                      clip={"x": st["x"] + 60, "y": st["y"], "width": st["width"] - 120, "height": st["height"] + 2})
+        ctx.close()
+        ctx = b.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+        ctx.add_init_script("localStorage.setItem('glasscreen.theme','night');"
+                            f"sessionStorage.setItem('glasscreen.table', {json.dumps(state)});")
+        pg = ctx.new_page()
+        pg.goto(base); pg.wait_for_timeout(1800)
+        die = pg.locator(".pane .die").first
+        die.click(); pg.wait_for_timeout(500); pg.evaluate("window.scrollTo(0,0)")
+        st = pg.locator(".stage").bounding_box()
+        rc = pg.locator(".receipt").bounding_box()
+        fourth = pg.locator(".pane").nth(3).bounding_box()   # end on a pane's own edge, never through a label
+        pg.screenshot(path=str(CAPS / "play_receipt.png"),
+                      clip={"x": st["x"] - 16, "y": st["y"] - 6, "width": fourth["x"] + fourth["width"] + 20 - (st["x"] - 16),
+                            "height": rc["y"] + rc["height"] - st["y"] + 24})
+        b.close()
+
+
+CHECK = """() => {
+  const s = document.querySelector('.slide') || document.querySelector('.devcover');
+  const box = s.getBoundingClientRect(); const bad = [];
+  for (const el of s.querySelectorAll('.body *')) {
+    if (el.closest('.cap')) continue;
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    if (el.classList.contains('cap-screen') || el.classList.contains('cap-play')) continue;
+    if (r.bottom > box.bottom - 30 || r.right > box.right - 40)
+      bad.push(`${el.tagName}.${el.className} bottom ${Math.round(r.bottom - box.bottom)} right ${Math.round(r.right - box.right)}`);
+  }
+  const body = s.querySelector('.body');
+  const bleed = body.querySelector('.cap-screen, .cap-play') ? 56 : 0;  // a capture may run off the bottom edge
+  if (body.scrollHeight > body.clientHeight + bleed + 1) bad.push(`body scroll ${body.scrollHeight - body.clientHeight - bleed}px`);
+  return bad;
+}"""
+
+
+def render(only: str | None = None) -> int:
+    OUT.mkdir(exist_ok=True); RENDER.mkdir(exist_ok=True)
+    if not only:
+        for old in OUT.glob("*.png"):
+            old.unlink()
+    problems = 0
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
+        for i, sl in enumerate(S.SLIDES, start=1):
+            if only and sl["id"] != only:
+                continue
+            f = RENDER / f"{i:02d}-{sl['id']}.html"
+            f.write_text(page(sl["html"], sl["badge"], addr=sl["id"] != "cover"), encoding="utf-8")
+            pg.goto(f.as_uri()); pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(250)
+            bad = pg.evaluate(CHECK)
+            if bad:
+                problems += 1
+                print(f"OVERFLOW {i:02d}-{sl['id']}: " + "; ".join(bad[:4]))
+            pg.screenshot(path=str(OUT / f"{i:02d}-{sl['id']}.png"))
+        if not only or only == "devcover":
+            cover = S.SLIDES[0]
+            pg.set_viewport_size({"width": 1000, "height": 420})
+            inner = (f'<h1>{re.search(r"<h1[^>]*>(.*?)</h1>", cover["html"]).group(1)}</h1>'
+                     f'<p class="kicker">An AI game master whose every roll is a span in Sentry</p>'
+                     f'<img class="cap cap-screen" src="{{cap:replay_screen}}" alt="">')
+            f = RENDER / "dev-cover.html"
+            f.write_text(page(inner, "", cls="slide devcover", addr=False), encoding="utf-8")
+            pg.goto(f.as_uri()); pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(250)
+            pg.screenshot(path=str(OUT / "dev-cover.png"))
+        b.close()
+    lines = ["# Gallery slides", "",
+             "Built by `py devpost/slides/build.py` from the results files; do not edit the PNGs by hand.",
+             "Captions in upload order, one per image.", ""]
+    for i, sl in enumerate(S.SLIDES, start=1):
+        lines += [f"## {i:02d}-{sl['id']}.png", "", "```", sl["caption"], "```", ""]
+    long = [sl["id"] for sl in S.SLIDES if len(sl["caption"]) > 200]
+    if long:
+        print("captions over 200 characters:", long)
+    (HERE / "README.md").write_text("\n".join(lines), encoding="utf-8")
+    print(f"{len(S.SLIDES)} slides, {problems} with overflow, claims {S.CLAIMS['claims']} / failed {S.CLAIMS['failed']}")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if "--capture" in args:
+        i = args.index("--capture")
+        base = args[i + 1] if i + 1 < len(args) and not args[i + 1].startswith("--") else "http://127.0.0.1:8123/"
+        capture(base)
+    only = args[args.index("--only") + 1] if "--only" in args else None
+    sys.exit(render(only))
