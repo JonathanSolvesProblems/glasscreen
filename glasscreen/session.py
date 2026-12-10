@@ -12,6 +12,9 @@ v2 adds two paths after the game master's run, both through the Scribe agent (no
            hp readout the table disagrees with, a creature dead in prose and alive on the
            table, damage told from a roll that paid for no hit point change); the scribe
            corrects it from the ledger and the table.
+With `check` on, the scribe's words face the same checks as the game master's. When they fail,
+the turn is told by `ledger_recap`, the table's own lines, with no model: the player is never
+shown a number the checks reject.
 """
 from __future__ import annotations
 
@@ -127,6 +130,24 @@ def _flag_unbacked(table: Table, turn: int, unbacked: list, where: str) -> None:
         sentry_sdk.capture_message(f"Narration states a roll the table never made ({where})", level="warning")
 
 
+def _passes(table: Table, turn: int, narration: str, where: str, bound: bool = True) -> bool:
+    """Check words against the dice and the table; flag each failure to Sentry. True when clean.
+
+    `bound`: the gate ties each hit point change to its roll, so damage told from a roll that
+    paid for nothing can be caught. Without the gate (v2-no-gate) a change names no roll.
+    """
+    earlier = [r.as_dict() for r in table.ledger.rolls if r.turn < turn]
+    mine = [r.as_dict() for r in table.ledger.for_turn(turn)]
+    dealt = [e for e in table.hp_events if e["turn"] == turn]
+    unbacked = [c for c in check_turn(narration, mine, earlier) if c.status == "unbacked"]
+    contradicts = check_state(narration, *_table_view(table)) + (undealt_damage(narration, mine, dealt) if bound else [])
+    if unbacked:
+        _flag_unbacked(table, turn, unbacked, where)
+    if contradicts:
+        _flag_state(table, turn, contradicts, where)
+    return not (unbacked or contradicts)
+
+
 async def play_turn(table: Table, gm: GameMaster, history: list[dict], player_text: str,
                     model: str, extra_attrs: dict | None = None) -> tuple[TurnRecord, list[dict]]:
     table.turn += 1
@@ -165,26 +186,16 @@ async def play_turn(table: Table, gm: GameMaster, history: list[dict], player_te
             draft = narration or None
             narration, how = await _scribe(gm, table, turn, player_text, None, responses, items)
             recovered = "recap" if how == "scribe" else "ledger"
+            if how == "scribe" and gm.mech.check and not _passes(table, turn, narration, "scribe", gm.mech.gate):
+                narration, recovered = ledger_recap(table, turn), "ledger"
         elif gm.mech.check and narration.strip():
-            earlier = [r.as_dict() for r in table.ledger.rolls if r.turn < turn]
-            mine = [r.as_dict() for r in table.ledger.for_turn(turn)]
-            unbacked = [c for c in check_turn(narration, mine, earlier) if c.status == "unbacked"]
-            dealt = [e for e in table.hp_events if e["turn"] == turn]
-            contradicts = check_state(narration, *_table_view(table)) + undealt_damage(narration, mine, dealt)
-            if unbacked:
-                _flag_unbacked(table, turn, unbacked, "game master")
-            if contradicts:
-                _flag_state(table, turn, contradicts, "game master")
-            if unbacked or contradicts:
+            if not _passes(table, turn, narration, "game master", gm.mech.gate):
                 draft = narration
                 narration, how = await _scribe(gm, table, turn, player_text, draft, responses, items)
                 recovered = "rewrite" if how == "scribe" else "ledger"
-                still = [c for c in check_turn(narration, mine, earlier) if c.status == "unbacked"]
-                if still:
-                    _flag_unbacked(table, turn, still, "scribe")
-                still_state = check_state(narration, *_table_view(table)) + undealt_damage(narration, mine, dealt)
-                if still_state:
-                    _flag_state(table, turn, still_state, "scribe")
+                # the scribe's words face the same checks; when they fail too, the table prints its ledger
+                if how == "scribe" and not _passes(table, turn, narration, "scribe", gm.mech.gate):
+                    narration, recovered = ledger_recap(table, turn), "ledger"
 
         rolls = [r.as_dict() for r in table.ledger.for_turn(turn)]
         hp_events = [e for e in table.hp_events if e["turn"] == turn]

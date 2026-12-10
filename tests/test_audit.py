@@ -87,3 +87,18 @@ def test_ledger_recap_tells_every_roll_without_a_model():
     text = ledger_recap(t, 5)
     assert f"= {a.total}" in text and f"= {d.total}" in text and f"-{d.total} hit points" in text
     assert not audit_turn(5, [a.as_dict(), d.as_dict()], [], text, "ModelBehaviorError", recovered="ledger").ghost
+
+
+def test_scribe_words_face_the_same_checks_and_the_ledger_passes_them():
+    from glasscreen.session import _passes, ledger_recap
+    from glasscreen.table import Creature, Table
+    t = Table("s", [Creature("Brannoc", "pc", 18, 18), Creature("Grisk", "foe", 14, 14)], "cave", seed=1)
+    t.turn = 5
+    t.roll("1d20+4", "Brannoc", "axe attack on Grisk")
+    d = t.roll("1d6+2", "Brannoc", "axe damage to Grisk")
+    # a told damage that no die paid for: the scribe's version is refused like the game master's
+    assert not _passes(t, 5, f"Brannoc's axe bites for {d.total} damage. What do you do?", "scribe")
+    t.change_hp(t.find("Grisk"), -d.total, "axe", d.roll_id)
+    assert not _passes(t, 5, "Brannoc rolled a 19 and Grisk falls dead. What do you do?", "scribe")
+    # what the table prints when the scribe fails too passes its own checks
+    assert _passes(t, 5, ledger_recap(t, 5), "ledger")
