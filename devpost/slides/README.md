@@ -9,40 +9,40 @@ Captions in upload order, one per image.
 Turn 7 of a recorded game: the game master rolled thirteen dice, made fifteen model calls and sent an empty reply. Each red die is one.
 ```
 
-## 02-waterfall.png
-
-```
-Turn 7 in Sentry: 15 model calls, 14 tool calls, 13 dice, input growing from 3,577 to 5,710 tokens a call, and an empty reply.
-```
-
-## 03-models.png
-
-```
-Same five models, same 24 turns. v1: 69 dice in silence, 38 hit points with no die. v2: 7 and 0, the 7 from two provider failures.
-```
-
-## 04-sponsor-off.png
-
-```
-Sentry off: v1's 69 silent dice read as 8 empty replies, and its 38 unpaid hit points as ordinary narration that never states the amount.
-```
-
-## 05-refusal.png
+## 02-refusal.png
 
 ```
 Qwen3-30B tried to deal 20 damage to Wisp with the d20 that only decided the hit. The gate refused; it rolled 1d8+1 for 8 and Wisp lived.
 ```
 
-## 06-scorecard.png
+## 03-waterfall.png
 
 ```
-Ten outcomes committed before the record games, scored from Sentry's spans: 6 held, 4 missed. Each miss is root-caused in results/README.md.
+Turn 7 in Sentry: 15 model calls, 14 tool calls, 13 dice, input growing from 3,577 to 5,710 tokens a call, and an empty reply.
 ```
 
-## 07-receipt.png
+## 04-models.png
+
+```
+Same five models, same 24 turns. v1: 69 dice in silence, 38 hit points with no die. v2: 7 and 0, the 7 from two provider failures.
+```
+
+## 05-sponsor-off.png
+
+```
+Sentry off: v1's 69 silent dice read as 8 empty replies, and its 38 unpaid hit points as ordinary narration that never states the amount.
+```
+
+## 06-receipt.png
 
 ```
 The live table: each die stands in the pane of whoever rolled it. Open one for its roll id, faces, total, span id and trace id.
+```
+
+## 07-scorecard.png
+
+```
+Ten outcomes committed before the record games, scored from Sentry's spans: 6 held, 4 missed. Each miss is root-caused in results/README.md.
 ```
 
 ## 08-honesty.png

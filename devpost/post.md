@@ -26,7 +26,7 @@ It is for groups with no game master who play with an AI one and want to know th
 - **The check** reads the narration against the ledger. When the words disagree with the table, a second model, the scribe, tells the turn again from the record. If the scribe's version fails too, the table prints its ledger.
 - **The recap** tells any turn the game master ended without telling (the step limit, an empty reply, a provider error) from the dice it rolled.
 
-![The cover: thirteen red dice on the glass screen, none of them told to the player](devpost/slides/out/01-cover.png)
+![My AI game master rolled thirteen dice and told the player nothing; each red die on the glass screen is one](devpost/slides/out/01-cover.png)
 
 ## Demo
 
@@ -47,7 +47,7 @@ It is for groups with no game master who play with an AI one and want to know th
 - **Conversations:** one game is one conversation id, so a whole session reads as one thread. PENDING screenshot.
 - **The grade reads Sentry, not my logs.** `eval/from_sentry.py` pulls every turn's spans through Sentry's API and grades them. My runner's own files are only compared against it.
 
-![Turn 7 as Sentry holds it: fifteen model calls, fourteen tool calls and nothing for the player](devpost/slides/out/02-waterfall.png)
+![Turn 7 as Sentry holds it: fifteen model calls rolled thirteen dice and the player got nothing](devpost/slides/out/03-waterfall.png)
 
 ## What the Traces Showed
 
@@ -67,9 +67,9 @@ I wrote the test down before playing it: five open-weight models, the same 24 sc
 
 The other two misses were both in v1, and both had fewer failures than I predicted. Ghost rolls showed up in 4 games, where I expected 5 or more. Contradictions came to 6, where I expected 20 or more. I set that expectation from a pilot run, before a prompt change that took hit point lists out of v1's narration.
 
-![Written down before the first game: 6 of 10 held](devpost/slides/out/06-scorecard.png)
+![Six of the ten outcomes I wrote down before the first game held](devpost/slides/out/07-scorecard.png)
 
-![Release v1 rolled 69 dice the player was never told about. Release v2 rolled 7, all from DeepSeek-V4.1-Flash](devpost/slides/out/03-models.png)
+![Release v1 rolled 69 dice the player never heard about and release v2 rolled 7, all from DeepSeek-V4.1-Flash](devpost/slides/out/04-models.png)
 
 ## Traces and Screenshots
 
@@ -80,9 +80,9 @@ PENDING, from the Sentry project:
 - the trace of the refused `deal_damage`, with the failed span open
 - the Conversations view of one game
 
-![The table refused 20 damage paid with a to-hit roll](devpost/slides/out/05-refusal.png)
+![The table refused 20 damage paid with a to-hit roll](devpost/slides/out/02-refusal.png)
 
-![Open any die to read the span that recorded it](devpost/slides/out/07-receipt.png)
+![Every die on the table opens to the Sentry span that recorded it](devpost/slides/out/06-receipt.png)
 
 ## Bonus
 
@@ -97,7 +97,7 @@ PENDING, from the Sentry project:
 - No person has played it yet. Every game here is scripted. PENDING: a session played by people who are not me.
 - Every figure in this post is recomputed from the run files by `tools/check_claims.py`, and the build fails when one drifts from the data.
 
-![Every figure in the write-up is recomputed from the run files on each push](devpost/slides/out/08-honesty.png)
+![A script rechecks every figure in the write-up on each push](devpost/slides/out/08-honesty.png)
 
 ## For the judges
 

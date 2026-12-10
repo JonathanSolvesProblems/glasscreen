@@ -26,7 +26,7 @@ OUT = HERE / "out"
 CAPS = HERE / "captures"
 RENDER = HERE / ".render"
 W, H = 1500, 1000
-GAME_STATE = ROOT / "tmp" / "game_state_new.json"   # a table played on the local build
+GAME_STATE = ROOT / "tmp" / "game_state_sentry.json"   # a table played on the local build, traced to Sentry (play.py)
 
 FONTS = (ROOT / "public" / "fonts").as_uri()
 WORDMARK = re.search(r'<svg class="wordmark".*?</svg>', (ROOT / "public" / "index.html").read_text(encoding="utf-8"), re.S).group(0)
@@ -54,14 +54,16 @@ body {{ font-family: var(--serif); font-weight: 370; font-optical-sizing: auto; 
 .num {{ font-variant-numeric: lining-nums tabular-nums; }}
 .red-t {{ color: var(--sector); }}
 h1 {{ font-weight: 500; font-variation-settings: "opsz" 72; letter-spacing: -.014em; line-height: 1.06; font-size: 60px; margin: 0; text-wrap: balance; max-width: 26em; }}
-.kicker {{ font-size: 27px; color: var(--lamp-dim); margin: 18px 0 0; max-width: 46em; text-wrap: balance; }}
+.kicker {{ font-size: 27px; line-height: 1.3; color: var(--lamp-dim); margin: 18px 0 0; max-width: 46em; text-wrap: balance; }}
 .quote {{ margin: 0; font-style: italic; font-weight: 400; color: var(--lamp); text-wrap: pretty; }}
 .attrib {{ margin: 12px 0 0; font-size: 21px; color: var(--lamp-low); }}
 
 /* cover */
 .cover {{ flex: 1; display: flex; flex-direction: column; }}
-.cover .hero-line {{ font-size: 134px; line-height: .98; max-width: 11em; letter-spacing: -.02em; }}
-.cover .kicker {{ font-size: 31px; margin-top: 26px; }}
+.cover .hero-line {{ font-size: 96px; line-height: 1; max-width: none; letter-spacing: -.02em; }}
+.cover .kicker {{ font-size: 35px; margin-top: 16px; color: var(--lamp); max-width: 34em; line-height: 1.25; }}
+.slide:has(.cover) .addr {{ bottom: 24px; }}
+.cover .cap-screen {{ margin-bottom: 20px; }}
 .cap {{ display: block; }}
 .cap-screen {{ width: calc(100% + 144px); margin: auto -72px -26px; }}
 
@@ -82,12 +84,22 @@ h1 {{ font-weight: 500; font-variation-settings: "opsz" 72; letter-spacing: -.01
 .zero {{ display: block; width: 0; }}
 .bval {{ font-size: 21px; font-weight: 450; color: var(--lamp); }}
 
+/* paired v1 and v2 bars */
+.prow {{ display: grid; grid-template-columns: 200px 1fr; align-items: center; margin-bottom: 12px; }}
+.pair {{ display: flex; flex-direction: column; gap: 3px; border-left: 1px solid var(--lamp-low); }}
+.ptrack {{ position: relative; display: flex; align-items: center; gap: 8px; height: 24px; }}
+.prel {{ width: 30px; padding-left: 6px; font-size: 16px; color: var(--lamp-low); flex: none; }}
+.ptrack .bar {{ height: 18px; }}
+.ptrack .bar.v2 {{ opacity: .55; }}
+.ptrack .bval {{ font-size: 19px; }}
+.why {{ margin: auto 0 40px; font-size: 24px; color: var(--lamp-dim); max-width: 50em; }}
+
 /* refusal */
 .refusal {{ flex: 1; display: grid; grid-template-columns: 1.05fr 1fr; gap: 84px; align-content: center; padding-bottom: 30px; }}
 .refusal .who {{ margin: 0 0 10px; font-size: 25px; color: var(--lamp-dim); }}
 .refusal .code {{ margin: 0 0 34px; white-space: nowrap; font-family: var(--mono); font-size: 22px; color: var(--lamp); }}
 .refusal .code .id {{ font-size: 1em; }}
-.refusal .quote {{ font-size: 42px; line-height: 1.3; border-left: 2px solid var(--lamp-low); padding-left: 28px; }}
+.refusal .quote {{ font-size: 33px; line-height: 1.3; border-left: 2px solid var(--lamp-low); padding-left: 28px; }}
 .refusal .attrib {{ padding-left: 30px; }}
 .hp {{ padding-top: 6px; }}
 .hp-name {{ font-size: 28px; margin: 0 0 34px; }}
@@ -136,7 +148,12 @@ h1 {{ font-weight: 500; font-variation-settings: "opsz" 72; letter-spacing: -.01
 .now {{ grid-column: 1 / -1; margin: 0 0 44px; font-size: 24px; color: var(--lamp-dim); max-width: 44em; }}
 
 /* receipt capture */
-.cap-play {{ width: calc(100% + 72px); margin: 36px 0 0 -72px; }}
+.cap-play {{ width: 100%; margin: 30px 0 0; }}
+.readback {{ margin: auto 0 46px; padding-left: 68px; }}
+.rbh {{ margin: 0 0 10px; font-size: 22px; color: var(--lamp-dim); }}
+.rb {{ display: grid; grid-template-columns: 330px 1fr; margin: 0 0 4px; font-size: 21px; }}
+.rb .k .id {{ color: var(--lamp-low); }}
+.rb .v .id {{ color: var(--lamp); }}
 
 /* flow */
 .flow {{ list-style: none; margin: 48px 0 0; padding: 0; counter-reset: step; }}
@@ -174,6 +191,21 @@ h1 {{ font-weight: 500; font-variation-settings: "opsz" 72; letter-spacing: -.01
 .waterfall.dense .wbar {{ top: 3px; bottom: 3px; }}
 .callout {{ position: absolute; bottom: 2px; width: 46%; font-size: 19px; line-height: 1.35; color: var(--lamp-dim); white-space: normal; }}
 
+/* one row per model call */
+.calls {{ margin-top: 26px; display: flex; flex-direction: column; }}
+.crow {{ display: grid; grid-template-columns: 640px 1fr; align-items: center; height: 33px; }}
+.crow.axis {{ height: 26px; }}
+.clab {{ font-size: 21px; color: var(--lamp-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+.clab .id {{ color: var(--lamp); font-size: 18px; }}
+.clab .cn {{ display: inline-block; width: 34px; color: var(--lamp-low); }}
+.clab .end {{ color: var(--lamp); }}
+.ctrack {{ position: relative; height: 100%; border-left: 1px solid var(--iron); }}
+.cbar {{ position: absolute; top: 8px; bottom: 8px; border-radius: 2px; }}
+.cbar.chat {{ background: var(--lamp-low); opacity: .55; min-width: 4px; }}
+.cbar.tool {{ width: 9px; top: 4px; bottom: 4px; background: var(--lamp); }}
+.cbar.tool.ghost {{ background: var(--sector); }}
+.cend {{ position: absolute; top: 50%; transform: translateY(-50%); font-size: 19px; color: var(--lamp); white-space: nowrap; }}
+
 /* scorecard */
 .score {{ margin-top: 40px; border-collapse: collapse; font-size: 25px; width: 100%; }}
 .score th, .score td {{ text-align: left; padding: 9px 28px 9px 0; font-weight: 400; border-bottom: 1px solid var(--iron); }}
@@ -182,13 +214,19 @@ h1 {{ font-weight: 500; font-variation-settings: "opsz" 72; letter-spacing: -.01
 .score td.num {{ font-size: 28px; text-align: right; font-weight: 500; width: 130px; }}
 .score td.verdict {{ font-size: 23px; color: var(--lamp-dim); width: 110px; padding-right: 0; }}
 .score tr.miss th {{ color: var(--lamp); }}
+.score thead th.num {{ text-align: right; }}
+.score tr.group th {{ font-size: 21px; color: var(--lamp); font-weight: 500; padding-top: 22px; border-bottom: 1px solid var(--lamp-low); }}
+.score {{ margin-top: 28px; font-size: 24px; }}
+.score th, .score td {{ padding-top: 6px; padding-bottom: 6px; }}
+.score tr.group th {{ padding-top: 16px; }}
 
 /* sponsor off */
-.pergame.off {{ width: 100%; font-size: 26px; }}
-.pergame.off td.num {{ text-align: left; padding-right: 40px; font-size: 44px; }}
+.pergame.off {{ width: 100%; font-size: 29px; margin-top: 56px; }}
+.pergame.off tbody th, .pergame.off tbody td {{ padding-top: 20px; padding-bottom: 20px; }}
+.pergame.off td.num {{ text-align: left; padding-right: 40px; font-size: 60px; line-height: 1; }}
 .pergame.off th:nth-child(2), .pergame.off td:nth-child(2) {{ width: 330px; }}
 .pergame.off th:nth-child(3), .pergame.off td:nth-child(3) {{ width: 380px; }}
-.pergame.off td.txt {{ font-size: 23px; color: var(--lamp-dim); padding-right: 40px; }}
+.pergame.off td.txt {{ font-size: 25px; color: var(--lamp-dim); padding-right: 40px; }}
 .pergame.off tbody th {{ max-width: 520px; padding-right: 40px; }}
 .pergame.off tbody tr {{ border-bottom: 1px solid var(--iron); }}
 .callout i {{ color: var(--lamp); }}
@@ -199,7 +237,10 @@ h1 {{ font-weight: 500; font-variation-settings: "opsz" 72; letter-spacing: -.01
 .claims b {{ font-size: 40px; font-weight: 500; }}
 .claims .lbl {{ font-size: 25px; color: var(--lamp); }}
 .claims .from {{ font-size: 21px; color: var(--lamp-low); }}
-.retired {{ margin: auto 0 44px; font-size: 22px; color: var(--lamp-dim); max-width: 48em; }}
+.retired {{ margin: auto 0 44px; font-size: 24px; color: var(--lamp-dim); max-width: 48em; }}
+.hero-fig {{ display: flex; align-items: baseline; gap: 36px; margin-top: 56px; }}
+.hero-fig .big {{ font-size: 220px; line-height: .86; font-weight: 500; font-variation-settings: "opsz" 72; letter-spacing: -.02em; }}
+.hero-fig span {{ font-size: 30px; color: var(--lamp-dim); max-width: 18em; }}
 
 /* DEV cover, 1000x420 */
 .devcover {{ width: 1000px; height: 420px; padding: 30px 44px 0; }}
@@ -228,7 +269,7 @@ def capture(base: str) -> None:
     state = GAME_STATE.read_text(encoding="utf-8")
     with sync_playwright() as p:
         b = p.chromium.launch()
-        ctx = b.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+        ctx = b.new_context(viewport={"width": 1040, "height": 900}, device_scale_factor=2)   # narrower: the receipt reads larger
         ctx.add_init_script("localStorage.setItem('glasscreen.theme','night');")
         pg = ctx.new_page()
         pg.goto(base + "replay.html"); pg.wait_for_timeout(1800)
@@ -236,7 +277,7 @@ def capture(base: str) -> None:
         pg.screenshot(path=str(CAPS / "replay_screen.png"),
                       clip={"x": st["x"] + 60, "y": st["y"], "width": st["width"] - 120, "height": st["height"] + 2})
         ctx.close()
-        ctx = b.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+        ctx = b.new_context(viewport={"width": 1040, "height": 900}, device_scale_factor=2)   # narrower: the receipt reads larger
         ctx.add_init_script("localStorage.setItem('glasscreen.theme','night');"
                             f"sessionStorage.setItem('glasscreen.table', {json.dumps(state)});")
         pg = ctx.new_page()
@@ -245,9 +286,10 @@ def capture(base: str) -> None:
         die.click(); pg.wait_for_timeout(500); pg.evaluate("window.scrollTo(0,0)")
         st = pg.locator(".stage").bounding_box()
         rc = pg.locator(".receipt").bounding_box()
-        fourth = pg.locator(".pane").nth(3).bounding_box()   # end on a pane's own edge, never through a label
-        pg.screenshot(path=str(CAPS / "play_receipt.png"),
-                      clip={"x": st["x"] - 16, "y": st["y"] - 6, "width": fourth["x"] + fourth["width"] + 20 - (st["x"] - 16),
+        first, last = pg.locator(".pane").first.bounding_box(), pg.locator(".pane").last.bounding_box()
+        x0 = min(first["x"], rc["x"]) - 12
+        pg.screenshot(path=str(CAPS / "play_receipt.png"),   # all five panes, the receipt under them
+                      clip={"x": x0, "y": st["y"] - 6, "width": last["x"] + last["width"] + 12 - x0,
                             "height": rc["y"] + rc["height"] - st["y"] + 24})
         b.close()
 
@@ -283,7 +325,7 @@ def render(only: str | None = None) -> int:
             if only and sl["id"] != only:
                 continue
             f = RENDER / f"{i:02d}-{sl['id']}.html"
-            f.write_text(page(sl["html"], sl["badge"], addr=sl["id"] != "cover"), encoding="utf-8")
+            f.write_text(page(sl["html"], sl["badge"], addr=True), encoding="utf-8")
             pg.goto(f.as_uri()); pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(250)
             bad = pg.evaluate(CHECK)
             if bad:
