@@ -86,7 +86,7 @@ function receiptHtml(r, t) {
   const ids = r.span_id
     ? `<p class="entry-line ids">Sentry recorded it as span <span class="rec">${esc(r.span_id)}</span> of trace <span class="rec">${esc(r.trace_id)}</span>.</p>`
     : `<p class="entry-line">No span: tracing was off for this table, so only the ledger holds this roll.</p>`;
-  return `<h3 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h3>
+  return `<h2 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h2>
     <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}: ${esc(sum)}</span>.</p>
     ${spent.map((h) => `<p class="entry-line">It paid for <span class="num">${signed(h.change)}</span> hit points to ${esc(h.name)}.</p>`).join("")}
     ${refused.map((b) => `<p class="entry-line refused">${refusalText(b)}</p>`).join("")}
@@ -226,7 +226,7 @@ function renderLedger() {
     }
     list.append(el(`<li class="entry"><div>
       <p class="said"><span class="n">Turn <span class="num">${t.turn}</span></span>${esc(t.player)}</p>
-      ${rows.length ? `<table><tbody>${rows.join("")}</tbody></table>` : "<p>No roll.</p>"}
+      ${rows.length ? `<div class="rolls" role="region" tabindex="0" aria-label="Rolls in turn ${t.turn}"><table><tbody>${rows.join("")}</tbody></table></div>` : "<p>No roll.</p>"}
       ${notesFor(t, true)}
       ${t.trace_id ? `<p class="ids">Trace <span class="rec">${esc(t.trace_id)}</span>, ${esc(t.model || "")}, ${Number(t.seconds || 0).toFixed(1)} s</p>` : ""}
     </div></li>`));
@@ -274,6 +274,7 @@ async function act(text) {
   $("say").readOnly = true;
   $("fault").hidden = true;
   $("waiting").hidden = false;
+  $("announce").textContent = "The game master is choosing.";
   $("stage").classList.add("choosing");
   try {
     if (!game.state) await newTable();
@@ -330,11 +331,13 @@ $("fresh").addEventListener("click", () => {
   newTable().catch((e) => { $("fault").textContent = e.message; $("fault").hidden = false; });
 });
 
+// the button says where it goes; its label alone carries the state (no aria-pressed, which would
+// read "Back to the table, pressed")
 $("behind").addEventListener("click", () => {
-  const ledger = $("behind").getAttribute("aria-pressed") !== "true";
+  const ledger = $("ledger").hidden;
   $("ledger").hidden = !ledger;
   $("room").classList.toggle("open-ledger", ledger); // the screen stays; the story steps aside for the ledger
-  $("behind").setAttribute("aria-pressed", String(ledger));
+  $("behind").setAttribute("aria-expanded", String(ledger));
   $("behind").textContent = ledger ? "Back to the table" : "Behind the screen";
 });
 

@@ -32,14 +32,14 @@
   <p class="log" id="log" aria-live="polite"></p>
   <nav class="nav" aria-label="Views">
     <a class="behind" href="/replay.html">The replay</a>
-    <button type="button" class="behind" id="behind" aria-pressed="false" aria-controls="ledger">Behind the screen</button>
+    <button type="button" class="behind" id="behind" aria-expanded="false" aria-controls="ledger">Behind the screen</button>
     <button type="button" class="behind" id="theme">Day view</button>
   </nav>
 </header>
 
 <main id="main">
 <aside class="screen" id="screen" aria-label="The game master's screen">
-  <div class="pan">
+  <div class="pan" role="region" aria-label="The screen, which scrolls sideways on a narrow window">
   <div class="stage" id="stage">
     <div class="art" role="img" aria-label="A drawing, made with an image model, of a game master&#39;s folding screen of five glass panes on a long timber table, a lamp burning behind the middle pane."></div>
     <span class="flame" aria-hidden="true"></span>

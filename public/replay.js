@@ -38,7 +38,8 @@ function show(i, flash = true) {
   const told = data.turns.filter((x) => x.narration).map((x) => x.turn);
   $("steps").innerHTML = `This replay shows turns ${list.slice(0, -1).join(", ")} and ${list[list.length - 1]} of the session's ${data.session_turns || 24}. `
     + (told.length ? `The game master told only turn${told.length > 1 ? "s" : ""} ${told.join(" and ")} of these; the rest it rolled in silence.` : "The game master told none of them.");
-  $("steps").querySelectorAll("button").forEach((b, j) => b.addEventListener("click", () => show(j)));
+  // the list is rebuilt on every step, so focus is handed to the new button for the same turn
+  $("steps").querySelectorAll("button").forEach((b, j) => b.addEventListener("click", () => { show(j); $("steps").querySelectorAll("button")[j].focus(); }));
   $("turns").innerHTML = `<li class="turn age-0">
     <span class="tn"><span class="vh">Turn </span>${t.turn}</span>
     <p class="you">${esc(t.player)}</p>
@@ -76,7 +77,7 @@ function receipt(rollId) {
   const faces = (r.faces || []).join(" + ");
   const sum = r.modifier ? `${faces} ${r.modifier < 0 ? "−" : "+"} ${Math.abs(r.modifier)} = ${r.total}` : `${faces} = ${r.total}`;
   const why = String(r.reason || "A roll").trim();
-  $("receipt").innerHTML = `<h3 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h3>
+  $("receipt").innerHTML = `<h2 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h2>
     <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}: ${esc(sum)}</span>.</p>
     <p class="entry-line${silent ? " refused" : ""}">${silent ? "Never told to the player." : "Told in the narration."}</p>
     <p class="entry-line">No span: this pilot ran before tracing was switched on, so only the ledger holds this roll.</p>`;

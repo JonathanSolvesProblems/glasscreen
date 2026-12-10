@@ -53,8 +53,8 @@
       "why": "law 17: one person built this, no we"
     },
     {
-      "pattern": "text-shadow\\s*:\\s*(?!none)",
-      "why": "law 13: nothing casts a shadow but a die"
+      "pattern": "text-shadow\\s*:\\s*(?!none|0 0 [^,;]*var\\(--night\\)(?:,\\s*0 0 [^,;]*var\\(--night\\))*\\s*;)",
+      "why": "law 13: nothing casts a shadow but a die; only a zero-offset halo of the night is allowed"
     },
     {
       "pattern": "--gilt",

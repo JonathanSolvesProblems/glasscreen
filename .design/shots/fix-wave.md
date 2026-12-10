@@ -77,3 +77,23 @@ The build is deliberate in three places and the charter describes an older layou
   Sentry project, which does not exist yet. Until then the receipt says which fields Sentry holds.
 - Next and previous buttons on the replay (task 10): the four turn numbers are the control; they
   get a larger target instead (accessibility).
+
+## Accessibility, applied after the review landed (it measured the half-fixed build and re-ran)
+
+Contrast passed everywhere in both themes, and reduced motion is honoured. Five failures, all fixed:
+
+1. 2.4.3 / 2.4.7: a replay step rebuilt its own button and dropped focus to the body. Focus is
+   handed to the new button for the same turn.
+2. 2.5.8: four dice in one pane fell to 16x23 at 641px. Below 900px the screen now pans at 900px
+   wide; the least hittable die at any width measured 28x37 (replay turn 8, 320 and 390px). This
+   overrides the design review's 720px stage, which kept three panes in view on a phone: a target a
+   finger cannot hit costs more than a pane off to the side, and the note counts the dice out of view.
+3. 4.1.3: "the game master is choosing" is announced through the live region.
+4. 2.1.1 / 4.1.2: the panning screen is a named region, focusable only when it pans.
+5. 1.4.4: at 200% text the hit points wrapped onto the lamp; names and hit points carry a halo of
+   the night with no offset. Law 13 and the lint now say a zero-offset halo is not a shadow.
+
+Advisories taken: receipt headings are h2 (heading order); the ledger button drops aria-pressed and
+uses aria-expanded, so it no longer reads "Back to the table, pressed"; hit points read as "10 of 18
+hit points"; each die of a 3d6 is named "die 2 of 3"; the ledger's rolls scroll inside their own
+region at 320px; the step numerals no longer overlap their neighbours.

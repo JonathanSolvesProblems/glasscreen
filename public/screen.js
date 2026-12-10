@@ -56,7 +56,8 @@ export function rollHtml(r, opts = {}) {
   const label = `Roll ${r.roll_id} by ${r.roller}: ${r.dice}, ${faces.length > 1 ? "faces " + faces.join(" and ") : "face " + faces[0]}, total ${r.total}${opts.untold ? ", never told to the player" : opts.refused ? ", refused by the table" : ""}. Show its receipt.`;
   const seed = [...String(r.roll_id || "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7);
   const rot = (k) => ((seed + k * 5) % 13) - 6; // a few degrees either way, the same every time the roll is drawn
-  return `<li class="roll" style="--k:${opts.k || 0}">${faces.map((f, k) => dieHtml(f, kind, label, { ...opts, roll: r.roll_id, rot: rot(k), delay: (opts.delay || 0) + k * 60 })).join("")}</li>`;
+  const named = (k) => faces.length > 1 ? label.replace(". Show", `, die ${k + 1} of ${faces.length}. Show`) : label;
+  return `<li class="roll" style="--k:${opts.k || 0}">${faces.map((f, k) => dieHtml(f, kind, named(k), { ...opts, roll: r.roll_id, rot: rot(k), delay: (opts.delay || 0) + k * 60 })).join("")}</li>`;
 }
 
 // Hit points kept the way a game master keeps them: a tally, four strokes and a fifth across,
@@ -79,7 +80,7 @@ export function whoHtml(c) {
   const down = c.down || c.hp <= 0;
   return `<p class="who${down ? " down" : ""}">
     <span class="nm">${esc(paneName(c.name))}</span>
-    <span class="hp">${down ? "down" : `<span class="num">${c.hp}/${c.max_hp}</span>`}</span>
+    <span class="hp">${down ? "down" : `<span class="num" aria-hidden="true">${c.hp}/${c.max_hp}</span><span class="vh">${c.hp} of ${c.max_hp} hit points</span>`}</span>
     ${tallyHtml(Math.max(0, c.hp), c.max_hp)}</p>`;
 }
 
@@ -181,15 +182,19 @@ export function lead(stage, leader, button) {
   }
 }
 
-// On a phone the screen is wider than the page and pans: bring a pane into view, or, with none
-// named, the first three panes (the two you play and the lamp), so your characters are never off the page.
+// Below 900px the screen is wider than the window and pans: bring a pane into view, or, with none
+// named, the first three panes where they fit and the two you play where they do not.
 export function showPane(stage, el) {
   const pan = stage.parentElement;
-  if (!pan || !pan.classList.contains("pan") || pan.scrollWidth <= pan.clientWidth) return;
+  if (!pan || !pan.classList.contains("pan")) return;
+  const pans = pan.scrollWidth > pan.clientWidth;
+  pan.tabIndex = pans ? 0 : -1; // a keyboard can scroll it only when there is somewhere to scroll
+  if (!pans) return;
   const w = stage.getBoundingClientRect().width;
+  const end = (PANES[2].l + PANES[2].w - PANES[0].l) / 100 * w <= pan.clientWidth ? PANES[2] : PANES[1];
   const x = el
     ? el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2 - stage.getBoundingClientRect().left
-    : ((PANES[0].l + PANES[2].l + PANES[2].w) / 2 / 100) * w;
+    : ((PANES[0].l + end.l + end.w) / 2 / 100) * w;
   pan.scrollLeft = Math.max(0, x - pan.clientWidth / 2);
 }
 

@@ -28,7 +28,7 @@ The laws every Glasscreen page obeys. Each has its reason. `charter.json` holds 
 
 ## Depth and light
 
-13. **No shadows, no glow under boxes.** Nothing casts a shadow but a die on the table, and no panel glows. Light is emitted only by the lamp behind the middle pane, an opened die and the Act plate, all in the one flame colour; by day the lamp is a single hand-tinted flame on the print and Act is printed in ink. Because the room is dark except where the lamp is.
+13. **No shadows, no glow under boxes.** Nothing casts a shadow but a die on the table, and no panel glows. A halo of the night with no offset, which only cuts words out of the drawing behind them, is not a shadow. Light is emitted only by the lamp behind the middle pane, an opened die and the Act plate, all in the one flame colour; by day the lamp is a single hand-tinted flame on the print and Act is printed in ink. Because the room is dark except where the lamp is.
 14. **Light decays with distance.** The current turn is at full light; each older turn steps down one level (ink, dim, muted) and never below muted. Because light falls off away from the lamp.
 
 ## Motion
@@ -37,7 +37,7 @@ The laws every Glasscreen page obeys. Each has its reason. `charter.json` holds 
 
 ## Composition
 
-16. **One beam, one screen.** One screen across the frame's full width at the top of each view; the room below it in two columns, the second starting at the fourth pane's glass. The narration is a single column, the beam. On a phone the screen pans, opening on the first three panes and saying how many dice stand off to the side, and each earlier turn carries its own dice. The ledger is a separate view of the same turns, never a sidebar of cards. No grids of cards anywhere. No hairline rules between sections: space and the turn marker separate them.
+16. **One beam, one screen.** One screen across the frame's full width at the top of each view; the room below it in two columns, the second starting at the fourth pane's glass. The narration is a single column, the beam. Below 900px the screen pans, drawn at 900px so a crowded pane's dice keep a 24px target; it opens on the panes of the characters you play, says how many dice stand off to the side, and each earlier turn carries its own dice. The ledger is a separate view of the same turns, never a sidebar of cards. No grids of cards anywhere. No hairline rules between sections: space and the turn marker separate them.
 
 ## Voice
 

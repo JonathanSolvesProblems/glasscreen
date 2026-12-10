@@ -210,6 +210,7 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 .entry { padding-top: calc(var(--u) * 8); font-size: var(--s-1); }
 .entry .said { margin: 0 0 calc(var(--u) * 2); color: var(--lamp-dim); font-style: italic; }
 .entry .said .n { font-style: normal; color: var(--lamp-low); margin-right: .5em; }
+.entry .rolls { overflow-x: auto; }
 .entry table { border-collapse: collapse; width: 100%; }
 .entry td { padding: 3px 14px 3px 0; vertical-align: baseline; }
 .entry td.rec { white-space: nowrap; color: var(--lamp); }
@@ -261,6 +262,8 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
   position: absolute; left: 0; right: 0; top: 7%; margin: 0;
   display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: .45em; row-gap: 3px; text-align: center;
   font-size: clamp(12px, 1.4cqi, 20px); line-height: 1.15; white-space: nowrap;
+  /* a halo of the night, never offset: it cuts the words out of the drawing when large text wraps onto it */
+  text-shadow: 0 0 .2em var(--night), 0 0 .45em var(--night);
 }
 /* names are written on the glass by the game master's hand, in the lamp's light */
 .who .nm { color: var(--lamp); font-weight: 500; }
@@ -386,10 +389,12 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
   .log { display: none; }
   h1 { font-size: var(--s4); }
   .lede { font-size: var(--s0); }
-  /* a phone pans along the table: the screen is drawn large enough to read, a few panes at a time */
+}
+/* below 900px the screen pans along the table, drawn large enough that four dice in one pane each keep a 24px target */
+@media (max-width: 899.98px) {
   .pan { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; }
   .pan::-webkit-scrollbar { display: none; }
-  .pan .stage { width: 720px; margin: 0; }
+  .pan .stage { width: 900px; margin: 0; }
   .pane { scroll-snap-align: center; }
 }
 
@@ -403,7 +408,7 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 .steps p { margin: 0; color: var(--lamp-dim); font-size: var(--s0); max-width: 30em; text-wrap: pretty; }
 .step {
   font: inherit; font-variant-numeric: lining-nums; color: var(--lamp); background: none; border: 0; cursor: pointer;
-  padding: 10px 7px; margin: -10px -6px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+  padding: 10px 7px; margin: -10px -3px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
   text-decoration-color: var(--lamp-low);
 }
 .step[aria-current="step"] { text-decoration-thickness: 2px; text-decoration-color: currentColor; }
