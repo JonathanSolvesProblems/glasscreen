@@ -1,38 +1,71 @@
 # Glasscreen
 
 An AI game master for a tabletop group, on open-weight models, traced with Sentry Agent Tracing.
-Game masters roll behind a screen. This one's screen is glass: every die it narrates links to the
-Sentry span that rolled it, and a turn that states a roll no tool made is caught.
+Game masters roll behind a screen. This one's screen is glass: every die links to the Sentry span
+that rolled it, and the audit reads the traces for what the game master did, not only what it said.
 
 Built for the DEV Sentry Agent Tracing Challenge (December 2026).
 
 ## How to run it
 
-Python 3.12 and [uv](https://docs.astral.sh/uv/).
+Python 3.12 and [uv](https://docs.astral.sh/uv/). A [Nebius](https://tokenfactory.nebius.com/) key runs the
+models; a Sentry DSN is optional.
 
 ```bash
 git clone https://github.com/JonathanSolvesProblems/glasscreen
 cd glasscreen
 uv venv .venv --python 3.12
-uv pip install -r requirements.txt
-cp .env.example .env        # add NEBIUS_API_KEY; add SENTRY_DSN to trace
+uv pip install --python .venv -r requirements.txt
+cp .env.example .env        # add NEBIUS_API_KEY; add SENTRY_DSN to send traces to Sentry
 .venv/bin/python -m pytest tests -q
-.venv/bin/python -m eval.run_scenarios --release v1 --models openai/gpt-oss-120b --seeds 1 --turns 5
+
+# eight turns of the scenario on one model, v1 (as first built) and v2 (the fix)
+.venv/bin/python -m eval.run_scenarios --release v1 --models openai/gpt-oss-120b --seeds 1 --turns 8
+.venv/bin/python -m eval.run_scenarios --release v2 --models openai/gpt-oss-120b --seeds 1 --turns 8
+
+# no Sentry account: keep the SDK's spans in a file, then grade the run from the spans alone
+GLASSCREEN_SPAN_DUMP=spans.jsonl .venv/bin/python -m eval.run_scenarios --release v1 --seeds 1 --turns 8
+.venv/bin/python -m eval.grade_traces --jsonl spans.jsonl
+
+# the live table, locally, at http://127.0.0.1:8000/
+.venv/bin/uvicorn glasscreen.web:app
 ```
 
 On Windows use `.venv\Scripts\python.exe` in place of `.venv/bin/python`.
+
+## Releases
+
+- **v1** is the game master as first built: a careful prompt ("ALWAYS use the roll_dice tool for every
+  roll ... Never invent a roll result"), five table tools, and `change_hp` that takes any amount.
+- **v2** is the fix, one mechanism per failure the v1 traces showed. Each can be switched off by name for
+  the ablation, e.g. `--release v2-no-gate`:
+
+| Mechanism | What it does |
+|---|---|
+| `gate` | `deal_damage` and `heal` take a `roll_id`, never an amount. The table refuses a roll that does not exist, is from an earlier turn, is a d20, or has already paid for a hit, and each refusal is a Sentry issue grouped by kind. |
+| `recap` | A turn the game master never finished (step cap, cut-off reply, empty answer) is told by a Scribe agent with no tools, from the rolls already made. The turn is never re-run: re-running a turn until it goes well is rerolling. |
+| `check` | Narration that states a number no roll made this turn is rewritten by the Scribe from the ledger. |
+| `decide` | The first step of every turn must be a tool call: `roll_dice`, or `no_roll_needed` with a reason. |
+| `compact` | History keeps the last eight turns' words, not every tool call ever made. |
 
 ## What is in here
 
 | Path | What it is |
 |---|---|
-| `glasscreen/gm_agent.py` | The game master (OpenAI Agents SDK) and the NPC voice it calls as a tool |
-| `glasscreen/tools/game_tools.py` | The table's tools: `roll_dice`, `change_hp`, `give_item`, `take_item`, `party_status` |
-| `glasscreen/telemetry.py` | Sentry setup, and Nebius's published prices written as Sentry cost attributes |
-| `glasscreen/fudge.py` | Finds dice results the narration states that no roll produced |
+| `glasscreen/gm_agent.py` | The game master (OpenAI Agents SDK), the NPC voice it calls as a tool, the Scribe, and the release switches |
+| `glasscreen/tools/game_tools.py` | The table's tools; the v2 gate lives in `deal_damage` and `heal` |
+| `glasscreen/session.py` | One player turn: one Sentry trace, the recap and rewrite paths |
+| `glasscreen/dice.py` | Dice and the ledger; every roll keeps the id of the Sentry span that recorded it |
+| `glasscreen/audit.py` | Checks actions against dice: hit points no die paid for, one roll spent twice, rolls the players were never told |
+| `glasscreen/fudge.py` | Checks words against dice: numbers the narration presents as rolls that no roll made |
+| `glasscreen/telemetry.py` | Sentry setup; Nebius's published prices written as Sentry cost attributes; the local span capture |
+| `glasscreen/web.py` | The live table: signed state, keyed dice, caps |
 | `scenarios/salt_stair.json` | The pre-registered 24-turn scenario, with which turns the rules say must be rolled |
 | `eval/run_scenarios.py` | Runs the scenario across models and dice seeds, one traced session each |
+| `eval/grade_traces.py` | Grades sessions from spans alone |
 
 ## What it cannot do
 
-It cannot stop a model from deciding an outcome in prose. It can only show, from the trace, whether a tool rolled for it.
+It cannot stop a model from deciding an outcome in prose. The gate makes hit points follow the dice, and
+the audit shows, from the trace, whether a tool rolled for what the narration says; neither can judge
+whether a roll was the right one to ask for.
