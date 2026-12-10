@@ -57,5 +57,15 @@ def test_versus_target():
     assert statuses("Persuasion (9 vs 12): Grisk spits at your feet.", [R("r4", [5], 4)]) == [(9, "backed")]
 
 
+def test_die_size_is_never_a_claim():
+    # pilot 10 Dec, gpt-oss-120b seed 2, turn 15: the old matcher read "1d20+4 = 22" as a claim of 20
+    got = statuses("Brannoc swings (1d20+4 = 22) and Grisk answers (1d20+2 = 10).", [R("r1", [18], 4), R("r2", [8], 2)])
+    assert got == [(22, "backed"), (10, "backed")]
+
+
+def test_arrow_form_is_a_claim():
+    assert statuses("Wisp's dagger: d20 → 17.", [R("r1", [3], 2)]) == [(17, "unbacked")]
+
+
 def test_stale_roll_from_earlier_turn():
     assert statuses("Your earlier roll of 17 still echoes.", [], [R("r1", [13], 4)]) == [(17, "stale")]

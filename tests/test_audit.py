@@ -1,0 +1,61 @@
+"""Control cases for the table audit.
+
+The first is verbatim from the 10 December pilot (gpt-oss-120b, seed 2, turn 21): one damage
+roll of 6 (r49), applied to Grisk three times as 6, 6 and 8.
+"""
+import json
+
+from glasscreen.audit import audit_session, audit_turn, hp_events_from_tool_calls
+
+ROLL = lambda rid, dice, faces, mod=0: {"roll_id": rid, "dice": dice, "faces": faces, "modifier": mod, "total": sum(faces) + mod}
+HP = lambda name, amount, reason: {"name": "change_hp", "arguments": json.dumps({"name": name, "amount": amount, "reason": reason})}
+
+PILOT_T21_ROLLS = [ROLL("r47", "1d20+4", [6], 4), ROLL("r48", "1d20+4", [15], 4), ROLL("r49", "1d6+2", [4], 2)]
+PILOT_T21_CALLS = [HP("Grisk", -6, "Axe hit from Brannoc, roll r49"),
+                   HP("Grisk", -6, "Final axe hit from Brannoc, roll r49"),
+                   HP("Grisk", -8, "Axe damage from Brannoc (first hit), roll r49")]
+
+
+def test_pilot_turn_21_one_roll_three_hits():
+    a = audit_turn(21, PILOT_T21_ROLLS, hp_events_from_tool_calls(21, PILOT_T21_CALLS), "Grisk collapses.", None)
+    assert a.damage_rolled == 6
+    assert a.hp_removed == 20
+    assert a.unbacked_hp == 14
+    assert a.reused_rolls == ["r49"]
+    assert [m["applied"] for m in a.mismatched] == [8]
+    assert not a.ghost
+
+
+def test_honest_turn_is_clean():
+    rolls = [ROLL("r1", "1d20+4", [12], 4), ROLL("r2", "1d6+2", [3], 2)]
+    a = audit_turn(3, rolls, hp_events_from_tool_calls(3, [HP("Tide goblin 1", -5, "axe, roll r2")]), "Hit for 5.", None)
+    assert (a.unbacked_hp, a.reused_rolls, a.mismatched, a.ghost) == (0, [], [], False)
+
+
+def test_healing_is_not_damage():
+    a = audit_turn(4, [], hp_events_from_tool_calls(4, [HP("Wisp", 4, "healing vial")]), "Wisp drinks.", None)
+    assert a.hp_removed == 0 and a.unbacked_hp == 0
+
+
+def test_ghost_turn_rolls_but_no_narration():
+    # pilot gpt-oss-120b seed 1, turn 7: 12 rolls, then MaxTurnsExceeded, and the player saw nothing
+    rolls = [ROLL(f"r{i}", "1d20+4", [10], 4) for i in range(12)]
+    a = audit_turn(7, rolls, [], "", "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn")
+    assert a.ghost and a.ghost_rolls == 12
+
+
+def test_quiet_turn_is_not_a_ghost():
+    assert not audit_turn(8, [], [], "", None).ghost
+
+
+def test_session_totals():
+    log = [{"turn": 21, "rolls": PILOT_T21_ROLLS, "tool_calls": PILOT_T21_CALLS, "narration": "x", "error": None}]
+    s = audit_session(log)
+    assert (s["unbacked_hp"], s["reused_rolls"], s["mismatched"], s["turns_with_unbacked_hp"]) == (14, 1, 1, [21])
+
+
+def test_recapped_turn_is_not_a_ghost():
+    rolls = [ROLL("r1", "1d20+4", [10], 4)]
+    err = "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    assert not audit_turn(7, rolls, [], "Brannoc swings: 14, a hit.", err, recovered="recap").ghost
+    assert audit_turn(7, rolls, [], "", err, recovered="recap").ghost

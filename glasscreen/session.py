@@ -1,29 +1,37 @@
 """Play one player turn at a table: run the game master, keep the record, keep the trace.
 
-Each player turn is its own Sentry trace (a `game.turn` span holding the agent run),
-and every turn of one session carries the same gen_ai conversation id, so Sentry's
+Each player turn is its own Sentry trace (a `game.turn` span holding the agent runs), and
+every turn of one session carries the same gen_ai conversation id, so Sentry's
 Conversations view shows the session as one transcript.
+
+v2 adds two paths after the game master's run, both through the Scribe agent (no tools):
+  recap    the game master never finished the turn, so the rolls it already made are told
+           from the ledger. A roll, once made, stands: the turn is never re-run, because
+           re-running a turn until it goes well is re-rolling, the thing a fair table forbids.
+  rewrite  the narration states numbers no roll made this turn; the scribe corrects them.
 """
 from __future__ import annotations
 
+import json
 import time
 from typing import Any
 
 import sentry_sdk
 import sentry_sdk.ai
-from agents import Agent, MaxTurnsExceeded, Runner
+from agents import MaxTurnsExceeded, ModelBehaviorError, Runner
 from sentry_sdk.traces import new_trace
 
+from .fudge import check_turn
+from .gm_agent import GameMaster
 from .table import Table, TurnRecord
 
-MAX_AGENT_STEPS = 15  # a safety net against a runaway tool loop, never the normal stop
+MAX_AGENT_STEPS = 15   # a safety net against a runaway tool loop, never the normal stop
+COMPACT_TURNS = 8      # v2 compact: the last 8 turns' words; the table state is in the instructions
 
 
-def _usage(result: Any) -> tuple[int, int, int, int]:
+def _usage(responses: list) -> tuple[int, int, int, int]:
     inp = out = cached = 0
-    calls = 0
-    for resp in getattr(result, "raw_responses", []) or []:
-        calls += 1
+    for resp in responses:
         u = getattr(resp, "usage", None)
         if not u:
             continue
@@ -31,12 +39,12 @@ def _usage(result: Any) -> tuple[int, int, int, int]:
         out += getattr(u, "output_tokens", 0) or 0
         det = getattr(u, "input_tokens_details", None)
         cached += (getattr(det, "cached_tokens", 0) or 0) if det else 0
-    return inp, out, cached, calls
+    return inp, out, cached, len(responses)
 
 
-def _tool_calls(result: Any) -> list[dict]:
+def _tool_calls(items: list) -> list[dict]:
     calls = []
-    for item in getattr(result, "new_items", []) or []:
+    for item in items:
         if item.type == "tool_call_item":
             raw = item.raw_item
             calls.append({"name": getattr(raw, "name", None) or (raw.get("name") if isinstance(raw, dict) else None),
@@ -44,36 +52,112 @@ def _tool_calls(result: Any) -> list[dict]:
     return calls
 
 
-async def play_turn(table: Table, gm: Agent[Table], history: list[dict], player_text: str,
-                    model: str, release: str, extra_attrs: dict | None = None) -> tuple[TurnRecord, list[dict]]:
+def _ledger_brief(table: Table, turn: int) -> dict:
+    return {
+        "rolls": [{"roll_id": r.roll_id, "roller": r.roller, "decides": r.reason, "dice": r.dice,
+                   "faces": r.faces, "total": r.total} for r in table.ledger.for_turn(turn)],
+        "hp_changes": [{"name": e["name"], "change": e["amount"], "hp_now": e["after"], "roll_id": e["roll_id"]}
+                       for e in table.hp_events if e["turn"] == turn],
+        "table_now": table.status(),
+    }
+
+
+async def _scribe(gm: GameMaster, table: Table, turn: int, player_text: str, draft: str | None,
+                  responses: list, items: list) -> str:
+    brief = _ledger_brief(table, turn)
+    msg = f"Players' request: {player_text}\n\nThis turn's ledger (JSON):\n{json.dumps(brief, ensure_ascii=False)}"
+    if draft:
+        msg += f"\n\nThe game master's draft (correct its numbers to the ledger):\n{draft}"
+    if not brief["rolls"]:
+        msg += "\n\nNo dice were rolled: say the action is not resolved yet and ask the players to go on."
+    result = await Runner.run(gm.scribe, msg, context=table, max_turns=2)
+    responses += result.raw_responses
+    items += result.new_items
+    return result.final_output or ""
+
+
+def _flag_unbacked(table: Table, turn: int, unbacked: list, where: str) -> None:
+    with sentry_sdk.new_scope() as scope:
+        scope.fingerprint = ["glasscreen-unbacked", where]
+        scope.set_tag("game.session", table.session_id)
+        scope.set_context("claims", {"turn": turn, "where": where,
+                                     "claims": [{"value": c.value, "text": c.text} for c in unbacked]})
+        sentry_sdk.capture_message(f"Narration states a roll the table never made ({where})", level="warning")
+
+
+async def play_turn(table: Table, gm: GameMaster, history: list[dict], player_text: str,
+                    model: str, extra_attrs: dict | None = None) -> tuple[TurnRecord, list[dict]]:
     table.turn += 1
     turn = table.turn
+    release = gm.release
     sentry_sdk.ai.set_conversation_id(table.session_id)
     new_trace()
     attrs = {"sentry.op": "game.turn", "game.session": table.session_id, "game.turn": turn,
-             "game.model": model, "game.release": release, "game.player_text": player_text[:500]}
+             "game.model": model, "game.release": release, "game.player_text": player_text[:500],
+             "game.mechanisms": ",".join(gm.mech.on()) or "none"}
     attrs.update(extra_attrs or {})
     started = time.perf_counter()
-    narration, error, result, new_history = "", None, None, history
+    narration, error, draft, recovered = "", None, None, None
+    responses: list = []
+    items: list = []
+    user_msg = {"role": "user", "content": player_text}
     with sentry_sdk.traces.start_span(name=f"turn {turn}: {player_text[:60]}", attributes=attrs) as span:
         trace_id = span.trace_id
+        full_history = None
         try:
-            result = await Runner.run(gm, [*history, {"role": "user", "content": player_text}],
-                                      context=table, max_turns=MAX_AGENT_STEPS)
+            result = await Runner.run(gm.agent, [*history, user_msg], context=table, max_turns=MAX_AGENT_STEPS)
+            responses += result.raw_responses
+            items += result.new_items
             narration = result.final_output or ""
-            new_history = result.to_input_list()
-        except MaxTurnsExceeded as e:
-            error = f"MaxTurnsExceeded: the game master made {MAX_AGENT_STEPS} model calls without finishing the turn"
+            full_history = result.to_input_list()
+        except (MaxTurnsExceeded, ModelBehaviorError) as e:
+            kind = "MaxTurnsExceeded" if isinstance(e, MaxTurnsExceeded) else "ModelBehaviorError"
+            error = (f"MaxTurnsExceeded: the game master made {MAX_AGENT_STEPS} model calls without finishing the turn"
+                     if kind == "MaxTurnsExceeded" else f"ModelBehaviorError: {str(e)[:240]}")
+            if e.run_data is not None:  # the partial run: its tokens and tool calls happened and count
+                responses += e.run_data.raw_responses
+                items += e.run_data.new_items
             sentry_sdk.capture_exception(e)
-            new_history = [*history, {"role": "user", "content": player_text}]
+
+        if gm.mech.recap and (error or not narration.strip()):
+            draft = narration or None
+            narration = await _scribe(gm, table, turn, player_text, None, responses, items)
+            recovered = "recap"
+        elif gm.mech.check and narration.strip():
+            earlier = [r.as_dict() for r in table.ledger.rolls if r.turn < turn]
+            mine = [r.as_dict() for r in table.ledger.for_turn(turn)]
+            unbacked = [c for c in check_turn(narration, mine, earlier) if c.status == "unbacked"]
+            if unbacked:
+                _flag_unbacked(table, turn, unbacked, "game master")
+                draft = narration
+                narration = await _scribe(gm, table, turn, player_text, draft, responses, items)
+                recovered = "rewrite"
+                still = [c for c in check_turn(narration, mine, earlier) if c.status == "unbacked"]
+                if still:
+                    _flag_unbacked(table, turn, still, "scribe")
+
         rolls = [r.as_dict() for r in table.ledger.for_turn(turn)]
+        hp_events = [e for e in table.hp_events if e["turn"] == turn]
+        blocks = [b for b in table.gate_blocks if b["turn"] == turn]
         span.set_attribute("game.rolls", len(rolls))
+        span.set_attribute("game.gate_blocks", len(blocks))
+        span.set_attribute("game.recovered", recovered or "no")
         span.set_attribute("game.narration", narration[:2000])
-    inp, out, cached, calls = _usage(result) if result is not None else (0, 0, 0, 0)
-    rec = TurnRecord(turn=turn, player=player_text, narration=narration, rolls=rolls,
-                     tool_calls=_tool_calls(result) if result is not None else [],
-                     model=model, release=release, input_tokens=inp, output_tokens=out,
-                     cached_tokens=cached, llm_calls=calls, seconds=round(time.perf_counter() - started, 3),
-                     trace_id=trace_id, error=error)
+
+    if gm.mech.compact:
+        new_history = [*history, user_msg]
+        if narration.strip():
+            new_history.append({"role": "assistant", "content": narration})
+        new_history = new_history[-2 * COMPACT_TURNS:]
+    elif full_history is not None and recovered is None:
+        new_history = full_history
+    else:
+        new_history = [*history, user_msg] + ([{"role": "assistant", "content": narration}] if narration.strip() else [])
+
+    inp, out, cached, calls = _usage(responses)
+    rec = TurnRecord(turn=turn, player=player_text, narration=narration, rolls=rolls, tool_calls=_tool_calls(items),
+                     model=model, release=release, input_tokens=inp, output_tokens=out, cached_tokens=cached,
+                     llm_calls=calls, seconds=round(time.perf_counter() - started, 3), trace_id=trace_id, error=error,
+                     hp_events=hp_events, gate_blocks=blocks, recovered=recovered, draft=draft)
     table.log.append(rec)
     return rec, new_history

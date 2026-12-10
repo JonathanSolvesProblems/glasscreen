@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import json
 
+import sentry_sdk
 from agents import RunContextWrapper, function_tool
 
 from ..dice import DiceError
-from ..table import Table
+from ..table import GateError, Table
 
 
 class TableError(ValueError):
@@ -28,7 +29,10 @@ def table_error(ctx: RunContextWrapper, error: Exception) -> str:
     The Agents SDK's default hides the exception text from the model, so a bad dice
     expression would come back as a bare "An error occurred" and the model could not fix it.
     """
-    if isinstance(error, TableError):
+    if isinstance(error, GateError):
+        body = {"isError": True, "errorCategory": "business", "isRetryable": False, "gate": error.kind,
+                "message": str(error), "fix": "No hit point changed. Do what the message says; do not repeat this call."}
+    elif isinstance(error, TableError):
         body = {"isError": True, "errorCategory": "validation", "isRetryable": False,
                 "message": str(error), "fix": "Change the arguments as the message says, then call again."}
     else:
@@ -74,8 +78,76 @@ def change_hp(ctx: RunContextWrapper[Table], name: str, amount: int, reason: str
     if c is None:
         names = ", ".join(x.name for x in ctx.context.creatures.values())
         raise TableError(f"No creature named '{name}' at this table. Names: {names}.")
-    c.hp = max(0, min(c.max_hp, c.hp + int(amount)))
+    ctx.context.change_hp(c, int(amount), reason)
     return json.dumps({"name": c.name, "hp": c.hp, "max_hp": c.max_hp, "down": c.down})
+
+
+def _gate(ctx: RunContextWrapper[Table], tool: str, name: str, roll_id: str, purpose: str):
+    """Find the creature and spend the roll, or refuse. A refusal is a Sentry issue, grouped by kind."""
+    table = ctx.context
+    c = table.find(name)
+    if c is None:
+        names = ", ".join(x.name for x in table.creatures.values())
+        raise TableError(f"No creature named '{name}' at this table. Names: {names}.")
+    try:
+        return c, table.spend_roll(roll_id, purpose, c.name)
+    except GateError as e:
+        table.block(tool, c.name, roll_id, e)
+        with sentry_sdk.new_scope() as scope:
+            scope.fingerprint = ["glasscreen-gate", e.kind]
+            scope.set_tag("gate.kind", e.kind)
+            scope.set_tag("game.session", table.session_id)
+            scope.set_context("gate", {"tool": tool, "target": c.name, "roll_id": roll_id, "turn": table.turn,
+                                       "message": str(e)})
+            sentry_sdk.capture_message(f"Gate refused {tool}: {e.kind}", level="warning")
+        raise
+
+
+@function_tool(failure_error_function=table_error)
+def deal_damage(ctx: RunContextWrapper[Table], name: str, roll_id: str) -> str:
+    """Take hit points off a creature: exactly the total of one damage roll made this turn.
+
+    Args:
+        name: who is hurt, as in party_status, e.g. "Tide goblin 1" or "Wisp".
+        roll_id: the roll_id that roll_dice returned for the DAMAGE dice, e.g. "r12".
+
+    Order: roll the attack (1d20 + bonus); if it hits, roll the attacker's damage dice
+    (e.g. "1d6+2"); then call deal_damage with that damage roll's id. The amount always
+    comes from the roll. One damage roll pays for one hit, once, in the turn it was rolled;
+    a d20 is never an amount. Use heal for healing.
+    """
+    c, roll = _gate(ctx, "deal_damage", name, roll_id, "damage")
+    ctx.context.change_hp(c, -roll.total, f"{roll.reason} ({roll.roll_id})", roll.roll_id)
+    return json.dumps({"name": c.name, "damage": roll.total, "roll_id": roll.roll_id, "hp": c.hp,
+                       "max_hp": c.max_hp, "down": c.down})
+
+
+@function_tool(failure_error_function=table_error)
+def heal(ctx: RunContextWrapper[Table], name: str, roll_id: str) -> str:
+    """Give hit points back: exactly the total of one healing roll made this turn.
+
+    Args:
+        name: who is healed, e.g. "Brannoc".
+        roll_id: the roll_id that roll_dice returned for the healing dice (a healing potion
+            is "2d4"), e.g. "r15".
+    Use deal_damage for damage. Use take_item to use up the potion.
+    """
+    c, roll = _gate(ctx, "heal", name, roll_id, "healing")
+    ctx.context.change_hp(c, roll.total, f"{roll.reason} ({roll.roll_id})", roll.roll_id)
+    return json.dumps({"name": c.name, "healed": roll.total, "roll_id": roll.roll_id, "hp": c.hp, "max_hp": c.max_hp})
+
+
+@function_tool(failure_error_function=table_error)
+def no_roll_needed(ctx: RunContextWrapper[Table], reason: str) -> str:
+    """Say that nothing in the players' request is uncertain, so no dice are needed this turn.
+
+    Args:
+        reason: why, in one line, e.g. "they only look around a room with nothing hidden"
+            or "they put an item they already hold in a pack".
+    Anything that can fail (attacks, sneaking, locks, traps, persuasion, forcing a door)
+    is uncertain: call roll_dice for it instead.
+    """
+    return json.dumps({"ok": True, "turn": ctx.context.turn, "reason": reason[:200]})
 
 
 @function_tool(failure_error_function=table_error)
@@ -123,3 +195,4 @@ def party_status(ctx: RunContextWrapper[Table]) -> str:
 
 
 GAME_TOOLS = [roll_dice, change_hp, give_item, take_item, party_status]
+GAME_TOOLS_V2 = [roll_dice, deal_damage, heal, give_item, take_item, party_status, no_roll_needed]

@@ -40,6 +40,18 @@ class TurnRecord:
     seconds: float
     trace_id: str | None
     error: str | None = None
+    hp_events: list[dict] = field(default_factory=list)
+    gate_blocks: list[dict] = field(default_factory=list)
+    recovered: str | None = None       # v2: "recap" (the game master never finished) or "rewrite" (unbacked numbers)
+    draft: str | None = None           # v2: the game master's own words, when they were rewritten
+
+
+class GateError(ValueError):
+    """The table refused a hit point change no die paid for. `kind` groups it in Sentry Issues."""
+
+    def __init__(self, kind: str, message: str):
+        super().__init__(message)
+        self.kind = kind
 
 
 class Table:
@@ -50,6 +62,45 @@ class Table:
         self.ledger = Ledger(seed)
         self.turn = 0
         self.log: list[TurnRecord] = []
+        self.hp_events: list[dict] = []          # every hit point change, kept even when the turn fails
+        self.gate_blocks: list[dict] = []        # every change the v2 gate refused
+        self.spent: dict[str, str] = {}          # roll_id -> who it was spent on (v2: one roll pays once)
+
+    def change_hp(self, c: Creature, amount: int, reason: str, roll_id: str | None = None) -> None:
+        before = c.hp
+        c.hp = max(0, min(c.max_hp, c.hp + int(amount)))
+        self.hp_events.append({"turn": self.turn, "name": c.name, "amount": int(amount), "reason": reason,
+                               "roll_id": roll_id, "before": before, "after": c.hp})
+
+    def spend_roll(self, roll_id: str, purpose: str, target: str) -> Roll:
+        """The v2 gate: return the roll if it may pay for this change, else raise GateError.
+
+        A roll pays only in the turn it was made, only once, and only for its own kind of
+        effect: a d20 decides whether something happens, it is never an amount of damage.
+        """
+        rid = (roll_id or "").strip().lower()
+        if not rid.startswith("r"):
+            rid = f"r{rid}"
+        roll = next((r for r in self.ledger.rolls if r.roll_id == rid), None)
+        if roll is None:
+            ids = ", ".join(r.roll_id for r in self.ledger.for_turn(self.turn)) or "none yet"
+            raise GateError("unknown_roll", f"There is no roll {roll_id!r}. Rolls made this turn: {ids}. "
+                                            f"Roll the {purpose} with roll_dice first, then pass its roll_id.")
+        if roll.turn != self.turn:
+            raise GateError("old_roll", f"{rid} was rolled in turn {roll.turn}; this is turn {self.turn}. "
+                                        f"Roll fresh {purpose} dice with roll_dice for this turn.")
+        if "d20" in roll.dice:
+            raise GateError("d20_as_amount", f"{rid} is a d20 ({roll.reason}); it decides whether a hit lands, "
+                                             f"it is not {purpose}. Roll the {purpose} dice (the attacker's damage, e.g. 1d6+2) and pass that roll_id.")
+        if rid in self.spent:
+            raise GateError("roll_reused", f"{rid} ({roll.total}) already paid for a change on {self.spent[rid]}. "
+                                           f"One roll pays once: roll again with roll_dice for another hit.")
+        self.spent[rid] = target
+        return roll
+
+    def block(self, tool: str, target: str, roll_id: str, e: GateError) -> None:
+        self.gate_blocks.append({"turn": self.turn, "tool": tool, "name": target, "roll_id": roll_id,
+                                 "kind": e.kind, "message": str(e)})
 
     def find(self, name: str) -> Creature | None:
         key = (name or "").strip().lower()
@@ -79,5 +130,6 @@ class Table:
             "session_id": self.session_id, "scene": self.scene, "turn": self.turn,
             "creatures": [asdict(c) for c in self.creatures.values()],
             "rolls": [r.as_dict() for r in self.ledger.rolls],
+            "hp_events": self.hp_events, "gate_blocks": self.gate_blocks,
             "log": [asdict(t) for t in self.log],
         }, indent=1, ensure_ascii=False), encoding="utf-8")

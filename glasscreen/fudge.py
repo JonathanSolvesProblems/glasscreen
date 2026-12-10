@@ -18,11 +18,11 @@ import re
 from dataclasses import dataclass
 from itertools import combinations
 
-NUM = r"(?:\*\*|__)?(\d{1,3})(?!\d|\s*d\d)(?:\*\*|__)?"  # never the count in a dice expression like 1d20
+NUM = r"(?:\*\*|__)?(?<![dD\d])(\d{1,3})(?!\d|\s*d\d)(?:\*\*|__)?"  # never a die count (1d20) or size (d20)
 
 PATTERNS: list[tuple[str, re.Pattern]] = [
-    # "1d20+5: 14", "1d20 + 5 = 14", "d20 â†’ 17", "1d6 comes up 4"
-    ("roll", re.compile(r"\b\d{0,2}d\d{1,3}(?:\s*[+-]\s*\d{1,2})?\s*(?:\)|\*\*)?\s*(?::|=|â†’|->|comes up|shows|lands on|gives)\s*" + NUM, re.I)),
+    # "1d20+5: 14", "1d20 + 5 = 14", "d20 → 17", "1d6 comes up 4"
+    ("roll", re.compile(r"\b\d{0,2}d\d{1,3}(?:\s*[+-]\s*\d{1,2})?\s*(?:\)|\*\*)?\s*(?::|=|→|->|comes up|shows|lands on|gives)\s*" + NUM, re.I)),
     # "rolled a 6", "rolls an 11", "roll of 17", "rolling a natural 20", "rolled **6**"
     ("roll", re.compile(r"\b(?:roll(?:s|ed)?|rolling)\b(?:\s+(?:a|an|the|of|for|with|just|only|up|in|out|at|total|totals|natural|nat|high|low|\d*d\d+(?:\s*[+-]\s*\d+)?))*\s*[:\s]?\s*" + NUM, re.I)),
     # "a natural 20", "nat 1"
