@@ -1,14 +1,15 @@
-// Glasscreen live table. No framework: the page is one form, one list and one lens.
+// Glasscreen live table. No framework: the page is one form, one list and one glass screen.
 // The server keeps nothing between requests; the signed table state lives in this tab.
 
-import { place, chipSvg } from "/lens.js";
+import { sortRolls, renderPanes, rollHtml, lead } from "/screen.js";
 
 const $ = (id) => document.getElementById(id);
 const KEY = "glasscreen.table";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wide = matchMedia("(min-width: 1100px)");
 
 let game = load() || { state: null, table: null, turns: [] };
-let selected = null; // roll_id shown in the receipt
+let selected = null; // roll_id shown in the receipt above the screen
 
 // ---------- helpers ----------
 
@@ -21,16 +22,20 @@ function save() {
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
-// The narration is the model's: escaped, paragraphs kept, bold and italics kept, nothing restyled.
+// The narration is the model's words, escaped. Its markdown is set as prose: emphasis markers and
+// list bullets are dropped, every word and line is kept.
+function inline(t) {
+  return t.replace(/\*\*(.+?)\*\*/g, "$1").replace(/__(.+?)__/g, "$1").replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, "$1<em>$2</em>");
+}
 function prose(text) {
-  return esc(text).trim().split(/\n{2,}/).map((p) => "<p>" + p
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, "$1<em>$2</em>")
-    .replace(/\n/g, "<br>") + "</p>").join("");
+  return esc(text).trim().split(/\n{2,}/).map((block) => {
+    const lines = block.split("\n").map((l) => l.trim().replace(/^(?:[-*•]|#{1,6})\s+/, "")).filter(Boolean);
+    return `<p>${inline(lines.join("<br>"))}</p>`;
+  }).join("");
 }
 function signed(n) { return n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0"; }
-function short(id) { return id ? `${id.slice(0, 8)}…${id.slice(-4)}` : ""; }
 function el(html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+const creatures = () => (game.table ? [...game.table.party, ...game.table.foes] : []);
 
 async function api(path, body) {
   const r = await fetch(path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
@@ -45,65 +50,62 @@ async function api(path, body) {
   return data;
 }
 
-// ---------- the lens ----------
+// ---------- the receipt ----------
 
-function renderLens(flash) {
-  const last = game.turns[game.turns.length - 1];
-  const chips = $("chips");
-  chips.replaceChildren();
-  const note = $("lens-note");
-  if (!last) {
-    note.textContent = "No dice yet. Each die the game master rolls lands on the lens. Open one to read the span that recorded it.";
-    note.hidden = false;
-    $("receipt").hidden = true;
-    return;
-  }
-  const rolls = last.rolls || [];
-  const refusedIds = new Set((last.gate_blocks || []).map((b) => b.roll_id).filter(Boolean));
-  const pos = place(rolls.length);
-  rolls.forEach((r, i) => {
-    const li = el(`<li class="chip${flash ? " lit" : ""}" style="left:${pos[i][0]}%;top:${pos[i][1]}%;--d:${i * 110}ms">
-      <button type="button" aria-expanded="false" aria-controls="receipt"
-        aria-label="Roll ${esc(r.roll_id)}: ${esc(r.dice)} by ${esc(r.roller)}, total ${r.total}. Show its receipt.">
-        ${chipSvg({ total: r.total, dice: r.dice, refused: refusedIds.has(r.roll_id) })}
-      </button></li>`);
-    li.querySelector("button").addEventListener("click", () => showReceipt(r.roll_id));
-    chips.append(li);
-  });
-  if (!rolls.length) {
-    note.textContent = "The game master rolled nothing this turn" + ((last.tool_calls || []).includes("no_roll_needed") ? " and said why: no die was needed." : ".");
-  } else {
-    note.textContent = "";
-  }
-  if (flash && !reduced) {
-    const mark = document.querySelector(".mark");
-    mark.classList.remove("lit"); void mark.offsetWidth; mark.classList.add("lit");
-  }
-  showReceipt(selected && rolls.some((r) => r.roll_id === selected) ? selected : rolls[0]?.roll_id);
-}
-
-function showReceipt(rollId) {
-  const box = $("receipt");
-  const last = game.turns[game.turns.length - 1];
-  const rolls = (last && last.rolls) || [];
-  const r = rolls.find((x) => x.roll_id === rollId);
-  document.querySelectorAll(".chip button").forEach((b, i) => b.setAttribute("aria-expanded", String((rolls[i] || {}).roll_id === rollId)));
-  if (!r) { box.hidden = true; $("lens-note").hidden = false; return; }
-  selected = rollId;
-  $("lens-note").hidden = true;
+// The receipt reads as an entry in the keeper's log: what the roll was for, what the die said,
+// what it paid for, and the span and trace that recorded it.
+function receiptHtml(r, t) {
   const faces = (r.faces || []).join(" + ");
   const sum = r.modifier ? `${faces} ${r.modifier < 0 ? "−" : "+"} ${Math.abs(r.modifier)} = ${r.total}` : `${faces} = ${r.total}`;
-  const spent = (last.hp_changes || []).filter((h) => h.roll_id === r.roll_id);
-  const span = r.span_id
-    ? `<dt>Span</dt><dd class="rec">${esc(r.span_id)}</dd><dt>Trace</dt><dd class="rec">${esc(r.trace_id)}</dd>`
-    : `<dt>Span</dt><dd>None: tracing was off for this table, so only the ledger holds this roll.</dd>`;
-  box.innerHTML = `<h3><span class="rec">${esc(r.roll_id)}</span>, rolled by ${esc(r.roller)}</h3>
-    <p class="why">${esc(r.reason)}</p>
-    <dl><dt>Dice</dt><dd class="rec">${esc(r.dice)}</dd>
-    <dt>Faces</dt><dd class="rec">${esc(sum)}</dd>
-    ${spent.map((h) => `<dt>Paid for</dt><dd><span class="rec">${signed(h.change)}</span> hit points to ${esc(h.name)}</dd>`).join("")}
-    ${span}</dl>`;
-  box.hidden = false;
+  const spent = (t.hp_changes || []).filter((h) => h.roll_id === r.roll_id);
+  const refused = (t.gate_blocks || []).filter((b) => b.roll_id === r.roll_id);
+  const why = String(r.reason || "A roll").trim();
+  const ids = r.span_id
+    ? `<dl class="ids"><dt>Span</dt><dd class="rec">${esc(r.span_id)}</dd><dt>Trace</dt><dd class="rec">${esc(r.trace_id)}</dd></dl>`
+    : `<p class="entry-line">No span: tracing was off for this table, so only the ledger holds this roll.</p>`;
+  return `<h3 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h3>
+    <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}: ${esc(sum)}</span>.</p>
+    ${spent.map((h) => `<p class="entry-line">It paid for <span class="num">${signed(h.change)}</span> hit points to ${esc(h.name)}.</p>`).join("")}
+    ${refused.map((b) => `<p class="entry-line refused">Refused. ${esc(b.message)}</p>`).join("")}
+    ${ids}`;
+}
+
+// ---------- the screen ----------
+
+function renderScreen(flash) {
+  const last = game.turns[game.turns.length - 1];
+  const cs = creatures();
+  const rolls = (last && last.rolls) || [];
+  const refusedIds = new Set(((last && last.gate_blocks) || []).map((b) => b.roll_id).filter(Boolean));
+  const { byPane, stray } = sortRolls(rolls, cs);
+  renderPanes($("panes"), cs, byPane, stray, { refusedIds, lit: flash && !reduced });
+  $("panes").querySelectorAll(".die").forEach((b) => b.addEventListener("click", () => showReceipt(b.getAttribute("aria-expanded") === "true" ? null : b.dataset.roll, true)));
+
+  const note = $("screen-note");
+  note.hidden = !last; // before the first roll the empty panes say enough
+  if (!last) note.textContent = "";
+  else if (!rolls.length) note.textContent = "No die this turn" + ((last.tool_calls || []).includes("no_roll_needed") ? ": the game master said none was needed." : ".");
+  else note.textContent = `${rolls.length} ${rolls.length === 1 ? "die" : "dice"} this turn. Open one to read the Sentry span that recorded it.`;
+
+  if (flash && !reduced) {
+    const f = $("stage");
+    f.classList.remove("landed"); void f.offsetWidth; f.classList.add("landed");
+  }
+  showReceipt(selected && rolls.some((r) => r.roll_id === selected) ? selected : null, false);
+}
+
+function showReceipt(rollId, chosen) {
+  const last = game.turns[game.turns.length - 1];
+  const r = ((last && last.rolls) || []).find((x) => x.roll_id === rollId);
+  const dice = $("panes").querySelectorAll(".die");
+  dice.forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.roll === rollId)));
+  if (!r) { selected = null; $("receipt").hidden = true; $("screen-note").hidden = !last; lead($("stage"), $("leader"), null); return; }
+  selected = rollId;
+  $("screen-note").hidden = true;
+  $("receipt").innerHTML = receiptHtml(r, last);
+  $("receipt").hidden = false;
+  lead($("stage"), $("leader"), [...dice].find((b) => b.dataset.roll === rollId));
+  if (chosen && !wide.matches) $("receipt").scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
 }
 
 // ---------- the beam ----------
@@ -111,7 +113,7 @@ function showReceipt(rollId) {
 function notesFor(t) {
   const out = [];
   for (const h of t.hp_changes || []) {
-    out.push(`<li class="hp">${esc(h.name)} <b class="rec">${signed(h.change)}</b> to <b class="rec">${h.hp_after}</b> hit points, paid by <span class="rec">${esc(h.roll_id || "no roll")}${h.dice ? " " + esc(h.dice) : ""}</span></li>`);
+    out.push(`<li class="hp">${esc(h.name)} <span class="num">${signed(h.change)}</span> to <span class="num">${h.hp_after}</span> hit points, paid by ${h.roll_id ? `<span class="rec">${esc(h.roll_id)}</span>` : "no roll"}${h.dice ? ` <span class="num">${esc(h.dice)}</span>` : ""}</li>`);
   }
   for (const b of t.gate_blocks || []) {
     out.push(`<li class="refused">Refused: ${esc(b.tool.replace(/_/g, " "))} on ${esc(b.name || "nobody")}${b.roll_id ? ` with <span class="rec">${esc(b.roll_id)}</span>` : ""}. <span class="why">${esc(b.message)}</span></li>`);
@@ -124,16 +126,34 @@ function notesFor(t) {
   return out.length ? `<ul class="notes">${out.join("")}</ul>` : "";
 }
 
+// On a phone the screen scrolls away, so each turn carries its own dice under the narration.
+function stripHtml(t) {
+  if (!(t.rolls || []).length) return "";
+  const refusedIds = new Set((t.gate_blocks || []).map((b) => b.roll_id).filter(Boolean));
+  return `<ol class="strip dice" aria-label="Dice rolled in turn ${t.turn}">${t.rolls.map((r) => rollHtml(r, { refused: refusedIds.has(r.roll_id) })).join("")}</ol>
+    <div class="strip-receipt" hidden></div>`;
+}
+
 function renderBeam() {
   const list = $("turns");
   list.replaceChildren();
   const n = game.turns.length;
   game.turns.forEach((t, i) => {
     const age = Math.min(2, n - 1 - i);
-    list.append(el(`<li class="turn age-${age}">
-      <p class="you"><span class="n">Turn <span class="rec">${t.turn}</span></span>${esc(t.player)}</p>
+    const li = el(`<li class="turn age-${age}">
+      <span class="tn"><span class="vh">Turn </span>${t.turn}</span>
+      <p class="you">${esc(t.player)}</p>
       <div class="told">${t.narration ? prose(t.narration) : "<p>The game master said nothing this turn.</p>"}</div>
-      ${notesFor(t)}</li>`));
+      ${stripHtml(t)}${notesFor(t)}</li>`);
+    li.querySelectorAll(".strip .die").forEach((b) => b.addEventListener("click", () => {
+      const box = li.querySelector(".strip-receipt");
+      const r = t.rolls.find((x) => x.roll_id === b.dataset.roll);
+      const open = b.getAttribute("aria-expanded") === "true";
+      li.querySelectorAll(".strip .die").forEach((d) => d.setAttribute("aria-expanded", String(!open && d.dataset.roll === r.roll_id)));
+      box.innerHTML = open ? "" : receiptHtml(r, t);
+      box.hidden = open;
+    }));
+    list.append(li);
   });
   $("opening").hidden = n > 0;
   if (n) $("turns").lastElementChild.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
@@ -146,10 +166,10 @@ function renderLedger() {
   for (const t of game.turns) {
     const rows = [];
     for (const r of t.rolls || []) {
-      rows.push(`<tr><td class="rec">${esc(r.roll_id)}</td><td class="rec">${esc(r.dice)} = ${r.total}</td><td>${esc(r.roller)}, ${esc(r.reason)}</td><td class="rec ids">${r.span_id ? "span " + esc(r.span_id) : "no span"}</td></tr>`);
+      rows.push(`<tr><td class="rec">${esc(r.roll_id)}</td><td class="num">${esc(r.dice)} = ${r.total}</td><td>${esc(r.roller)}, ${esc(r.reason)}</td><td class="rec ids">${r.span_id ? "span " + esc(r.span_id) : "no span"}</td></tr>`);
     }
     list.append(el(`<li class="entry"><div>
-      <p class="said"><span class="n">Turn <span class="rec">${t.turn}</span></span>${esc(t.player)}</p>
+      <p class="said"><span class="n">Turn <span class="num">${t.turn}</span></span>${esc(t.player)}</p>
       ${rows.length ? `<table><tbody>${rows.join("")}</tbody></table>` : "<p>No roll.</p>"}
       ${notesFor(t)}
       ${t.trace_id ? `<p class="ids">Trace <span class="rec">${esc(t.trace_id)}</span>, ${esc(t.model || "")}, ${Number(t.seconds || 0).toFixed(1)} s</p>` : ""}
@@ -157,25 +177,31 @@ function renderLedger() {
   }
 }
 
-function renderParty() {
-  const tbl = game.table;
-  const dl = $("party");
-  if (!tbl) { dl.replaceChildren(); return; }
-  const row = (c) => `<div><dt>${esc(c.name)}</dt><dd>${c.down || c.hp <= 0 ? '<span class="down">down</span>' : `<span class="rec">${c.hp}/${c.max_hp}</span>`}</dd></div>`;
-  dl.innerHTML = `<dl class="ours">${tbl.party.map(row).join("")}</dl><dl class="foes">${tbl.foes.map(row).join("")}</dl>`;
-  $("left").textContent = tbl.turns_left;
-}
-
 function renderLog() {
   const rolls = game.turns.reduce((a, t) => a + (t.rolls || []).length, 0);
   const refused = game.turns.reduce((a, t) => a + (t.gate_blocks || []).length, 0);
   $("log").innerHTML = game.turns.length
-    ? `Turn <span class="rec">${game.turns.length}</span> of <span class="rec">${game.table ? game.table.turn + game.table.turns_left : 40}</span>, <span class="rec">${rolls}</span> ${rolls === 1 ? "die" : "dice"} recorded${refused ? `, <span class="refused"><span class="rec">${refused}</span> refused</span>` : ""}`
+    ? `Turn <span class="num">${game.turns.length}</span> of <span class="num">${game.table ? game.table.turn + game.table.turns_left : 40}</span>, <span class="num">${rolls}</span> ${rolls === 1 ? "roll" : "rolls"} recorded${refused ? `, <span class="refused"><span class="num">${refused}</span> refused</span>` : ""}`
     : "";
+  if (game.table) $("left").textContent = game.table.turns_left;
+}
+
+// The prompt is the game master's own last question when it asked one.
+function renderAsk() {
+  const last = game.turns[game.turns.length - 1];
+  let ask = "What do Brannoc and Wisp do?";
+  if (last && last.narration) {
+    const plain = last.narration.replace(/\*+/g, "").trim();
+    const m = /([^.!?\n]*\?)\s*$/.exec(plain);
+    if (m && m[1].trim().length <= 110) ask = m[1].trim();
+    else ask = "What do you do next?";
+  }
+  $("ask").textContent = ask;
+  $("say").placeholder = last ? "Say it in a sentence or two" : "Wisp sneaks down the stair first";
 }
 
 function render(flash = false) {
-  renderBeam(); renderLedger(); renderParty(); renderLens(flash); renderLog();
+  renderBeam(); renderLedger(); renderScreen(flash); renderLog(); renderAsk();
 }
 
 // ---------- actions ----------
@@ -190,12 +216,11 @@ async function newTable() {
 }
 
 async function act(text) {
-  const form = $("act");
   $("go").disabled = true;
   $("say").readOnly = true;
   $("fault").hidden = true;
   $("waiting").hidden = false;
-  $("glass").classList.add("choosing");
+  $("stage").classList.add("choosing");
   try {
     if (!game.state) await newTable();
     const d = await api("/api/turn", { state: game.state, text });
@@ -206,16 +231,17 @@ async function act(text) {
     save();
     $("say").value = "";
     $("chars").textContent = "0";
+    $("chars-note").hidden = true;
     render(true);
   } catch (e) {
     $("fault").textContent = e.message;
     $("fault").hidden = false;
   } finally {
     $("waiting").hidden = true;
-    $("glass").classList.remove("choosing");
+    $("stage").classList.remove("choosing");
     $("go").disabled = false;
     $("say").readOnly = false;
-    form.querySelector("textarea").focus({ preventScroll: true });
+    $("say").focus({ preventScroll: true });
   }
 }
 
@@ -228,7 +254,9 @@ $("say").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("act").requestSubmit(); }
 });
 $("say").addEventListener("input", () => {
-  $("chars").textContent = $("say").value.length;
+  const len = $("say").value.length;
+  $("chars").textContent = len;
+  $("chars-note").hidden = len < 200;
   if (!CSS.supports("field-sizing", "content")) { $("say").style.height = "auto"; $("say").style.height = Math.min(168, $("say").scrollHeight + 2) + "px"; }
 });
 $("fresh").addEventListener("click", () => { sessionStorage.removeItem(KEY); newTable().catch((e) => { $("fault").textContent = e.message; $("fault").hidden = false; }); });
@@ -236,7 +264,8 @@ $("fresh").addEventListener("click", () => { sessionStorage.removeItem(KEY); new
 $("behind").addEventListener("click", () => {
   const ledger = $("behind").getAttribute("aria-pressed") !== "true";
   $("ledger").hidden = !ledger;
-  $("beam").hidden = ledger;
+  $("beam").classList.toggle("away", ledger); // the screen stays; the story steps aside for the ledger
+  $("act").hidden = ledger;
   $("behind").setAttribute("aria-pressed", String(ledger));
   $("behind").textContent = ledger ? "Back to the table" : "Behind the screen";
 });
@@ -246,8 +275,15 @@ $("theme").addEventListener("click", () => {
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem("glasscreen.theme", next); } catch { /* private mode */ }
   $("theme").textContent = next === "day" ? "Night view" : "Day view";
+  renderScreen(false); // each view has its own drawing, so the panes move
 });
 $("theme").textContent = document.documentElement.dataset.theme === "day" ? "Night view" : "Day view";
+
+// the thread from receipt to die follows the die when the window changes size
+addEventListener("resize", () => {
+  const b = [...$("panes").querySelectorAll(".die")].find((x) => x.dataset.roll === selected);
+  lead($("stage"), $("leader"), b);
+});
 
 api("/api/health").then((h) => { if (h && h.model) $("model").textContent = h.model.split("/").pop(); }).catch(() => {});
 

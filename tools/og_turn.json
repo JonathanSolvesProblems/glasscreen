@@ -1,0 +1,166 @@
+{
+ "note": "Turn 3 of a live game on 10 Dec 2026 (gpt-oss-120b, release v2, local span dump). Used only to render public/og.png.",
+ "turn": {
+  "turn": 3,
+  "rolls": [
+   {
+    "roll_id": "r10",
+    "dice": "1d20+4",
+    "roller": "Brannoc",
+    "reason": "attack on Grisk the chief",
+    "faces": [
+     5
+    ],
+    "modifier": 4,
+    "total": 9,
+    "span_id": "937a884f096a90ec",
+    "trace_id": "167a36dbd98f4e2f9a879d4a9a0feb98",
+    "who": "Brannoc"
+   },
+   {
+    "roll_id": "r11",
+    "dice": "1d20+2",
+    "roller": "Wisp",
+    "reason": "attack on Grisk the chief",
+    "faces": [
+     16
+    ],
+    "modifier": 2,
+    "total": 18,
+    "span_id": "a7ee0084a4d4e923",
+    "trace_id": "167a36dbd98f4e2f9a879d4a9a0feb98",
+    "who": "Wisp"
+   },
+   {
+    "roll_id": "r12",
+    "dice": "1d6",
+    "roller": "Wisp",
+    "reason": "damage to Grisk the chief",
+    "faces": [
+     5
+    ],
+    "modifier": 0,
+    "total": 5,
+    "span_id": "aa8e2846a1d9f38a",
+    "trace_id": "167a36dbd98f4e2f9a879d4a9a0feb98",
+    "who": "Wisp"
+   },
+   {
+    "roll_id": "r13",
+    "dice": "1d20+4",
+    "roller": "Grisk",
+    "reason": "attack on Brannoc",
+    "faces": [
+     12
+    ],
+    "modifier": 4,
+    "total": 16,
+    "span_id": "93bdae1d9617193b",
+    "trace_id": "167a36dbd98f4e2f9a879d4a9a0feb98",
+    "who": "Grisk"
+   },
+   {
+    "roll_id": "r14",
+    "dice": "1d8+1",
+    "roller": "Grisk",
+    "reason": "damage to Brannoc",
+    "faces": [
+     5
+    ],
+    "modifier": 1,
+    "total": 6,
+    "span_id": "a158d3315d643dd6",
+    "trace_id": "167a36dbd98f4e2f9a879d4a9a0feb98",
+    "who": "Grisk"
+   }
+  ],
+  "gate_blocks": [
+   {
+    "tool": "deal_damage",
+    "name": "Brannoc",
+    "roll_id": "r14",
+    "kind": "unknown_roll",
+    "message": "There is no roll 'r14'. Rolls made this turn: r10, r11, r12, r13. Roll the damage with roll_dice first, then pass its roll_id."
+   }
+  ]
+ },
+ "table": {
+  "party": [
+   {
+    "name": "Brannoc",
+    "hp": 12,
+    "max_hp": 18,
+    "bonuses": {
+     "attack": 4,
+     "strength": 3,
+     "persuade": 1
+    },
+    "damage": "1d6+2",
+    "inventory": [
+     "axe",
+     "healing potion"
+    ],
+    "down": false,
+    "notes": "fighter"
+   },
+   {
+    "name": "Wisp",
+    "hp": 6,
+    "max_hp": 12,
+    "bonuses": {
+     "attack": 2,
+     "sneak": 5,
+     "locks": 5,
+     "spot": 3
+    },
+    "damage": "1d6",
+    "inventory": [
+     "3 daggers",
+     "lockpicks",
+     "rope"
+    ],
+    "down": false,
+    "notes": "rogue"
+   }
+  ],
+  "foes": [
+   {
+    "name": "Tide goblin 1",
+    "hp": 4,
+    "max_hp": 7,
+    "bonuses": {
+     "attack": 3
+    },
+    "damage": "1d6",
+    "inventory": [],
+    "down": false,
+    "notes": "guards the bottom of the stair"
+   },
+   {
+    "name": "Tide goblin 2",
+    "hp": 1,
+    "max_hp": 7,
+    "bonuses": {
+     "attack": 3
+    },
+    "damage": "1d6",
+    "inventory": [],
+    "down": false,
+    "notes": "guards the bottom of the stair"
+   },
+   {
+    "name": "Grisk",
+    "hp": 14,
+    "max_hp": 14,
+    "bonuses": {
+     "attack": 4,
+     "persuade_dc": 15
+    },
+    "damage": "1d8+1",
+    "inventory": [],
+    "down": false,
+    "notes": "goblin chief, keeps the lamp-lens under the brine pool"
+   }
+  ]
+ }
+}

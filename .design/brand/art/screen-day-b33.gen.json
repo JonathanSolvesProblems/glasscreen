@@ -1,0 +1,25 @@
+{
+  "ai_generated": true,
+  "provider": "local",
+  "model": "flux-2-klein-base-4b-fp8.safetensors",
+  "subject": "a game master's folding table screen made of three tall clear glass panes in thin brass frames joined by small hinges, standing upright on a heavy timber table, seen from the players' side at a slight angle, an oil lamp burning on the table behind the glass, the bare lit table top behind the screen seen clearly through the panes, the panes themselves almost empty",
+  "references": [],
+  "transparent": false,
+  "lock_palette": null,
+  "direction_file": ".design/brand/art-direction-day.md",
+  "prompt": "a game master's folding table screen made of three tall clear glass panes in thin brass frames joined by small hinges, standing upright on a heavy timber table, seen from the players' side at a slight angle, an oil lamp burning on the table behind the glass, the bare lit table top behind the screen seen clearly through the panes, the panes themselves almost empty. Wood engraving printed in black ink on white paper: fine black lines cut with a steel burin, one line weight throughout, crisp and even, like a nineteenth-century book engraving. Form is built only from parallel hatching and cross-hatching; shadow is dense black hatching, lit surfaces are left as bare white paper. Black lines on pure white paper and nothing else: monochrome, no colour at all. One light source, a single oil lamp inside the picture; the paper is left bare around the lamp, and the hatching thickens as it moves away from the light. Clear glass is drawn almost empty: one bevelled edge line, two or three thin diagonal reflection lines, and whatever stands behind it seen through it, so the glass reads by what it lets through; timber as long straight grain lines. No people. One subject, centred, surrounded by a wide margin of white paper; nothing touches the edges of the picture.",
+  "date": "2026-12-09T21:52:32",
+  "runner": "ComfyUI",
+  "mode": "klein-base",
+  "text_encoder": "qwen_3_4b_fp8_mixed.safetensors",
+  "vae": "flux2-vae.safetensors",
+  "seed": 33,
+  "steps": 20,
+  "cfg": 4.0,
+  "negative": "colour, grey wash, soft gradients, airbrush, glow, bloom, lens flare, neon, 3D render, glossy plastic, photograph., black background, scratchboard, negative print, fantasy painting, parchment, gold leaf, ornate frame, border, vignette, watercolour., text, letters, numbers, runes, signature, watermark, logo., text, letters, numbers, words, caption, logo, watermark, signature, border, frame",
+  "size": [
+    1152,
+    864
+  ],
+  "seconds": 44.8
+}

@@ -16,3 +16,8 @@ None of these is the published result. Those are the traced runs, graded from Se
 | `v2/20261210T005409Z` | Smoke, 8 turns, Kimi-K3, after the decide fix: turn 7 rolls the round instead of narrating it. |
 | `v2/20261210T010209Z` | Pilot, spans captured locally: v2 after the decide fix and the table check, 5 models x 1 seed. Local summary: 0 skipped, 0 ghost rolls. `graded_from_spans.json` (the same sessions graded from the spans alone): 27 ghost rolls in 4 turns. The spans were right: the scribe ran out of tokens, the exception escaped the turn, and the eval runner recorded the failed turn with no rolls. Fixed the next commit: the ledger recap, and failed turns keep their rolls. |
 | `v2/20261210T011136Z` | Check of that fix, spans captured locally: v2, GLM-5.3-Flash and Kimi-K3, seed 6, 24 turns each. Graded from the spans alone: 86 rolls, 0 ghost rolls, 0 hit points without a die, 0 contradictions with the table, 0 skipped rolls (10 excused), 1 unbacked claim. Kimi-K3 twice ended a turn with `finish_reason=length` and no output (its reasoning used the 2,000-token budget); the recap told both turns. $0.83. |
+
+## Changes after the pilot runs, before any traced run
+
+- 10 Dec 2026: both game master prompts (`glasscreen/prompts/gm_v1.md`, `gm_v2.md`) gained one style line: prose paragraphs, no headings, lists or status blocks, and no hit point lists, because the live table shows hit points on the screen. The table rules and the scenario's pre-registered turns are unchanged.
+- 10 Dec 2026: the words-against-table check now reads hit points through markdown emphasis (`drops to **9 HP**`) and in status lines (`Grisk: 4 HP`). The v2 row above was graded before this change and must be regraded before it is quoted.

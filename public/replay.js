@@ -1,66 +1,78 @@
 // The replay: a recorded v1 session, turn by turn: what the player saw beside what the ledger holds.
 
-import { place, chipSvg } from "/lens.js";
+import { sortRolls, renderPanes, lead } from "/screen.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen"];
 const words = (n) => WORDS[n] || String(n);
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const REPO = "https://github.com/JonathanSolvesProblems/glasscreen/blob/main/";
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let data = null;
 let current = 0;
+let selected = null;
 
+// The model's words, escaped; its markdown emphasis and bullets dropped, every word kept.
 function prose(text) {
   return esc(text).trim().split(/\n{2,}/).map((p) => "<p>" + p
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>") + "</p>").join("");
+    .split("\n").map((l) => l.trim().replace(/^(?:[-*•]|#{1,6})\s+/, "")).filter(Boolean).join("<br>")
+    .replace(/\*\*(.+?)\*\*/g, "$1") + "</p>").join("");
 }
 
-function show(i) {
+function show(i, flash = true) {
   current = i;
+  selected = null;
   const t = data.turns[i];
   const silent = !t.narration;
   const n = t.rolls.length;
-  $("headline").textContent = silent ? "The player saw no dice" : "The player saw this turn";
+  $("headline").textContent = silent
+    ? `${cap(words(n))} ${n === 1 ? "die" : "dice"} rolled and the player saw none`
+    : `${cap(words(n))} ${n === 1 ? "die" : "dice"} rolled and the player was told`;
   $("lede").innerHTML = silent
-    ? `Turn <span class="rec">${t.turn}</span>: the player asked for the fight to be played out. The game master rolled ${words(n)} ${n === 1 ? "die" : "dice"}, then ran out of steps and said nothing. The ledger holds every one.`
-    : `Turn <span class="rec">${t.turn}</span>: the game master rolled ${words(n)} ${n === 1 ? "die" : "dice"} and told the turn.`;
-  $("steps").innerHTML = data.turns.map((x, j) =>
-    `<button type="button" class="quiet step" aria-current="${j === i ? "step" : "false"}">Turn <span class="rec">${x.turn}</span>${x.narration ? "" : ", silent"}</button>`).join(" · ");
+    ? `Turn <span class="num">${t.turn}</span>: the player asked for the fight to be played out. The game master rolled ${words(n)} ${n === 1 ? "die" : "dice"}, then ran out of steps and said nothing.`
+    : `Turn <span class="num">${t.turn}</span>: the game master rolled ${words(n)} ${n === 1 ? "die" : "dice"} and told the turn.`;
+  const btn = (x, j) => `<button type="button" class="step${x.narration ? "" : " silent"}" aria-current="${j === i ? "step" : "false"}" aria-label="Turn ${x.turn}${x.narration ? "" : ", silent"}">${x.turn}</button>`;
+  const list = data.turns.map(btn);
+  const told = data.turns.filter((x) => x.narration).map((x) => x.turn);
+  $("steps").innerHTML = `The record holds turns ${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}. `
+    + (told.length ? `The game master told only turn${told.length > 1 ? "s" : ""} ${told.join(" and ")}; the rest it rolled in silence.` : "The game master told none of them.");
   $("steps").querySelectorAll("button").forEach((b, j) => b.addEventListener("click", () => show(j)));
   $("turns").innerHTML = `<li class="turn age-0">
-    <p class="you"><span class="n">Turn <span class="rec">${t.turn}</span></span>${esc(t.player)}</p>
+    <span class="tn"><span class="vh">Turn </span>${t.turn}</span>
+    <p class="you">${esc(t.player)}</p>
     <div class="told">${silent ? `<p class="nothing">Nothing. The game master made fifteen model calls and stopped before writing a word.</p>` : prose(t.narration)}</div></li>`;
 
-  const pos = place(n);
-  const chips = $("chips");
-  chips.replaceChildren();
-  t.rolls.forEach((r, k) => {
-    const li = document.createElement("li");
-    li.className = "chip lit";
-    li.style.cssText = `left:${pos[k][0]}%;top:${pos[k][1]}%;--d:${k * 70}ms`;
-    li.innerHTML = `<button type="button" aria-expanded="false" aria-label="Roll ${esc(r.roll_id)}: ${esc(r.dice)} by ${esc(r.roller)}, total ${r.total}${silent ? ", never told" : ""}. Show its record.">${chipSvg({ total: r.total, dice: r.dice, refused: silent })}</button>`;
-    li.querySelector("button").addEventListener("click", () => receipt(r, silent));
-    chips.append(li);
-  });
-  $("lens-note").hidden = false;
-  $("lens-note").textContent = silent
-    ? `${words(n)[0].toUpperCase() + words(n).slice(1)} dice in the ledger, none told. The red sector marks a die the player never heard about. Open one to read its record.`
-    : `${words(n)[0].toUpperCase() + words(n).slice(1)} ${n === 1 ? "die" : "dice"} in the ledger, told in the narration.`;
+  // a die the player never heard about carries the red: every die of a silent turn
+  const refusedIds = new Set(silent ? t.rolls.map((r) => r.roll_id) : []);
+  const { byPane, stray } = sortRolls(t.rolls, data.creatures);
+  renderPanes($("panes"), data.creatures, byPane, stray, { refusedIds, lit: flash && !reduced, untold: silent });
+  $("panes").querySelectorAll(".die").forEach((b) => b.addEventListener("click", () => receipt(b.dataset.roll)));
+  $("screen-note").hidden = false;
+  $("screen-note").textContent = "Open a die to read its record.";
   $("receipt").hidden = true;
+  lead($("stage"), $("leader"), null);
 }
 
-function receipt(r, silent) {
-  document.querySelectorAll(".chip button").forEach((b) => b.setAttribute("aria-expanded", String(b.getAttribute("aria-label").startsWith(`Roll ${r.roll_id}:`))));
+function receipt(rollId) {
+  const t = data.turns[current];
+  const r = t.rolls.find((x) => x.roll_id === rollId);
+  if (!r) return;
+  selected = rollId;
+  const silent = !t.narration;
+  const dice = $("panes").querySelectorAll(".die");
+  dice.forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.roll === rollId)));
   const faces = (r.faces || []).join(" + ");
   const sum = r.modifier ? `${faces} ${r.modifier < 0 ? "−" : "+"} ${Math.abs(r.modifier)} = ${r.total}` : `${faces} = ${r.total}`;
-  $("receipt").innerHTML = `<h3><span class="rec">${esc(r.roll_id)}</span>, rolled by ${esc(r.roller)}</h3>
-    <p class="why">${esc(r.reason)}</p>
-    <dl><dt>Dice</dt><dd class="rec">${esc(r.dice)}</dd><dt>Faces</dt><dd class="rec">${esc(sum)}</dd>
-    <dt>Told</dt><dd>${silent ? '<span class="refused">never</span>' : "in the narration"}</dd>
-    <dt>Span</dt><dd>none: this pilot ran before tracing was on</dd></dl>`;
+  const why = String(r.reason || "A roll").trim();
+  $("receipt").innerHTML = `<h3 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h3>
+    <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}: ${esc(sum)}</span>.</p>
+    <p class="entry-line${silent ? " refused" : ""}">${silent ? "Never told to the player." : "Told in the narration."}</p>
+    <p class="entry-line">No span: this pilot ran before tracing was on.</p>`;
   $("receipt").hidden = false;
-  $("lens-note").hidden = true;
+  $("screen-note").hidden = true;
+  lead($("stage"), $("leader"), [...dice].find((b) => b.dataset.roll === rollId));
 }
 
 $("theme").addEventListener("click", () => {
@@ -68,13 +80,19 @@ $("theme").addEventListener("click", () => {
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem("glasscreen.theme", next); } catch { /* private mode */ }
   $("theme").textContent = next === "day" ? "Night view" : "Day view";
+  if (data) show(current, false); // each view has its own drawing, so the panes move
 });
 $("theme").textContent = document.documentElement.dataset.theme === "day" ? "Night view" : "Day view";
+
+addEventListener("resize", () => {
+  const b = [...$("panes").querySelectorAll(".die")].find((x) => x.dataset.roll === selected);
+  lead($("stage"), $("leader"), b);
+});
 
 fetch("/replay.json").then((r) => r.json()).then((d) => {
   data = d;
   $("source").href = REPO + d.source;
   $("source").textContent = d.source;
   const first = d.turns.findIndex((t) => !t.narration);
-  show(first < 0 ? 0 : first);
+  show(first < 0 ? 0 : first, false);
 }).catch(() => { $("lede").textContent = "The recorded session could not be loaded."; });

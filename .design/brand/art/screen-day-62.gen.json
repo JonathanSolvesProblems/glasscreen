@@ -1,0 +1,27 @@
+{
+  "ai_generated": true,
+  "provider": "local",
+  "model": "flux-2-klein-4b-fp8.safetensors",
+  "subject": "Change only the medium of this exact image: redraw it as a black ink pen engraving on white paper. Keep the camera, the framing, the five glass panes, their hinges, the oil lamp and the timber table exactly where they are. Lit areas become bare white paper; shadowed areas get fine black hatching.",
+  "references": [
+    ".design\\brand\\art\\screen-33.png"
+  ],
+  "transparent": false,
+  "lock_palette": null,
+  "direction_file": ".design/brand/art-direction.md",
+  "prompt": "Change only the medium of this exact image: redraw it as a black ink pen engraving on white paper. Keep the camera, the framing, the five glass panes, their hinges, the oil lamp and the timber table exactly where they are. Lit areas become bare white paper; shadowed areas get fine black hatching. Scratchboard illustration: fine white lines scratched out of a solid black board with a steel nib. One line weight throughout, crisp and even, like a nineteenth-century wood engraving printed in negative. Form is built only from parallel hatching and cross-hatching; lit surfaces are dense white hatching, shadow is left as solid black. White lines on pure black and nothing else: monochrome, no colour at all. One light source, a single lamp or beam inside or just beside the picture; the hatching is densest near the light and thins out into black. Clear glass is drawn almost empty: one bevelled edge line, two or three thin diagonal highlight streaks, and whatever stands behind it seen through it, so the glass reads by what it lets through; lighthouse lens glass as stepped prism rings; rock as broken contour hatching; timber as long straight grain lines. No people except, where asked, a hand; creatures are small and seen at a distance, faces never detailed. One subject, centred, surrounded by a wide margin of solid black; nothing touches the edges of the picture.",
+  "date": "2026-12-09T21:42:00",
+  "runner": "ComfyUI",
+  "mode": "klein",
+  "text_encoder": "qwen_3_4b_fp8_mixed.safetensors",
+  "vae": "flux2-vae.safetensors",
+  "seed": 62,
+  "steps": 4,
+  "cfg": 1.0,
+  "negative": "",
+  "size": [
+    1152,
+    864
+  ],
+  "seconds": 13.5
+}

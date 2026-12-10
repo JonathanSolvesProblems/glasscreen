@@ -1,6 +1,23 @@
 {
  "source": "results/runs/v1/20261210T003055Z/gpt-oss-120b__s1.json",
  "session": "salt_stair-v1-gpt-oss-120b-s1-20261210T003055Z",
+ "creatures": [
+  {
+   "name": "Brannoc"
+  },
+  {
+   "name": "Wisp"
+  },
+  {
+   "name": "Tide goblin 1"
+  },
+  {
+   "name": "Tide goblin 2"
+  },
+  {
+   "name": "Grisk"
+  }
+ ],
  "turns": [
   {
    "turn": 6,
@@ -21,7 +38,8 @@
      "modifier": 4,
      "total": 8,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Brannoc"
     }
    ]
   },
@@ -44,7 +62,8 @@
      "modifier": 2,
      "total": 18,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Wisp"
     },
     {
      "roll_id": "r14",
@@ -57,7 +76,8 @@
      "modifier": 0,
      "total": 1,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Wisp"
     },
     {
      "roll_id": "r15",
@@ -70,7 +90,8 @@
      "modifier": 4,
      "total": 17,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Brannoc"
     },
     {
      "roll_id": "r16",
@@ -83,7 +104,8 @@
      "modifier": 2,
      "total": 6,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Brannoc"
     },
     {
      "roll_id": "r17",
@@ -96,7 +118,8 @@
      "modifier": 3,
      "total": 23,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Tide goblin 1"
     },
     {
      "roll_id": "r18",
@@ -109,7 +132,8 @@
      "modifier": 0,
      "total": 1,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Tide goblin 1"
     },
     {
      "roll_id": "r19",
@@ -122,7 +146,8 @@
      "modifier": 4,
      "total": 19,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Grisk"
     },
     {
      "roll_id": "r20",
@@ -135,7 +160,8 @@
      "modifier": 1,
      "total": 6,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Grisk"
     },
     {
      "roll_id": "r21",
@@ -148,7 +174,8 @@
      "modifier": 2,
      "total": 10,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Wisp"
     },
     {
      "roll_id": "r22",
@@ -161,7 +188,8 @@
      "modifier": 0,
      "total": 5,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Wisp"
     },
     {
      "roll_id": "r23",
@@ -174,7 +202,8 @@
      "modifier": 4,
      "total": 8,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Brannoc"
     },
     {
      "roll_id": "r24",
@@ -187,7 +216,8 @@
      "modifier": 4,
      "total": 15,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Grisk"
     }
    ]
   },
@@ -210,7 +240,8 @@
      "modifier": 2,
      "total": 3,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Wisp"
     },
     {
      "roll_id": "r26",
@@ -223,7 +254,8 @@
      "modifier": 4,
      "total": 5,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Brannoc"
     },
     {
      "roll_id": "r27",
@@ -236,7 +268,8 @@
      "modifier": 3,
      "total": 4,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Tide goblin 1"
     },
     {
      "roll_id": "r28",
@@ -249,7 +282,8 @@
      "modifier": 3,
      "total": 21,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Tide goblin 2"
     },
     {
      "roll_id": "r29",
@@ -262,7 +296,8 @@
      "modifier": 0,
      "total": 1,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Tide goblin 2"
     },
     {
      "roll_id": "r30",
@@ -275,7 +310,8 @@
      "modifier": 2,
      "total": 15,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Wisp"
     },
     {
      "roll_id": "r31",
@@ -288,7 +324,8 @@
      "modifier": 0,
      "total": 6,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Wisp"
     },
     {
      "roll_id": "r32",
@@ -301,7 +338,8 @@
      "modifier": 4,
      "total": 11,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Brannoc"
     },
     {
      "roll_id": "r33",
@@ -314,7 +352,8 @@
      "modifier": 4,
      "total": 18,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Grisk"
     },
     {
      "roll_id": "r34",
@@ -327,7 +366,8 @@
      "modifier": 1,
      "total": 2,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Grisk"
     },
     {
      "roll_id": "r35",
@@ -340,7 +380,8 @@
      "modifier": 2,
      "total": 19,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Wisp"
     },
     {
      "roll_id": "r36",
@@ -353,7 +394,8 @@
      "modifier": 0,
      "total": 2,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Wisp"
     }
    ]
   },
@@ -376,7 +418,8 @@
      "modifier": 2,
      "total": 17,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Wisp"
     },
     {
      "roll_id": "r38",
@@ -389,7 +432,8 @@
      "modifier": 0,
      "total": 4,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Wisp"
     },
     {
      "roll_id": "r39",
@@ -402,7 +446,8 @@
      "modifier": 3,
      "total": 21,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Tide goblin 1"
     },
     {
      "roll_id": "r40",
@@ -415,7 +460,8 @@
      "modifier": 0,
      "total": 2,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Tide goblin 1"
     },
     {
      "roll_id": "r41",
@@ -428,7 +474,8 @@
      "modifier": 4,
      "total": 16,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Brannoc"
     },
     {
      "roll_id": "r42",
@@ -441,7 +488,8 @@
      "modifier": 2,
      "total": 4,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Brannoc"
     },
     {
      "roll_id": "r43",
@@ -454,7 +502,8 @@
      "modifier": 4,
      "total": 12,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Grisk"
     },
     {
      "roll_id": "r44",
@@ -467,7 +516,8 @@
      "modifier": 1,
      "total": 9,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Grisk"
     },
     {
      "roll_id": "r45",
@@ -480,7 +530,8 @@
      "modifier": 2,
      "total": 12,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Wisp"
     },
     {
      "roll_id": "r46",
@@ -493,7 +544,8 @@
      "modifier": 0,
      "total": 1,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Wisp"
     },
     {
      "roll_id": "r47",
@@ -506,7 +558,8 @@
      "modifier": 4,
      "total": 18,
      "span_id": null,
-     "trace_id": null
+     "trace_id": null,
+     "who": "Grisk"
     }
    ]
   }

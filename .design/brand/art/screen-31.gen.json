@@ -1,0 +1,25 @@
+{
+  "ai_generated": true,
+  "provider": "local",
+  "model": "flux-2-klein-base-4b-fp8.safetensors",
+  "subject": "a game master's folding table screen made of three tall clear glass panes in thin brass frames joined by small hinges, standing upright on a heavy timber table, seen from the players' side at a slight angle, an oil lamp burning on the table behind the glass, the bare lit table top behind the screen seen clearly through the panes, the panes themselves almost empty",
+  "references": [],
+  "transparent": false,
+  "lock_palette": null,
+  "direction_file": ".design/brand/art-direction.md",
+  "prompt": "a game master's folding table screen made of three tall clear glass panes in thin brass frames joined by small hinges, standing upright on a heavy timber table, seen from the players' side at a slight angle, an oil lamp burning on the table behind the glass, the bare lit table top behind the screen seen clearly through the panes, the panes themselves almost empty. Scratchboard illustration: fine white lines scratched out of a solid black board with a steel nib. One line weight throughout, crisp and even, like a nineteenth-century wood engraving printed in negative. Form is built only from parallel hatching and cross-hatching; lit surfaces are dense white hatching, shadow is left as solid black. White lines on pure black and nothing else: monochrome, no colour at all. One light source, a single lamp or beam inside or just beside the picture; the hatching is densest near the light and thins out into black. Clear glass is drawn almost empty: one bevelled edge line, two or three thin diagonal highlight streaks, and whatever stands behind it seen through it, so the glass reads by what it lets through; lighthouse lens glass as stepped prism rings; rock as broken contour hatching; timber as long straight grain lines. No people except, where asked, a hand; creatures are small and seen at a distance, faces never detailed. One subject, centred, surrounded by a wide margin of solid black; nothing touches the edges of the picture.",
+  "date": "2026-12-09T21:03:45",
+  "runner": "ComfyUI",
+  "mode": "klein-base",
+  "text_encoder": "qwen_3_4b_fp8_mixed.safetensors",
+  "vae": "flux2-vae.safetensors",
+  "seed": 31,
+  "steps": 20,
+  "cfg": 4.0,
+  "negative": "colour, grey wash, soft gradients, airbrush, glow, bloom, lens flare, neon, 3D render, glossy plastic, photograph., fantasy painting, parchment, gold leaf, ornate frame, border, vignette, watercolour, pencil sketch on white paper., text, letters, numbers, runes, signature, watermark, logo., text, letters, numbers, words, caption, logo, watermark, signature, border, frame",
+  "size": [
+    1152,
+    864
+  ],
+  "seconds": 45.8
+}
