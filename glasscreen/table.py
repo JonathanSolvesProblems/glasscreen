@@ -18,6 +18,7 @@ class Creature:
     damage: str = "1d6"
     inventory: list[str] = field(default_factory=list)
     notes: str = ""
+    aliases: list[str] = field(default_factory=list)   # how the narration may name it: "the chief"
 
     @property
     def down(self) -> bool:

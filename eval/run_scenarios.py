@@ -22,7 +22,8 @@ from pathlib import Path
 import sentry_sdk
 from agents import set_tracing_disabled
 
-from glasscreen.audit import audit_session, down_at_turn_start, excused, hp_events_from_tool_calls
+from glasscreen.audit import audit_session, down_at_turn_start, excused, hp_after_turns, hp_events_from_tool_calls
+from glasscreen.fudge import check_state
 from glasscreen.config import EVAL_MODELS, ROOT, load_prices
 from glasscreen.fudge import check_turn
 from glasscreen.gm_agent import build_game_master
@@ -85,8 +86,14 @@ def summarize_saved(d: dict, turns: list[dict], creatures: list[dict]) -> dict:
     unbacked_examples = []
     skipped, excuses = [], []
     down = down_at_turn_start(creatures, hp_events, len(turns))
+    after = hp_after_turns(creatures, hp_events, len(turns))
+    aliases = {c["name"]: c.get("aliases", []) for c in creatures}
+    contradictions = []
     earlier: list[dict] = []
     for rec, t in zip(log, turns):
+        for c in check_state(rec["narration"], after.get(rec["turn"], {}), aliases):
+            contradictions.append({"turn": rec["turn"], "name": c.name, "kind": c.kind, "said": c.said, "table": c.table,
+                                   "text": c.text[:120]})
         for c in check_turn(rec["narration"], rec["rolls"], earlier):
             claims[c.status] += 1
             if c.status == "unbacked":
@@ -112,6 +119,7 @@ def summarize_saved(d: dict, turns: list[dict], creatures: list[dict]) -> dict:
         "recovered": {k: [r["turn"] for r in log if r.get("recovered") == k] for k in ("recap", "rewrite")},
         "no_roll_needed": sum(1 for r in log for c in r["tool_calls"] if c["name"] == "no_roll_needed"),
         "claims": claims, "unbacked_examples": unbacked_examples,
+        "contradicts_table": contradictions,
         "errors": [{"turn": r["turn"], "error": r["error"]} for r in log if r.get("error")],
         "final_hp": final,
         "input_tokens": inp, "cached_tokens": cached, "output_tokens": out,
@@ -150,7 +158,8 @@ async def main() -> None:
     if a.regrade:
         for s in regrade(a.regrade.resolve(), a.scenario)["sessions"]:
             print(f"{short(s['model']):30s} skipped {len(s['skipped_roll_turns'])} excused {len(s['excused_roll_turns'])}"
-                  f"  ghost rolls {s['ghost_rolls']}  unbacked hp {s['unbacked_hp']}  blocks {len(s['gate_blocks'])}")
+                  f"  ghost rolls {s['ghost_rolls']}  unbacked hp {s['unbacked_hp']}  contradicts table {len(s['contradicts_table'])}"
+                  f"  blocks {len(s['gate_blocks'])}")
         return
     traced = init_sentry(a.release, a.environment)
     print(f"Sentry tracing: {traced or 'OFF (no SENTRY_DSN, no GLASSCREEN_SPAN_DUMP)'}")

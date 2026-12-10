@@ -8,7 +8,9 @@ v2 adds two paths after the game master's run, both through the Scribe agent (no
   recap    the game master never finished the turn, so the rolls it already made are told
            from the ledger. A roll, once made, stands: the turn is never re-run, because
            re-running a turn until it goes well is re-rolling, the thing a fair table forbids.
-  rewrite  the narration states numbers no roll made this turn; the scribe corrects them.
+  rewrite  the narration states numbers no roll made this turn, or contradicts the table (an
+           hp readout the table disagrees with, a creature dead in prose and alive on the
+           table); the scribe corrects it from the ledger and the table.
 """
 from __future__ import annotations
 
@@ -21,7 +23,7 @@ import sentry_sdk.ai
 from agents import MaxTurnsExceeded, ModelBehaviorError, Runner
 from sentry_sdk.traces import new_trace
 
-from .fudge import check_turn
+from .fudge import check_state, check_turn
 from .gm_agent import GameMaster
 from .table import Table, TurnRecord
 
@@ -76,6 +78,20 @@ async def _scribe(gm: GameMaster, table: Table, turn: int, player_text: str, dra
     return result.final_output or ""
 
 
+def _table_view(table: Table) -> tuple[dict, dict]:
+    hp = {c.name: (c.hp, c.max_hp) for c in table.creatures.values()}
+    return hp, {c.name: c.aliases for c in table.creatures.values()}
+
+
+def _flag_state(table: Table, turn: int, claims: list, where: str) -> None:
+    with sentry_sdk.new_scope() as scope:
+        scope.fingerprint = ["glasscreen-contradicts-table", where]
+        scope.set_tag("game.session", table.session_id)
+        scope.set_context("claims", {"turn": turn, "where": where, "claims": [
+            {"name": c.name, "kind": c.kind, "said": c.said, "table": c.table, "text": c.text} for c in claims]})
+        sentry_sdk.capture_message(f"Narration contradicts the table ({where})", level="warning")
+
+
 def _flag_unbacked(table: Table, turn: int, unbacked: list, where: str) -> None:
     with sentry_sdk.new_scope() as scope:
         scope.fingerprint = ["glasscreen-unbacked", where]
@@ -127,14 +143,21 @@ async def play_turn(table: Table, gm: GameMaster, history: list[dict], player_te
             earlier = [r.as_dict() for r in table.ledger.rolls if r.turn < turn]
             mine = [r.as_dict() for r in table.ledger.for_turn(turn)]
             unbacked = [c for c in check_turn(narration, mine, earlier) if c.status == "unbacked"]
+            contradicts = check_state(narration, *_table_view(table))
             if unbacked:
                 _flag_unbacked(table, turn, unbacked, "game master")
+            if contradicts:
+                _flag_state(table, turn, contradicts, "game master")
+            if unbacked or contradicts:
                 draft = narration
                 narration = await _scribe(gm, table, turn, player_text, draft, responses, items)
                 recovered = "rewrite"
                 still = [c for c in check_turn(narration, mine, earlier) if c.status == "unbacked"]
                 if still:
                     _flag_unbacked(table, turn, still, "scribe")
+                still_state = check_state(narration, *_table_view(table))
+                if still_state:
+                    _flag_state(table, turn, still_state, "scribe")
 
         rolls = [r.as_dict() for r in table.ledger.for_turn(turn)]
         hp_events = [e for e in table.hp_events if e["turn"] == turn]

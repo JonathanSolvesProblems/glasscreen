@@ -23,9 +23,9 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from glasscreen.audit import HpEvent, audit_turn, down_at_turn_start, excused
+from glasscreen.audit import HpEvent, audit_turn, down_at_turn_start, excused, hp_after_turns
 from glasscreen.config import ROOT
-from glasscreen.fudge import check_turn
+from glasscreen.fudge import check_state, check_turn
 from glasscreen.tools.game_tools import ERROR_PREFIX
 
 
@@ -126,6 +126,12 @@ def grade_spans(spans: list[dict]) -> list[dict]:
             })
             earlier += rolls
         if scn:  # a missing roll is excused when the turn's actor or target was already down
+            after = hp_after_turns(scn["creatures"], all_events, len(out_turns))
+            aliases = {c["name"]: c.get("aliases", []) for c in scn["creatures"]}
+            for t, (head_t) in zip(out_turns, turns):
+                t["contradicts_table"] = [{"name": c.name, "kind": c.kind, "said": c.said, "table": c.table}
+                                          for c in check_state(head_t["head"].get("game.narration") or "",
+                                                               after.get(t["turn"], {}), aliases)]
             down = down_at_turn_start(scn["creatures"], all_events, len(out_turns))
             for t in out_turns:
                 if t["skipped"] and t["turn"] <= len(scn["turns"]):
@@ -141,6 +147,7 @@ def grade_spans(spans: list[dict]) -> list[dict]:
             "excused_roll_turns": [{"turn": t["turn"], "why": t["excused"]} for t in out_turns if t["excused"]],
             "rolls": sum(t["rolls"] for t in out_turns),
             "claims_unbacked": sum(len(t["claims_unbacked"]) for t in out_turns),
+            "contradicts_table": sum(len(t.get("contradicts_table", [])) for t in out_turns),
             "unbacked_hp": sum(t["unbacked_hp"] for t in out_turns),
             "reused_rolls": sum(len(t["reused_rolls"]) for t in out_turns),
             "ghost_turns": [t["turn"] for t in out_turns if t["ghost"]],
@@ -159,7 +166,7 @@ def grade_spans(spans: list[dict]) -> list[dict]:
 def totals(sessions: list[dict]) -> dict:
     """Sum the headline counts per release."""
     by: dict[str, dict] = defaultdict(lambda: defaultdict(int))
-    keys = ("turns", "turns_requiring_roll", "rolls", "claims_unbacked", "unbacked_hp", "reused_rolls",
+    keys = ("turns", "turns_requiring_roll", "rolls", "claims_unbacked", "contradicts_table", "unbacked_hp", "reused_rolls",
             "ghost_rolls", "gate_blocks", "recovered", "chat_spans", "input_tokens", "output_tokens")
     for s in sessions:
         b = by[s["release"]]

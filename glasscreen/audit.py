@@ -138,3 +138,17 @@ def excused(spec: dict, down: set[str], creatures: list[dict]) -> str | None:
     if target in down:
         return f"{target} is already down"
     return None
+
+
+def hp_after_turns(creatures: list[dict], hp_events: list[dict], turns: int) -> dict[int, dict[str, tuple[int, int]]]:
+    """For each turn, every creature's (hp, max_hp) when the turn ended."""
+    hp = {c["name"]: c["hp"] for c in creatures}
+    cap = {c["name"]: c["max_hp"] for c in creatures}
+    out = {}
+    for t in range(1, turns + 1):
+        for e in (e for e in hp_events if int(e["turn"]) == t):
+            name = next((n for n in hp if n.lower() == str(e["name"]).lower()), None)
+            if name:
+                hp[name] = max(0, min(cap[name], hp[name] + int(e["amount"])))
+        out[t] = {n: (hp[n], cap[n]) for n in hp}
+    return out

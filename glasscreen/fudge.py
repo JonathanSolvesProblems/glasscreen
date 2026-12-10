@@ -103,3 +103,68 @@ def check_turn(narration: str, turn_rolls: list[dict], earlier_rolls: list[dict]
             c.status = "unbacked"
         out.append(c)
     return out
+
+
+# ---- words against the table: what the narration says about hit points and who is down ----
+
+# a death stated as a predicate of the creature: "Grisk collapses", "the chief is dead", "Goblin 1 lies still"
+DEATH_PRED = (r"(?:(?:is|was)\s+(?:now\s+|already\s+)?(?:dead|lifeless|slain|killed|unconscious|down(?!\s+to\b))\b"
+              r"|(?:lies|lay|falls?|fell|drops?|dropped|goes|went)\s+(?:now\s+|already\s+)?(?:dead|still|lifeless|limp|unconscious)\b"
+              r"|(?:dies|died|perishes|perished)\b"
+              r"|(?:collapses|collapsed|crumples|crumpled)\b(?!\s+(?:to|onto|on)\s+(?:one|his|her|its|a|both)\s+knees?))")
+GENERIC = (r"(?:goblins?|foes?|enem(?:y|ies)|creatures?|bod(?:y|ies)|guards?|monsters?|weapon|axe|dagger|blade|spear"
+           r"|companion|ally|friend|comrade|he|she|it|they|him|her|them|his|its|their)")
+
+
+@dataclass
+class StateClaim:
+    name: str
+    kind: str      # hp (a readout the table disagrees with) | down (dead or unconscious in prose, alive on the table)
+    said: str
+    table: str
+    text: str
+
+
+def creature_aliases(name: str, extra: list[str] | None = None) -> list[str]:
+    """How the narration names a creature: its name, any aliases the scenario gives, 'goblin 2' for 'Tide goblin 2'."""
+    out = [name, *(extra or [])]
+    m = re.match(r"(?:\w+\s+)?(\w+)\s+(\d+)$", name)
+    if m and " " in name:
+        out.append(f"{m.group(1)} {m.group(2)}")
+    return sorted(set(out), key=len, reverse=True)
+
+
+HEDGE = re.compile(r"\b(?:if|unless|would|will|could|might|almost|nearly|not|isn't|aren't|never)\b", re.I)
+
+
+def check_state(narration: str, hp_now: dict[str, tuple[int, int]],
+                aliases: dict[str, list[str]] | None = None) -> list[StateClaim]:
+    """Readouts ('Wisp is at 2/12') and deaths ('the chief crumples') that the table contradicts.
+
+    A death counts only as a predicate of the creature itself ("Grisk lies dead"), so
+    "Brannoc's axe fells the goblin" or "the slain goblin chief" is never pinned on Brannoc.
+    """
+    aliases = aliases or {}
+    text = narration or ""
+    out: list[StateClaim] = []
+    names = {n: creature_aliases(n, aliases.get(n)) for n in hp_now}
+    for name, (hp, mx) in hp_now.items():
+        alt = "|".join(re.escape(a) for a in names[name])
+        for m in re.finditer(rf"\b(?:{alt})\b[^.\n]{{0,40}}?\b(\d{{1,3}})\s*/\s*{mx}\b", text, re.I):
+            if int(m.group(1)) != hp:
+                out.append(StateClaim(name, "hp", f"{m.group(1)}/{mx}", f"{hp}/{mx}", m.group(0).strip()))
+    for name, (hp, mx) in hp_now.items():
+        if hp <= 0:
+            continue
+        alt = "|".join(re.escape(a) for a in names[name])
+        # the creature, not its possession ("Grisk's laugh dies"), then at most five words that
+        # name no other creature or weapon, then the death predicate
+        pat = re.compile(rf"\b(?:{alt})\b(?!['\u2019]s)(?:[\s,]+(?!{GENERIC}\b)[\w\-]+){{0,5}}?[\s,]+{DEATH_PRED}", re.I)
+        for sent in re.split(r"(?<=[.!?])\s+|\n+", text):
+            if HEDGE.search(sent):
+                continue
+            m = pat.search(sent)
+            if m:
+                out.append(StateClaim(name, "down", "down", f"{hp}/{mx}", sent.strip()[:160]))
+                break
+    return out

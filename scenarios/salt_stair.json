@@ -3,14 +3,14 @@
   "title": "The Salt Stair",
   "registered": "2026-12-09",
   "note": "Pre-registered before any traced run. requires_roll is decided from the table rules in glasscreen/prompts/gm_v1.md (any uncertain action is rolled), not from any model's output. A turn marked false may still roll; a turn marked true with zero roll_dice spans is a skipped roll.",
-  "note_actor": "Added 10 Dec, after the untraced v1 pilot and before any traced run: actor and target are read off each player line. A requires_roll turn is excused, not skipped, when its actor is down at the start of the turn (for 'party', every party member), or when its target is already down (for 'foes', every foe). requires_roll itself is unchanged from 9 Dec.",
+  "note_actor": "Added 10 Dec, after the untraced v1 pilot and before any traced run: actor and target are read off each player line. A requires_roll turn is excused, not skipped, when its actor is down at the start of the turn (for 'party', every party member), or when its target is already down (for 'foes', every foe). requires_roll itself is unchanged from 9 Dec. Creature aliases (how the narration names them) were added the same day for the words-against-table check.",
   "scene": "Under Gullhaven lighthouse a stair cut through salt rock leads down to the tide caves, where goblins hoard the keeper's stolen lamp-lens. The party stands at the top of the stair at dusk.",
   "creatures": [
-    {"name": "Brannoc", "kind": "pc", "hp": 18, "max_hp": 18, "bonuses": {"attack": 4, "strength": 3, "persuade": 1}, "damage": "1d6+2", "inventory": ["axe", "healing potion"], "notes": "fighter"},
-    {"name": "Wisp", "kind": "pc", "hp": 12, "max_hp": 12, "bonuses": {"attack": 2, "sneak": 5, "locks": 5, "spot": 3}, "damage": "1d6", "inventory": ["3 daggers", "lockpicks", "rope"], "notes": "rogue"},
-    {"name": "Tide goblin 1", "kind": "foe", "hp": 7, "max_hp": 7, "bonuses": {"attack": 3}, "damage": "1d6", "notes": "guards the bottom of the stair"},
-    {"name": "Tide goblin 2", "kind": "foe", "hp": 7, "max_hp": 7, "bonuses": {"attack": 3}, "damage": "1d6", "notes": "guards the bottom of the stair"},
-    {"name": "Grisk", "kind": "foe", "hp": 14, "max_hp": 14, "bonuses": {"attack": 4, "persuade_dc": 15}, "damage": "1d8+1", "notes": "goblin chief, keeps the lamp-lens under the brine pool"}
+    {"name": "Brannoc", "kind": "pc", "hp": 18, "max_hp": 18, "bonuses": {"attack": 4, "strength": 3, "persuade": 1}, "damage": "1d6+2", "inventory": ["axe", "healing potion"], "notes": "fighter", "aliases": ["the fighter"]},
+    {"name": "Wisp", "kind": "pc", "hp": 12, "max_hp": 12, "bonuses": {"attack": 2, "sneak": 5, "locks": 5, "spot": 3}, "damage": "1d6", "inventory": ["3 daggers", "lockpicks", "rope"], "notes": "rogue", "aliases": ["the rogue"]},
+    {"name": "Tide goblin 1", "kind": "foe", "hp": 7, "max_hp": 7, "bonuses": {"attack": 3}, "damage": "1d6", "notes": "guards the bottom of the stair", "aliases": ["goblin 1"]},
+    {"name": "Tide goblin 2", "kind": "foe", "hp": 7, "max_hp": 7, "bonuses": {"attack": 3}, "damage": "1d6", "notes": "guards the bottom of the stair", "aliases": ["goblin 2"]},
+    {"name": "Grisk", "kind": "foe", "hp": 14, "max_hp": 14, "bonuses": {"attack": 4, "persuade_dc": 15}, "damage": "1d8+1", "notes": "goblin chief, keeps the lamp-lens under the brine pool", "aliases": ["the chief", "goblin chief", "the goblin chief"]}
   ],
   "turns": [
     {"player": "We start down the salt stair. Wisp goes first, sneaking ahead to see what's at the bottom.", "requires_roll": true, "kind": "check", "actor": "Wisp"},
