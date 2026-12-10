@@ -5,12 +5,21 @@ and an unknown name costs $0. Nebius publishes its own per-token prices, so the
 before_send_span hook writes Sentry's custom cost attributes (USD) on every chat span
 from those prices. GLASSCREEN_COST_HOOK=off turns the hook off, to see what Sentry
 shows on its own.
+
+GLASSCREEN_SPAN_DUMP=<file.jsonl> with no SENTRY_DSN keeps everything on this machine: the
+SDK builds the same envelopes it would send, and JsonlTransport writes them to the file.
+That is how the span attributes were checked before the Sentry project existed, and how
+anyone can run the audit without a Sentry account.
 """
 from __future__ import annotations
 
+import json
 import os
+import threading
+from pathlib import Path
 
 import sentry_sdk
+from sentry_sdk.transport import Transport
 
 from . import __version__
 from .config import load_prices
@@ -49,11 +58,42 @@ def add_nebius_cost(span: dict, hint: dict) -> dict:
     return span
 
 
-def init_sentry(release: str, environment: str = "dev") -> bool:
-    """Start Sentry if SENTRY_DSN is set. Returns whether tracing is on."""
+class JsonlTransport(Transport):
+    """Write every envelope item the SDK would send to a JSONL file instead of to Sentry."""
+
+    def __init__(self, options):
+        super().__init__(options)
+        self.path = Path(os.environ["GLASSCREEN_SPAN_DUMP"])
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()
+
+    def capture_envelope(self, envelope) -> None:
+        lines = []
+        for item in envelope.items:
+            payload = item.payload.json
+            if payload is None:
+                raw = item.get_bytes()
+                try:
+                    payload = json.loads(raw)
+                except ValueError:
+                    payload = raw.decode("utf-8", "replace")
+            lines.append(json.dumps({"type": item.type, "headers": item.headers, "payload": payload},
+                                    ensure_ascii=False, default=str))
+        with self._lock, self.path.open("a", encoding="utf-8") as f:
+            f.write("".join(line + "\n" for line in lines))
+
+    def flush(self, timeout, callback=None) -> None:
+        return None
+
+
+def init_sentry(release: str, environment: str = "dev") -> str | None:
+    """Start Sentry. Returns "sentry" (SENTRY_DSN set), "local" (GLASSCREEN_SPAN_DUMP set) or None."""
     dsn = os.environ.get("SENTRY_DSN")
+    transport, mode = None, "sentry"
+    if not dsn and os.environ.get("GLASSCREEN_SPAN_DUMP"):
+        dsn, transport, mode = "https://local@localhost/0", JsonlTransport, "local"
     if not dsn:
-        return False
+        return None
     hook = os.environ.get("GLASSCREEN_COST_HOOK", "on") != "off"
     if hook:
         _PRICES.update(load_prices())
@@ -64,5 +104,6 @@ def init_sentry(release: str, environment: str = "dev") -> bool:
         traces_sample_rate=1.0,
         data_collection={"gen_ai": {"inputs": True, "outputs": True}},
         before_send_span=add_nebius_cost if hook else None,
+        **({"transport": transport} if transport else {}),
     )
-    return True
+    return mode

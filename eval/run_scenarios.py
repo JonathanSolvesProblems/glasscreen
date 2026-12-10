@@ -122,7 +122,7 @@ async def main() -> None:
     ap.add_argument("--environment", default="eval")
     a = ap.parse_args()
     traced = init_sentry(a.release, a.environment)
-    print(f"Sentry tracing: {'on' if traced else 'OFF (no SENTRY_DSN)'}")
+    print(f"Sentry tracing: {traced or 'OFF (no SENTRY_DSN, no GLASSCREEN_SPAN_DUMP)'}")
     scn = load_scenario(a.scenario)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out_dir = ROOT / "results" / "runs" / a.release / stamp

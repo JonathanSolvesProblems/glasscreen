@@ -142,6 +142,7 @@ async def play_turn(table: Table, gm: GameMaster, history: list[dict], player_te
         span.set_attribute("game.rolls", len(rolls))
         span.set_attribute("game.gate_blocks", len(blocks))
         span.set_attribute("game.recovered", recovered or "no")
+        span.set_attribute("game.error", error or "")
         span.set_attribute("game.narration", narration[:2000])
 
     if gm.mech.compact:
