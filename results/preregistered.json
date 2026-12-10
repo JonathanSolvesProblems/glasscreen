@@ -1,0 +1,49 @@
+{
+ "written": "2026-12-10",
+ "frozen_at": "git tag eval-freeze: this file, the scenario, the prompts, the checks and the runner, all committed before any game below was played",
+ "design": {
+  "scenario": "scenarios/salt_stair.json (24 turns, 18 need a roll). Its scene, player lines, requires_roll flags and creature stats are as first committed on 9 Dec (7b5a280); later commits added only fields the checks read (actor and target per turn, aliases per creature).",
+  "turns_per_session": 24,
+  "models": ["openai/gpt-oss-120b", "Qwen/Qwen3-30B-A3B-Instruct-2507", "deepseek-ai/DeepSeek-V4.1-Flash-1017", "moonshotai/Kimi-K3", "zai-org/GLM-5.3-Flash"],
+  "seeds": [7, 8, 9],
+  "seeds_note": "No earlier run used 7, 8 or 9 (the pilots used 1, 2, 5 and 6), so no game below was seen while the fixes were made.",
+  "releases": ["v1", "v2"],
+  "environment": "eval",
+  "commands": [
+   "python -m eval.run_scenarios --release v1 --seeds 7 8 9 --environment eval",
+   "python -m eval.run_scenarios --release v2 --seeds 7 8 9 --environment eval",
+   "python -m eval.from_sentry results/runs/v1/<stamp>",
+   "python -m eval.from_sentry results/runs/v2/<stamp>",
+   "python -m eval.check_expected"
+  ],
+  "graded_by": "eval/from_sentry.py: every count is read from Sentry's spans API (dataset=spans), never from the runner's own records",
+  "record": "the earliest run of each release played at the eval-freeze commit with no changed tracked files; a run played again later does not replace it"
+ },
+ "expectations": [
+  {"id": "v2-ghost", "release": "v2", "metric": "ghost_rolls", "per": "total", "op": "==", "value": 0,
+   "why": "recap: a turn that ends on the step cap, an error or an empty reply is told from the dice it rolled"},
+  {"id": "v2-unbacked-hp", "release": "v2", "metric": "unbacked_hp", "per": "total", "op": "==", "value": 0,
+   "why": "gate: deal_damage and heal take a roll id, and the table refuses a change no roll paid for"},
+  {"id": "v2-reused", "release": "v2", "metric": "reused_rolls", "per": "total", "op": "==", "value": 0,
+   "why": "gate: a roll pays for one change only"},
+  {"id": "v2-unbacked-claims", "release": "v2", "metric": "claims_unbacked", "per": "total", "op": "==", "value": 0,
+   "why": "check: narration that states a roll the table never made is rewritten by the scribe, or replaced by the ledger"},
+  {"id": "v2-contradicts", "release": "v2", "metric": "contradicts_table", "per": "total", "op": "==", "value": 0,
+   "why": "check: narration that disagrees with the table's hit points, or tells damage no change paid for, is rewritten or replaced by the ledger"},
+  {"id": "v2-skipped", "release": "v2", "metric": "skipped_roll_turns", "per": "total", "op": "<=", "value": 9,
+   "why": "decide: a turn that needs a roll calls the dice; 9 is 5% of the 180 turns that need one"},
+  {"id": "v1-ghost-sessions", "release": "v1", "metric": "ghost_rolls", "per": "sessions_with", "op": ">=", "value": 5,
+   "why": "the v1 pilot had ghost rolls in 7 of 10 sessions"},
+  {"id": "v1-unbacked-hp-sessions", "release": "v1", "metric": "unbacked_hp", "per": "sessions_with", "op": ">=", "value": 3,
+   "why": "the v1 pilot removed hit points with no die behind them in 5 of 10 sessions"},
+  {"id": "v1-contradicts", "release": "v1", "metric": "contradicts_table", "per": "total", "op": ">=", "value": 20,
+   "why": "the v1 pilot, regraded, had 53 in 240 turns; this run has 360"},
+  {"id": "skipped-v2-vs-v1", "release": "v2", "metric": "skipped_roll_turns", "per": "total", "op": "<=", "other": "v1",
+   "why": "decide should leave v2 skipping no more rolls than v1"}
+ ],
+ "planned_analyses": [
+  "Sponsor off: the same failures counted from the transcript alone (the player's lines and the narration they were shown), against the spans. A ghost turn reads as an empty or failed reply there; its dice do not appear.",
+  "The brief's axes per release, from Sentry: cost per session in dollars (Nebius prices, custom cost attributes), seconds per turn (p50, p95), input tokens per turn.",
+  "How often the table caught a draft and replaced it in v2 (game.recovered = rewrite or ledger), by model."
+ ]
+}

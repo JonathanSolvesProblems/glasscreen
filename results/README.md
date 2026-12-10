@@ -39,3 +39,7 @@ None of these is the published result. Those are the traced runs, graded from Se
 | `v2/20261210T011136Z` | 48 | 2 | 0 | 0 |
 
 So the `v2/20261210T011136Z` row above ("0 contradictions with the table") no longer holds under the current checks: it is 2. The pilots ran before the live check (`check` mechanism) caught these, so their counts say what the words did, not what the player would now be told: since this commit the table sends each of these turns to the scribe rewrite.
+
+## The traced runs, pre-registered
+
+`preregistered.json` holds the design (5 models, seeds 7, 8 and 9 that no earlier run used, v1 and v2, the 24-turn scenario) and ten expected outcomes with the reason for each. It was committed and tagged `eval-freeze` before any of those games was played. `python -m eval.check_expected` finds the earliest run of each release played at that commit with no changed files, reads the counts `eval/from_sentry.py` took from Sentry's spans, and writes `expected_vs_found.json`: PASS, MISS or PENDING for each. A miss is published as a miss.

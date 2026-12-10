@@ -155,6 +155,19 @@ def regrade(run_dir: Path, scenario: str = "salt_stair") -> dict:
     return out
 
 
+def code_version() -> tuple[str | None, bool | None]:
+    """The commit this run played, and whether tracked files differed from it. The pre-registered
+    check (eval/check_expected.py) counts only runs played at the eval-freeze commit, unchanged."""
+    import subprocess
+    try:
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        changed = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT,
+                                 capture_output=True, text=True, check=True).stdout.strip()
+        return head, bool(changed)
+    except (OSError, subprocess.CalledProcessError):
+        return None, None
+
+
 async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--release", default="v1")
@@ -189,9 +202,11 @@ async def main() -> None:
                   f"  blocks {len(s['gate_blocks'])}  errors {len(s['errors'])}  ${s['cost_usd_nebius']:.4f}  {time.perf_counter() - t0:.0f}s", flush=True)
             return s
 
+    commit, dirty = code_version()
     summaries = await asyncio.gather(*(guarded(m, s) for m in a.models for s in a.seeds))
     (out_dir / "summary.json").write_text(json.dumps({
         "release": a.release, "scenario": a.scenario, "stamp": stamp, "traced": traced,
+        "commit": commit, "dirty": dirty, "environment": a.environment, "seeds": a.seeds, "models": a.models,
         "turns_per_session": a.turns or len(scn["turns"]), "sessions": summaries}, indent=1), encoding="utf-8")
     sentry_sdk.flush(timeout=30)
     print(f"wrote {out_dir.relative_to(ROOT)}")
