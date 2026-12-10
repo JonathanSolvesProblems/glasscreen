@@ -270,7 +270,9 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 .who .hp { color: var(--lamp-dim); }
 .who.down .nm { color: var(--lamp-low); font-style: italic; text-decoration: line-through; text-decoration-color: var(--lamp-low); }
 .who.down .hp { font-style: italic; color: var(--lamp-low); }
-.tally { display: block; flex-basis: 100%; height: max(9px, 1.15cqi); width: auto; max-width: 86%; margin: 2px auto 0; overflow: visible; }
+.tally { display: block; flex-basis: 100%; height: max(9px, 1.15cqi); width: auto; max-width: 86%; margin: 2px auto 0; overflow: visible;
+  /* the same halo as the name above it, so the strokes read in front of the lamp behind the middle pane */
+  filter: drop-shadow(0 0 .12em var(--night)) drop-shadow(0 0 .3em var(--night)); }
 .tally line { stroke: var(--iron); stroke-width: 1.25; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .tally line.on { stroke: var(--line); }
 .who.down .tally line { stroke: var(--iron); }
