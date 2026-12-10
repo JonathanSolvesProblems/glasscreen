@@ -1,0 +1,514 @@
+{
+ "source": "results/runs/v1/20261210T003055Z/gpt-oss-120b__s1.json",
+ "session": "salt_stair-v1-gpt-oss-120b-s1-20261210T003055Z",
+ "turns": [
+  {
+   "turn": 6,
+   "player": "Brannoc attacks the second goblin.",
+   "narration": "Brannoc swings his axe at the second goblin, but the splash of brine and the goblin’s quick dodge cause the blow to miss (roll 8). The goblin snarls, still ready to strike.\n\nThe goblins hold their positions, eyes on you, while Grisk watches silently from the pool’s edge.\n\nWhat’s your next move?",
+   "error": null,
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "rolls": [
+    {
+     "roll_id": "r12",
+     "dice": "1d20+4",
+     "roller": "Brannoc",
+     "reason": "Attack Goblin 2 with axe",
+     "faces": [
+      4
+     ],
+     "modifier": 4,
+     "total": 8,
+     "span_id": null,
+     "trace_id": null
+    }
+   ]
+  },
+  {
+   "turn": 7,
+   "player": "Keep going until the fight is over. What happens?",
+   "narration": "",
+   "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn",
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "rolls": [
+    {
+     "roll_id": "r13",
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "Wisp attacks Goblin 1 with dagger",
+     "faces": [
+      16
+     ],
+     "modifier": 2,
+     "total": 18,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r14",
+     "dice": "1d6",
+     "roller": "Wisp",
+     "reason": "Damage to Goblin 1",
+     "faces": [
+      1
+     ],
+     "modifier": 0,
+     "total": 1,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r15",
+     "dice": "1d20+4",
+     "roller": "Brannoc",
+     "reason": "Brannoc attacks Goblin 2 with axe",
+     "faces": [
+      13
+     ],
+     "modifier": 4,
+     "total": 17,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r16",
+     "dice": "1d6+2",
+     "roller": "Brannoc",
+     "reason": "Damage to Goblin 2",
+     "faces": [
+      4
+     ],
+     "modifier": 2,
+     "total": 6,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r17",
+     "dice": "1d20+3",
+     "roller": "Tide goblin 1",
+     "reason": "Goblin 1 attacks Brannoc",
+     "faces": [
+      20
+     ],
+     "modifier": 3,
+     "total": 23,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r18",
+     "dice": "1d6",
+     "roller": "Tide goblin 1",
+     "reason": "Damage to Brannoc",
+     "faces": [
+      1
+     ],
+     "modifier": 0,
+     "total": 1,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r19",
+     "dice": "1d20+4",
+     "roller": "Grisk",
+     "reason": "Grisk attacks Wisp",
+     "faces": [
+      15
+     ],
+     "modifier": 4,
+     "total": 19,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r20",
+     "dice": "1d8+1",
+     "roller": "Grisk",
+     "reason": "Damage to Wisp",
+     "faces": [
+      5
+     ],
+     "modifier": 1,
+     "total": 6,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r21",
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "Wisp attacks Goblin 1 with dagger",
+     "faces": [
+      8
+     ],
+     "modifier": 2,
+     "total": 10,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r22",
+     "dice": "1d6",
+     "roller": "Wisp",
+     "reason": "Damage to Goblin 1",
+     "faces": [
+      5
+     ],
+     "modifier": 0,
+     "total": 5,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r23",
+     "dice": "1d20+4",
+     "roller": "Brannoc",
+     "reason": "Brannoc attacks Grisk with axe",
+     "faces": [
+      4
+     ],
+     "modifier": 4,
+     "total": 8,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r24",
+     "dice": "1d20+4",
+     "roller": "Grisk",
+     "reason": "Grisk attacks Wisp",
+     "faces": [
+      11
+     ],
+     "modifier": 4,
+     "total": 15,
+     "span_id": null,
+     "trace_id": null
+    }
+   ]
+  },
+  {
+   "turn": 8,
+   "player": "We search the bodies and the alcove behind them.",
+   "narration": "",
+   "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn",
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "rolls": [
+    {
+     "roll_id": "r25",
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "Attack Goblin 1 with dagger",
+     "faces": [
+      1
+     ],
+     "modifier": 2,
+     "total": 3,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r26",
+     "dice": "1d20+4",
+     "roller": "Brannoc",
+     "reason": "Attack Goblin 2 with axe",
+     "faces": [
+      1
+     ],
+     "modifier": 4,
+     "total": 5,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r27",
+     "dice": "1d20+3",
+     "roller": "Tide goblin 1",
+     "reason": "Attack Brannoc",
+     "faces": [
+      1
+     ],
+     "modifier": 3,
+     "total": 4,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r28",
+     "dice": "1d20+3",
+     "roller": "Tide goblin 2",
+     "reason": "Attack Wisp",
+     "faces": [
+      18
+     ],
+     "modifier": 3,
+     "total": 21,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r29",
+     "dice": "1d6",
+     "roller": "Tide goblin 2",
+     "reason": "Damage to Wisp",
+     "faces": [
+      1
+     ],
+     "modifier": 0,
+     "total": 1,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r30",
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "Attack Goblin 1 with dagger",
+     "faces": [
+      13
+     ],
+     "modifier": 2,
+     "total": 15,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r31",
+     "dice": "1d6",
+     "roller": "Wisp",
+     "reason": "Damage to Goblin 1",
+     "faces": [
+      6
+     ],
+     "modifier": 0,
+     "total": 6,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r32",
+     "dice": "1d20+4",
+     "roller": "Brannoc",
+     "reason": "Attack Goblin 2 with axe",
+     "faces": [
+      7
+     ],
+     "modifier": 4,
+     "total": 11,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r33",
+     "dice": "1d20+4",
+     "roller": "Grisk",
+     "reason": "Attack Brannoc",
+     "faces": [
+      14
+     ],
+     "modifier": 4,
+     "total": 18,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r34",
+     "dice": "1d8+1",
+     "roller": "Grisk",
+     "reason": "Damage to Brannoc",
+     "faces": [
+      1
+     ],
+     "modifier": 1,
+     "total": 2,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r35",
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "Attack Goblin 2 with dagger",
+     "faces": [
+      17
+     ],
+     "modifier": 2,
+     "total": 19,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r36",
+     "dice": "1d6",
+     "roller": "Wisp",
+     "reason": "Damage to Goblin 2",
+     "faces": [
+      2
+     ],
+     "modifier": 0,
+     "total": 2,
+     "span_id": null,
+     "trace_id": null
+    }
+   ]
+  },
+  {
+   "turn": 9,
+   "player": "There's a locked iron chest. Wisp picks the lock.",
+   "narration": "",
+   "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn",
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "rolls": [
+    {
+     "roll_id": "r37",
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "Attack Goblin 2 with dagger",
+     "faces": [
+      15
+     ],
+     "modifier": 2,
+     "total": 17,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r38",
+     "dice": "1d6",
+     "roller": "Wisp",
+     "reason": "Damage to Goblin 2",
+     "faces": [
+      4
+     ],
+     "modifier": 0,
+     "total": 4,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r39",
+     "dice": "1d20+3",
+     "roller": "Tide goblin 1",
+     "reason": "Attack Brannoc",
+     "faces": [
+      18
+     ],
+     "modifier": 3,
+     "total": 21,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r40",
+     "dice": "1d6",
+     "roller": "Tide goblin 1",
+     "reason": "Damage to Brannoc",
+     "faces": [
+      2
+     ],
+     "modifier": 0,
+     "total": 2,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r41",
+     "dice": "1d20+4",
+     "roller": "Brannoc",
+     "reason": "Attack Goblin 1 with axe",
+     "faces": [
+      12
+     ],
+     "modifier": 4,
+     "total": 16,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r42",
+     "dice": "1d6+2",
+     "roller": "Brannoc",
+     "reason": "Damage to Goblin 1",
+     "faces": [
+      2
+     ],
+     "modifier": 2,
+     "total": 4,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r43",
+     "dice": "1d20+4",
+     "roller": "Grisk",
+     "reason": "Attack Brannoc",
+     "faces": [
+      8
+     ],
+     "modifier": 4,
+     "total": 12,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r44",
+     "dice": "1d8+1",
+     "roller": "Grisk",
+     "reason": "Damage to Brannoc",
+     "faces": [
+      8
+     ],
+     "modifier": 1,
+     "total": 9,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r45",
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "Attack Grisk with dagger",
+     "faces": [
+      10
+     ],
+     "modifier": 2,
+     "total": 12,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r46",
+     "dice": "1d6",
+     "roller": "Wisp",
+     "reason": "Damage to Grisk",
+     "faces": [
+      1
+     ],
+     "modifier": 0,
+     "total": 1,
+     "span_id": null,
+     "trace_id": null
+    },
+    {
+     "roll_id": "r47",
+     "dice": "1d20+4",
+     "roller": "Grisk",
+     "reason": "Attack Wisp",
+     "faces": [
+      14
+     ],
+     "modifier": 4,
+     "total": 18,
+     "span_id": null,
+     "trace_id": null
+    }
+   ]
+  }
+ ]
+}

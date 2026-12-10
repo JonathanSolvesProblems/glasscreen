@@ -1,6 +1,8 @@
 // Glasscreen live table. No framework: the page is one form, one list and one lens.
 // The server keeps nothing between requests; the signed table state lives in this tab.
 
+import { place, chipSvg } from "/lens.js";
+
 const $ = (id) => document.getElementById(id);
 const KEY = "glasscreen.table";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -45,38 +47,14 @@ async function api(path, body) {
 
 // ---------- the lens ----------
 
-// Chips sit on the lens rings around the lamp; more than eight dice use a second ring.
-function place(n) {
-  const out = [];
-  const rings = n > 8 ? [[0.24, Math.ceil(n / 2)], [0.39, Math.floor(n / 2)]] : [[0.31, n]];
-  for (const [r, k] of rings) {
-    for (let i = 0; i < k; i++) {
-      const a = (-58 + (360 / k) * i + (r < 0.3 ? 20 : 0)) * Math.PI / 180;
-      out.push([49.5 + r * 100 * Math.cos(a), 50.5 + r * 100 * Math.sin(a)]);  // the lamp sits at 49.5%, 50.5% of the drawing
-    }
-  }
-  return out;
-}
-
-function chipSvg(refused) {
-  // rings tighten toward the rim (charter law 11): gaps 6, 4, 3, 2
-  const rings = [21, 25, 28, 30].map((r) => `<circle class="ring" cx="38" cy="38" r="${r}"/>`).join("");
-  const sector = refused ? `<path class="sector" d="M 18.9 18.9 A 27 27 0 0 1 57.1 18.9"/>` : "";
-  return `<svg viewBox="0 0 76 76" aria-hidden="true">
-    <circle class="face" cx="38" cy="38" r="33"/>${rings}
-    <circle class="rim" cx="38" cy="38" r="33"/>
-    <line class="bar" x1="38" y1="4" x2="38" y2="72"/>${sector}
-    <circle class="flare" cx="38" cy="38" r="16"/>
-    <circle class="core" cx="38" cy="38" r="16"/></svg>`;
-}
-
 function renderLens(flash) {
   const last = game.turns[game.turns.length - 1];
   const chips = $("chips");
   chips.replaceChildren();
   const note = $("lens-note");
   if (!last) {
-    note.textContent = "No dice yet. When the game master rolls, each die lands on the lens.";
+    note.textContent = "No dice yet. Each die the game master rolls lands on the lens. Open one to read the span that recorded it.";
+    note.hidden = false;
     $("receipt").hidden = true;
     return;
   }
@@ -87,7 +65,7 @@ function renderLens(flash) {
     const li = el(`<li class="chip${flash ? " lit" : ""}" style="left:${pos[i][0]}%;top:${pos[i][1]}%;--d:${i * 110}ms">
       <button type="button" aria-expanded="false" aria-controls="receipt"
         aria-label="Roll ${esc(r.roll_id)}: ${esc(r.dice)} by ${esc(r.roller)}, total ${r.total}. Show its receipt.">
-        ${chipSvg(refusedIds.has(r.roll_id))}<span class="total">${r.total}</span><span class="dice">${esc(r.dice)}</span>
+        ${chipSvg({ total: r.total, dice: r.dice, refused: refusedIds.has(r.roll_id) })}
       </button></li>`);
     li.querySelector("button").addEventListener("click", () => showReceipt(r.roll_id));
     chips.append(li);
@@ -95,7 +73,7 @@ function renderLens(flash) {
   if (!rolls.length) {
     note.textContent = "The game master rolled nothing this turn" + ((last.tool_calls || []).includes("no_roll_needed") ? " and said why: no die was needed." : ".");
   } else {
-    note.textContent = `${rolls.length} ${rolls.length === 1 ? "die" : "dice"} this turn. Open one to see the span that recorded it.`;
+    note.textContent = "";
   }
   if (flash && !reduced) {
     const mark = document.querySelector(".mark");
@@ -110,8 +88,9 @@ function showReceipt(rollId) {
   const rolls = (last && last.rolls) || [];
   const r = rolls.find((x) => x.roll_id === rollId);
   document.querySelectorAll(".chip button").forEach((b, i) => b.setAttribute("aria-expanded", String((rolls[i] || {}).roll_id === rollId)));
-  if (!r) { box.hidden = true; return; }
+  if (!r) { box.hidden = true; $("lens-note").hidden = false; return; }
   selected = rollId;
+  $("lens-note").hidden = true;
   const faces = (r.faces || []).join(" + ");
   const sum = r.modifier ? `${faces} ${r.modifier < 0 ? "−" : "+"} ${Math.abs(r.modifier)} = ${r.total}` : `${faces} = ${r.total}`;
   const spent = (last.hp_changes || []).filter((h) => h.roll_id === r.roll_id);
@@ -152,8 +131,7 @@ function renderBeam() {
   game.turns.forEach((t, i) => {
     const age = Math.min(2, n - 1 - i);
     list.append(el(`<li class="turn age-${age}">
-      <span class="n">Turn <span class="rec">${t.turn}</span></span>
-      <p class="you">${esc(t.player)}</p>
+      <p class="you"><span class="n">Turn <span class="rec">${t.turn}</span></span>${esc(t.player)}</p>
       <div class="told">${t.narration ? prose(t.narration) : "<p>The game master said nothing this turn.</p>"}</div>
       ${notesFor(t)}</li>`));
   });
@@ -170,8 +148,8 @@ function renderLedger() {
     for (const r of t.rolls || []) {
       rows.push(`<tr><td class="rec">${esc(r.roll_id)}</td><td class="rec">${esc(r.dice)} = ${r.total}</td><td>${esc(r.roller)}, ${esc(r.reason)}</td><td class="rec ids">${r.span_id ? "span " + esc(r.span_id) : "no span"}</td></tr>`);
     }
-    list.append(el(`<li class="entry"><span class="t">Turn <span class="rec">${t.turn}</span></span><div>
-      <p class="said">${esc(t.player)}</p>
+    list.append(el(`<li class="entry"><div>
+      <p class="said"><span class="n">Turn <span class="rec">${t.turn}</span></span>${esc(t.player)}</p>
       ${rows.length ? `<table><tbody>${rows.join("")}</tbody></table>` : "<p>No roll.</p>"}
       ${notesFor(t)}
       ${t.trace_id ? `<p class="ids">Trace <span class="rec">${esc(t.trace_id)}</span>, ${esc(t.model || "")}, ${Number(t.seconds || 0).toFixed(1)} s</p>` : ""}
@@ -183,8 +161,8 @@ function renderParty() {
   const tbl = game.table;
   const dl = $("party");
   if (!tbl) { dl.replaceChildren(); return; }
-  const row = (c, foe) => `<dt class="${foe ? "foe" : ""}">${esc(c.name)}</dt><dd>${c.down || c.hp <= 0 ? '<span class="down">down</span>' : `<span class="rec">${c.hp} / ${c.max_hp}</span>`}</dd>`;
-  dl.innerHTML = tbl.party.map((c) => row(c, false)).join("") + tbl.foes.map((c) => row(c, true)).join("");
+  const row = (c) => `<div><dt>${esc(c.name)}</dt><dd>${c.down || c.hp <= 0 ? '<span class="down">down</span>' : `<span class="rec">${c.hp}/${c.max_hp}</span>`}</dd></div>`;
+  dl.innerHTML = `<dl class="ours">${tbl.party.map(row).join("")}</dl><dl class="foes">${tbl.foes.map(row).join("")}</dl>`;
   $("left").textContent = tbl.turns_left;
 }
 
@@ -192,8 +170,8 @@ function renderLog() {
   const rolls = game.turns.reduce((a, t) => a + (t.rolls || []).length, 0);
   const refused = game.turns.reduce((a, t) => a + (t.gate_blocks || []).length, 0);
   $("log").innerHTML = game.turns.length
-    ? `Turn <span class="rec">${game.turns.length}</span>. <span class="rec">${rolls}</span> ${rolls === 1 ? "die" : "dice"} recorded${refused ? `, <span class="refused"><span class="rec">${refused}</span> refused</span>` : ""}.`
-    : "The lamp is lit. Say what you do.";
+    ? `Turn <span class="rec">${game.turns.length}</span> of <span class="rec">${game.table ? game.table.turn + game.table.turns_left : 40}</span>, <span class="rec">${rolls}</span> ${rolls === 1 ? "die" : "dice"} recorded${refused ? `, <span class="refused"><span class="rec">${refused}</span> refused</span>` : ""}`
+    : "";
 }
 
 function render(flash = false) {
@@ -249,17 +227,19 @@ $("act").addEventListener("submit", (e) => {
 $("say").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("act").requestSubmit(); }
 });
-$("say").addEventListener("input", () => { $("chars").textContent = $("say").value.length; });
+$("say").addEventListener("input", () => {
+  $("chars").textContent = $("say").value.length;
+  if (!CSS.supports("field-sizing", "content")) { $("say").style.height = "auto"; $("say").style.height = Math.min(168, $("say").scrollHeight + 2) + "px"; }
+});
 $("fresh").addEventListener("click", () => { sessionStorage.removeItem(KEY); newTable().catch((e) => { $("fault").textContent = e.message; $("fault").hidden = false; }); });
 
-for (const b of document.querySelectorAll(".view")) {
-  b.addEventListener("click", () => {
-    const ledger = b.dataset.view === "ledger";
-    $("ledger").hidden = !ledger;
-    $("beam").hidden = ledger;
-    document.querySelectorAll(".view").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-  });
-}
+$("behind").addEventListener("click", () => {
+  const ledger = $("behind").getAttribute("aria-pressed") !== "true";
+  $("ledger").hidden = !ledger;
+  $("beam").hidden = ledger;
+  $("behind").setAttribute("aria-pressed", String(ledger));
+  $("behind").textContent = ledger ? "Back to the table" : "Behind the screen";
+});
 
 $("theme").addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "day" ? "night" : "day";

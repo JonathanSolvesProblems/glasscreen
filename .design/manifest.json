@@ -36,6 +36,8 @@
     "brass": "#b89968",
     "sector": "#ee5955",
     "fringe": "#88d3db",
+    "flame": "#f5c578",
+    "line": "#a9b3ad",
     "day": {
       "night": "#e5f0eb",
       "night_deep": "#d7e3de",
