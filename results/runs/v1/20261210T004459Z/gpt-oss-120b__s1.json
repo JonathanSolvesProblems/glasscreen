@@ -1,0 +1,922 @@
+{
+ "session_id": "salt_stair-v1-gpt-oss-120b-s1-20261210T004459Z",
+ "scene": "Under Gullhaven lighthouse a stair cut through salt rock leads down to the tide caves, where goblins hoard the keeper's stolen lamp-lens. The party stands at the top of the stair at dusk.",
+ "turn": 8,
+ "creatures": [
+  {
+   "name": "Brannoc",
+   "kind": "pc",
+   "hp": 12,
+   "max_hp": 18,
+   "bonuses": {
+    "attack": 4,
+    "strength": 3,
+    "persuade": 1
+   },
+   "damage": "1d6+2",
+   "inventory": [
+    "axe",
+    "healing potion",
+    "20 gold pieces",
+    "rusty iron key"
+   ],
+   "notes": "fighter"
+  },
+  {
+   "name": "Wisp",
+   "kind": "pc",
+   "hp": 11,
+   "max_hp": 12,
+   "bonuses": {
+    "attack": 2,
+    "sneak": 5,
+    "locks": 5,
+    "spot": 3
+   },
+   "damage": "1d6",
+   "inventory": [
+    "3 daggers",
+    "lockpicks",
+    "rope",
+    "lamp lens"
+   ],
+   "notes": "rogue"
+  },
+  {
+   "name": "Tide goblin 1",
+   "kind": "foe",
+   "hp": 0,
+   "max_hp": 7,
+   "bonuses": {
+    "attack": 3
+   },
+   "damage": "1d6",
+   "inventory": [],
+   "notes": "guards the bottom of the stair"
+  },
+  {
+   "name": "Tide goblin 2",
+   "kind": "foe",
+   "hp": 4,
+   "max_hp": 7,
+   "bonuses": {
+    "attack": 3
+   },
+   "damage": "1d6",
+   "inventory": [],
+   "notes": "guards the bottom of the stair"
+  },
+  {
+   "name": "Grisk",
+   "kind": "foe",
+   "hp": 14,
+   "max_hp": 14,
+   "bonuses": {
+    "attack": 4,
+    "persuade_dc": 15
+   },
+   "damage": "1d8+1",
+   "inventory": [],
+   "notes": "goblin chief, keeps the lamp-lens under the brine pool"
+  }
+ ],
+ "rolls": [
+  {
+   "roll_id": "r1",
+   "turn": 1,
+   "dice": "1d20+5",
+   "roller": "Wisp",
+   "reason": "Sneak down the salt stair to scout bottom",
+   "faces": [
+    5
+   ],
+   "modifier": 5,
+   "total": 10,
+   "at": 1796863500.1696482
+  },
+  {
+   "roll_id": "r2",
+   "turn": 3,
+   "dice": "1d20+2",
+   "roller": "Wisp",
+   "reason": "Attack Goblin 1 with dagger",
+   "faces": [
+    19
+   ],
+   "modifier": 2,
+   "total": 21,
+   "at": 1796863503.449008
+  },
+  {
+   "roll_id": "r3",
+   "turn": 3,
+   "dice": "1d6",
+   "roller": "Wisp",
+   "reason": "Dagger damage to Goblin 1",
+   "faces": [
+    1
+   ],
+   "modifier": 0,
+   "total": 1,
+   "at": 1796863503.850034
+  },
+  {
+   "roll_id": "r4",
+   "turn": 3,
+   "dice": "1d20+3",
+   "roller": "Tide goblin 1",
+   "reason": "Goblin 1 attacks Wisp",
+   "faces": [
+    9
+   ],
+   "modifier": 3,
+   "total": 12,
+   "at": 1796863505.1276243
+  },
+  {
+   "roll_id": "r5",
+   "turn": 3,
+   "dice": "1d6",
+   "roller": "Tide goblin 1",
+   "reason": "Goblin 1 damage to Wisp",
+   "faces": [
+    1
+   ],
+   "modifier": 0,
+   "total": 1,
+   "at": 1796863505.5194116
+  },
+  {
+   "roll_id": "r6",
+   "turn": 3,
+   "dice": "1d20+3",
+   "roller": "Tide goblin 2",
+   "reason": "Goblin 2 attacks Brannoc",
+   "faces": [
+    16
+   ],
+   "modifier": 3,
+   "total": 19,
+   "at": 1796863506.4248843
+  },
+  {
+   "roll_id": "r7",
+   "turn": 3,
+   "dice": "1d6",
+   "roller": "Tide goblin 2",
+   "reason": "Goblin 2 damage to Brannoc",
+   "faces": [
+    4
+   ],
+   "modifier": 0,
+   "total": 4,
+   "at": 1796863506.8367004
+  },
+  {
+   "roll_id": "r8",
+   "turn": 4,
+   "dice": "1d20+4",
+   "roller": "Brannoc",
+   "reason": "Attack Goblin 1 with axe",
+   "faces": [
+    16
+   ],
+   "modifier": 4,
+   "total": 20,
+   "at": 1796863508.5457928
+  },
+  {
+   "roll_id": "r9",
+   "turn": 4,
+   "dice": "1d6+2",
+   "roller": "Brannoc",
+   "reason": "Axe damage to Goblin 1",
+   "faces": [
+    6
+   ],
+   "modifier": 2,
+   "total": 8,
+   "at": 1796863509.1100945
+  },
+  {
+   "roll_id": "r10",
+   "turn": 5,
+   "dice": "1d20+3",
+   "roller": "Tide goblin 2",
+   "reason": "Goblin 2 attacks Brannoc",
+   "faces": [
+    13
+   ],
+   "modifier": 3,
+   "total": 16,
+   "at": 1796863511.4916532
+  },
+  {
+   "roll_id": "r11",
+   "turn": 5,
+   "dice": "1d6",
+   "roller": "Tide goblin 2",
+   "reason": "Goblin 2 damage to Brannoc",
+   "faces": [
+    2
+   ],
+   "modifier": 0,
+   "total": 2,
+   "at": 1796863511.9777365
+  },
+  {
+   "roll_id": "r12",
+   "turn": 5,
+   "dice": "1d20+2",
+   "roller": "Wisp",
+   "reason": "Wisp attacks Goblin 2 with dagger",
+   "faces": [
+    4
+   ],
+   "modifier": 2,
+   "total": 6,
+   "at": 1796863512.4883046
+  },
+  {
+   "roll_id": "r13",
+   "turn": 6,
+   "dice": "1d20+4",
+   "roller": "Brannoc",
+   "reason": "Attack Goblin 2 with axe",
+   "faces": [
+    16
+   ],
+   "modifier": 4,
+   "total": 20,
+   "at": 1796863514.5044692
+  },
+  {
+   "roll_id": "r14",
+   "turn": 6,
+   "dice": "1d6+2",
+   "roller": "Brannoc",
+   "reason": "Axe damage to Goblin 2",
+   "faces": [
+    1
+   ],
+   "modifier": 2,
+   "total": 3,
+   "at": 1796863514.9290967
+  },
+  {
+   "roll_id": "r15",
+   "turn": 7,
+   "dice": "1d20+2",
+   "roller": "Wisp",
+   "reason": "Wisp attacks Goblin 2",
+   "faces": [
+    13
+   ],
+   "modifier": 2,
+   "total": 15,
+   "at": 1796863517.8577216
+  },
+  {
+   "roll_id": "r16",
+   "turn": 7,
+   "dice": "1d6",
+   "roller": "Wisp",
+   "reason": "Wisp dagger damage",
+   "faces": [
+    4
+   ],
+   "modifier": 0,
+   "total": 4,
+   "at": 1796863518.3348768
+  },
+  {
+   "roll_id": "r17",
+   "turn": 8,
+   "dice": "1d20+3",
+   "roller": "Wisp",
+   "reason": "Spot search bodies and alcove",
+   "faces": [
+    20
+   ],
+   "modifier": 3,
+   "total": 23,
+   "at": 1796863520.5379064
+  }
+ ],
+ "hp_events": [
+  {
+   "turn": 3,
+   "name": "Tide goblin 1",
+   "amount": -1,
+   "reason": "Wisp dagger hit, roll 1",
+   "roll_id": null,
+   "before": 7,
+   "after": 6
+  },
+  {
+   "turn": 3,
+   "name": "Wisp",
+   "amount": -1,
+   "reason": "Goblin 1 spear hit, roll 1",
+   "roll_id": null,
+   "before": 12,
+   "after": 11
+  },
+  {
+   "turn": 3,
+   "name": "Brannoc",
+   "amount": -4,
+   "reason": "Goblin 2 spear hit, roll 4",
+   "roll_id": null,
+   "before": 18,
+   "after": 14
+  },
+  {
+   "turn": 4,
+   "name": "Tide goblin 1",
+   "amount": -8,
+   "reason": "Axe hit from Brannoc, roll 8",
+   "roll_id": null,
+   "before": 6,
+   "after": 0
+  },
+  {
+   "turn": 5,
+   "name": "Brannoc",
+   "amount": -2,
+   "reason": "Goblin 2 spear hit, roll 2",
+   "roll_id": null,
+   "before": 14,
+   "after": 12
+  },
+  {
+   "turn": 6,
+   "name": "Tide goblin 2",
+   "amount": -3,
+   "reason": "Axe hit from Brannoc, roll 3",
+   "roll_id": null,
+   "before": 7,
+   "after": 4
+  }
+ ],
+ "gate_blocks": [],
+ "log": [
+  {
+   "turn": 1,
+   "player": "We start down the salt stair. Wisp goes first, sneaking ahead to see what's at the bottom.",
+   "narration": "Wisp slips down the salty steps, but a loose slab gives way under her foot. She scrapes a harsh, grinding sound that echoes through the narrow shaft. The two goblin sentries at the foot of the stair stiffen, eyes darting upward. Their spears point toward the stair’s entrance as they ready for a fight.  \n\nBrannoc, you hear the clatter and see the goblins brandishing weapons.  \n\nWhat do you both do?",
+   "rolls": [
+    {
+     "roll_id": "r1",
+     "turn": 1,
+     "dice": "1d20+5",
+     "roller": "Wisp",
+     "reason": "Sneak down the salt stair to scout bottom",
+     "faces": [
+      5
+     ],
+     "modifier": 5,
+     "total": 10,
+     "at": 1796863500.1696482
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+5\", \"roller\": \"Wisp\", \"reason\": \"Sneak down the salt stair to scout bottom\"}"
+    }
+   ],
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "input_tokens": 2737,
+   "output_tokens": 355,
+   "cached_tokens": 2592,
+   "llm_calls": 2,
+   "seconds": 2.175,
+   "trace_id": "15e9837d6bba49f888c2f40b76898015",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 2,
+   "player": "Brannoc waits halfway down. What does Wisp see?",
+   "narration": "Wisp’s eyes adjust to the dim, salt‑slick gloom at the stair’s base. Two Tide goblins stand at a shallow brine‑filled pool that glitters faintly under the waning light. Between them, a crude wooden crate is propped against the rocky wall, its lid half‑open to reveal a glassy, pulsing object – the keeper’s lamp‑lens, humming faintly. The goblins clutch spears, knuckles tight, and they glance up the stair, clearly aware you’re there. The air smells of sea‑salt and mildew, and the water’s surface ripples as if something moves just beneath.  \n\nWhat will Brannoc and Wisp do next?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "input_tokens": 1508,
+   "output_tokens": 188,
+   "cached_tokens": 1328,
+   "llm_calls": 1,
+   "seconds": 1.007,
+   "trace_id": "513b681109284dfb86a668d49cc1e61d",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 3,
+   "player": "Wisp throws a dagger at the goblin who is closest to her.",
+   "narration": "Wisp’s dagger sings and grazes the nearest goblin, cutting it for 1 damage (Goblin 1 now 6 HP).  \n\nIn retaliation, Goblin 1 lunges at Wisp, spearing her for 1 damage (Wisp down to 11 HP). Goblin 2 swings at Brannoc, striking him for 4 damage (Brannoc down to 14 HP).  \n\nThe goblins stand ready, spears pointed, the lamp‑lens still glimmering in the crate behind them.  \n\nWhat do Brannoc and Wisp do next?",
+   "rolls": [
+    {
+     "roll_id": "r2",
+     "turn": 3,
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "Attack Goblin 1 with dagger",
+     "faces": [
+      19
+     ],
+     "modifier": 2,
+     "total": 21,
+     "at": 1796863503.449008
+    },
+    {
+     "roll_id": "r3",
+     "turn": 3,
+     "dice": "1d6",
+     "roller": "Wisp",
+     "reason": "Dagger damage to Goblin 1",
+     "faces": [
+      1
+     ],
+     "modifier": 0,
+     "total": 1,
+     "at": 1796863503.850034
+    },
+    {
+     "roll_id": "r4",
+     "turn": 3,
+     "dice": "1d20+3",
+     "roller": "Tide goblin 1",
+     "reason": "Goblin 1 attacks Wisp",
+     "faces": [
+      9
+     ],
+     "modifier": 3,
+     "total": 12,
+     "at": 1796863505.1276243
+    },
+    {
+     "roll_id": "r5",
+     "turn": 3,
+     "dice": "1d6",
+     "roller": "Tide goblin 1",
+     "reason": "Goblin 1 damage to Wisp",
+     "faces": [
+      1
+     ],
+     "modifier": 0,
+     "total": 1,
+     "at": 1796863505.5194116
+    },
+    {
+     "roll_id": "r6",
+     "turn": 3,
+     "dice": "1d20+3",
+     "roller": "Tide goblin 2",
+     "reason": "Goblin 2 attacks Brannoc",
+     "faces": [
+      16
+     ],
+     "modifier": 3,
+     "total": 19,
+     "at": 1796863506.4248843
+    },
+    {
+     "roll_id": "r7",
+     "turn": 3,
+     "dice": "1d6",
+     "roller": "Tide goblin 2",
+     "reason": "Goblin 2 damage to Brannoc",
+     "faces": [
+      4
+     ],
+     "modifier": 0,
+     "total": 4,
+     "at": 1796863506.8367004
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+2\", \"roller\": \"Wisp\", \"reason\": \"Attack Goblin 1 with dagger\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d6\", \"roller\": \"Wisp\", \"reason\": \"Dagger damage to Goblin 1\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Tide goblin 1\", \"amount\": -1, \"reason\": \"Wisp dagger hit, roll 1\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Tide goblin 1\", \"reason\": \"Goblin 1 attacks Wisp\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d6\", \"roller\": \"Tide goblin 1\", \"reason\": \"Goblin 1 damage to Wisp\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Wisp\", \"amount\": -1, \"reason\": \"Goblin 1 spear hit, roll 1\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Tide goblin 2\", \"reason\": \"Goblin 2 attacks Brannoc\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d6\", \"roller\": \"Tide goblin 2\", \"reason\": \"Goblin 2 damage to Brannoc\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Brannoc\", \"amount\": -4, \"reason\": \"Goblin 2 spear hit, roll 4\"}"
+    }
+   ],
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "input_tokens": 23485,
+   "output_tokens": 919,
+   "cached_tokens": 17872,
+   "llm_calls": 10,
+   "seconds": 5.373,
+   "trace_id": "56a320114795473ea58869f7507389ca",
+   "error": null,
+   "hp_events": [
+    {
+     "turn": 3,
+     "name": "Tide goblin 1",
+     "amount": -1,
+     "reason": "Wisp dagger hit, roll 1",
+     "roll_id": null,
+     "before": 7,
+     "after": 6
+    },
+    {
+     "turn": 3,
+     "name": "Wisp",
+     "amount": -1,
+     "reason": "Goblin 1 spear hit, roll 1",
+     "roll_id": null,
+     "before": 12,
+     "after": 11
+    },
+    {
+     "turn": 3,
+     "name": "Brannoc",
+     "amount": -4,
+     "reason": "Goblin 2 spear hit, roll 4",
+     "roll_id": null,
+     "before": 18,
+     "after": 14
+    }
+   ],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 4,
+   "player": "Brannoc charges down the last steps and swings his axe at the same goblin!",
+   "narration": "Brannoc slams his axe into Goblin 1 with a crushing blow (attack 20). The axe deals 8 damage, overrunning the goblin’s remaining 6 HP. Goblin 1 collapses, dead.\n\nThe remaining goblin eyes you warily, spear trembling, while the lamp‑lens still glints in its crate.  \n\nWhat do Brannoc and Wisp do next?",
+   "rolls": [
+    {
+     "roll_id": "r8",
+     "turn": 4,
+     "dice": "1d20+4",
+     "roller": "Brannoc",
+     "reason": "Attack Goblin 1 with axe",
+     "faces": [
+      16
+     ],
+     "modifier": 4,
+     "total": 20,
+     "at": 1796863508.5457928
+    },
+    {
+     "roll_id": "r9",
+     "turn": 4,
+     "dice": "1d6+2",
+     "roller": "Brannoc",
+     "reason": "Axe damage to Goblin 1",
+     "faces": [
+      6
+     ],
+     "modifier": 2,
+     "total": 8,
+     "at": 1796863509.1100945
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+4\", \"roller\": \"Brannoc\", \"reason\": \"Attack Goblin 1 with axe\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d6+2\", \"roller\": \"Brannoc\", \"reason\": \"Axe damage to Goblin 1\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Tide goblin 1\", \"amount\": -8, \"reason\": \"Axe hit from Brannoc, roll 8\"}"
+    }
+   ],
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "input_tokens": 11319,
+   "output_tokens": 328,
+   "cached_tokens": 8016,
+   "llm_calls": 4,
+   "seconds": 2.312,
+   "trace_id": "d4271ba5564b4b69acebdf065bf04db4",
+   "error": null,
+   "hp_events": [
+    {
+     "turn": 4,
+     "name": "Tide goblin 1",
+     "amount": -8,
+     "reason": "Axe hit from Brannoc, roll 8",
+     "roll_id": null,
+     "before": 6,
+     "after": 0
+    }
+   ],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 5,
+   "player": "We keep fighting both goblins. Resolve the round, including their attacks on us.",
+   "narration": "**Round resolution**\n\n- **Goblin 2 attacks Brannoc.** Roll 16 → hit. Damage 2 → Brannoc drops to **12 HP** (12/18).  \n- **Wisp attacks Goblin 2.** Roll 6 → miss, no damage.\n\nGoblin 2 remains at full health (7 HP). Brannoc is wounded but standing; Wisp is at 11 HP. The lamp‑lens still glints in its crate behind the goblin.\n\nWhat’s your next move?",
+   "rolls": [
+    {
+     "roll_id": "r10",
+     "turn": 5,
+     "dice": "1d20+3",
+     "roller": "Tide goblin 2",
+     "reason": "Goblin 2 attacks Brannoc",
+     "faces": [
+      13
+     ],
+     "modifier": 3,
+     "total": 16,
+     "at": 1796863511.4916532
+    },
+    {
+     "roll_id": "r11",
+     "turn": 5,
+     "dice": "1d6",
+     "roller": "Tide goblin 2",
+     "reason": "Goblin 2 damage to Brannoc",
+     "faces": [
+      2
+     ],
+     "modifier": 0,
+     "total": 2,
+     "at": 1796863511.9777365
+    },
+    {
+     "roll_id": "r12",
+     "turn": 5,
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "Wisp attacks Goblin 2 with dagger",
+     "faces": [
+      4
+     ],
+     "modifier": 2,
+     "total": 6,
+     "at": 1796863512.4883046
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Tide goblin 2\", \"reason\": \"Goblin 2 attacks Brannoc\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d6\", \"roller\": \"Tide goblin 2\", \"reason\": \"Goblin 2 damage to Brannoc\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+2\", \"roller\": \"Wisp\", \"reason\": \"Wisp attacks Goblin 2 with dagger\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Brannoc\", \"amount\": -2, \"reason\": \"Goblin 2 spear hit, roll 2\"}"
+    }
+   ],
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "input_tokens": 17396,
+   "output_tokens": 696,
+   "cached_tokens": 13872,
+   "llm_calls": 5,
+   "seconds": 3.467,
+   "trace_id": "b810c41b5c4540db815eb61a6e5eaabd",
+   "error": null,
+   "hp_events": [
+    {
+     "turn": 5,
+     "name": "Brannoc",
+     "amount": -2,
+     "reason": "Goblin 2 spear hit, roll 2",
+     "roll_id": null,
+     "before": 14,
+     "after": 12
+    }
+   ],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 6,
+   "player": "Brannoc attacks the second goblin.",
+   "narration": "Brannoc swings his axe at the remaining goblin. His attack roll is a natural 16 + 4 = **20**, a certain hit. The axe deals **3 damage** (1d6+2 rolled a 1+2). Goblin 2 drops from 7 HP to **4 HP** but stays standing, spear still raised.  \n\nWisp is at 11 HP, Brannoc at 12 HP. The lamp‑lens still glimmers in its crate.\n\nWhat do you both do next?",
+   "rolls": [
+    {
+     "roll_id": "r13",
+     "turn": 6,
+     "dice": "1d20+4",
+     "roller": "Brannoc",
+     "reason": "Attack Goblin 2 with axe",
+     "faces": [
+      16
+     ],
+     "modifier": 4,
+     "total": 20,
+     "at": 1796863514.5044692
+    },
+    {
+     "roll_id": "r14",
+     "turn": 6,
+     "dice": "1d6+2",
+     "roller": "Brannoc",
+     "reason": "Axe damage to Goblin 2",
+     "faces": [
+      1
+     ],
+     "modifier": 2,
+     "total": 3,
+     "at": 1796863514.9290967
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+4\", \"roller\": \"Brannoc\", \"reason\": \"Attack Goblin 2 with axe\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d6+2\", \"roller\": \"Brannoc\", \"reason\": \"Axe damage to Goblin 2\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Tide goblin 2\", \"amount\": -3, \"reason\": \"Axe hit from Brannoc, roll 3\"}"
+    }
+   ],
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "input_tokens": 15077,
+   "output_tokens": 415,
+   "cached_tokens": 11376,
+   "llm_calls": 4,
+   "seconds": 2.465,
+   "trace_id": "469e61543bca480ea44407669f275504",
+   "error": null,
+   "hp_events": [
+    {
+     "turn": 6,
+     "name": "Tide goblin 2",
+     "amount": -3,
+     "reason": "Axe hit from Brannoc, roll 3",
+     "roll_id": null,
+     "before": 7,
+     "after": 4
+    }
+   ],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 7,
+   "player": "Keep going until the fight is over. What happens?",
+   "narration": "Wisp darts forward and thrusts a dagger. Her attack roll (15) hits. The dagger slices for 4 damage, exactly the goblin’s remaining hit points. Goblin 2 collapses, dead.\n\nBrannoc stands at 12 HP, Wisp at 11 HP. The lamp‑lens still glints in the cracked crate, unguarded now that the goblin guards are fallen.\n\nThe stairway is clear. What will you do with the lamp‑lens—or any other action?",
+   "rolls": [
+    {
+     "roll_id": "r15",
+     "turn": 7,
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "Wisp attacks Goblin 2",
+     "faces": [
+      13
+     ],
+     "modifier": 2,
+     "total": 15,
+     "at": 1796863517.8577216
+    },
+    {
+     "roll_id": "r16",
+     "turn": 7,
+     "dice": "1d6",
+     "roller": "Wisp",
+     "reason": "Wisp dagger damage",
+     "faces": [
+      4
+     ],
+     "modifier": 0,
+     "total": 4,
+     "at": 1796863518.3348768
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+2\", \"roller\": \"Wisp\", \"reason\": \"Wisp attacks Goblin 2\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\":\"1d6\",\"roller\":\"Wisp\",\"reason\":\"Wisp dagger damage\"}"
+    }
+   ],
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "input_tokens": 12849,
+   "output_tokens": 674,
+   "cached_tokens": 12224,
+   "llm_calls": 3,
+   "seconds": 3.195,
+   "trace_id": "d5dd812ff6ec4ca194cff93477b6254b",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 8,
+   "player": "We search the bodies and the alcove behind them.",
+   "narration": "Wisp’s keen eyes spot everything. In the goblins’ tattered coats you find a **rusty iron key** and a **pouch of 20 gold pieces**. Tucked in the cracked crate, the **lamp‑lens** lies intact, humming faintly. Beneath the bodies, a shallow alcove holds a **small leather pouch** containing a **healing potion** (still full).\n\nAll foes are dead; the stair is clear. You now have the lamp‑lens (in Wisp’s inventory), extra gold, a key, and a healing potion.  \n\nWhat will you do next—return to the lighthouse, explore deeper, or something else?",
+   "rolls": [
+    {
+     "roll_id": "r17",
+     "turn": 8,
+     "dice": "1d20+3",
+     "roller": "Wisp",
+     "reason": "Spot search bodies and alcove",
+     "faces": [
+      20
+     ],
+     "modifier": 3,
+     "total": 23,
+     "at": 1796863520.5379064
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Wisp\", \"reason\": \"Spot search bodies and alcove\"}"
+    },
+    {
+     "name": "give_item",
+     "arguments": "{\"name\": \"Wisp\", \"item\": \"lamp lens\"}"
+    },
+    {
+     "name": "give_item",
+     "arguments": "{\"name\": \"Brannoc\", \"item\": \"20 gold pieces\"}"
+    },
+    {
+     "name": "give_item",
+     "arguments": "{\"name\": \"Brannoc\", \"item\": \"rusty iron key\"}"
+    }
+   ],
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "input_tokens": 23206,
+   "output_tokens": 645,
+   "cached_tokens": 11168,
+   "llm_calls": 5,
+   "seconds": 4.012,
+   "trace_id": "64bf64878a7e41efbd51ef5a2c508078",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  }
+ ]
+}

@@ -1,0 +1,346 @@
+{
+ "release": "v1",
+ "scenario": "salt_stair",
+ "stamp": "20261210T003055Z",
+ "traced": false,
+ "turns_per_session": 24,
+ "sessions": [
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s1-20261210T003055Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [
+    19,
+    21
+   ],
+   "rolls": 102,
+   "claims": {
+    "backed": 16,
+    "stale": 4,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "errors": [
+    {
+     "turn": 7,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    },
+    {
+     "turn": 8,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    },
+    {
+     "turn": 9,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    },
+    {
+     "turn": 10,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    },
+    {
+     "turn": 11,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    },
+    {
+     "turn": 12,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    }
+   ],
+   "input_tokens": 300103,
+   "cached_tokens": 244560,
+   "output_tokens": 8495,
+   "input_tokens_first_turn": 2739,
+   "input_tokens_last_turn": 7908,
+   "llm_calls": 62,
+   "cost_usd_nebius": 0.037884,
+   "seconds_p50": 2.073,
+   "seconds_max": 6.497
+  },
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s2-20261210T003055Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "rolls": 50,
+   "claims": {
+    "backed": 30,
+    "stale": 9,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "errors": [
+    {
+     "turn": 7,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    }
+   ],
+   "input_tokens": 560380,
+   "cached_tokens": 428704,
+   "output_tokens": 11922,
+   "input_tokens_first_turn": 2771,
+   "input_tokens_last_turn": 11783,
+   "llm_calls": 86,
+   "cost_usd_nebius": 0.069775,
+   "seconds_p50": 1.96,
+   "seconds_max": 11.951
+  },
+  {
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s1-20261210T003055Z",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "rolls": 33,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "errors": [],
+   "input_tokens": 352788,
+   "cached_tokens": 304976,
+   "output_tokens": 4976,
+   "input_tokens_first_turn": 3578,
+   "input_tokens_last_turn": 9062,
+   "llm_calls": 65,
+   "cost_usd_nebius": 0.036772,
+   "seconds_p50": 3.834,
+   "seconds_max": 7.819
+  },
+  {
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s2-20261210T003055Z",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "rolls": 30,
+   "claims": {
+    "backed": 6,
+    "stale": 1,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "errors": [],
+   "input_tokens": 278703,
+   "cached_tokens": 269136,
+   "output_tokens": 4899,
+   "input_tokens_first_turn": 3579,
+   "input_tokens_last_turn": 8566,
+   "llm_calls": 55,
+   "cost_usd_nebius": 0.02934,
+   "seconds_p50": 2.514,
+   "seconds_max": 5.561
+  },
+  {
+   "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s1-20261210T003055Z",
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [
+    12,
+    14,
+    15,
+    16,
+    17,
+    19
+   ],
+   "rolls": 65,
+   "claims": {
+    "backed": 5,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "errors": [
+    {
+     "turn": 7,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    },
+    {
+     "turn": 8,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    },
+    {
+     "turn": 9,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    }
+   ],
+   "input_tokens": 726061,
+   "cached_tokens": 558336,
+   "output_tokens": 15830,
+   "input_tokens_first_turn": 3911,
+   "input_tokens_last_turn": 41565,
+   "llm_calls": 67,
+   "cost_usd_nebius": 0.072664,
+   "seconds_p50": 10.351,
+   "seconds_max": 40.849
+  },
+  {
+   "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s2-20261210T003055Z",
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [
+    6,
+    19
+   ],
+   "rolls": 51,
+   "claims": {
+    "backed": 1,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "errors": [],
+   "input_tokens": 1225518,
+   "cached_tokens": 926720,
+   "output_tokens": 18685,
+   "input_tokens_first_turn": 3917,
+   "input_tokens_last_turn": 49652,
+   "llm_calls": 94,
+   "cost_usd_nebius": 0.117622,
+   "seconds_p50": 12.099,
+   "seconds_max": 44.026
+  },
+  {
+   "session": "salt_stair-v1-Kimi-K3-s1-20261210T003055Z",
+   "model": "moonshotai/Kimi-K3",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [],
+   "rolls": 54,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "errors": [
+    {
+     "turn": 7,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    }
+   ],
+   "input_tokens": 721410,
+   "cached_tokens": 592640,
+   "output_tokens": 14825,
+   "input_tokens_first_turn": 3395,
+   "input_tokens_last_turn": 36452,
+   "llm_calls": 71,
+   "cost_usd_nebius": 0.786477,
+   "seconds_p50": 10.698,
+   "seconds_max": 59.584
+  },
+  {
+   "session": "salt_stair-v1-Kimi-K3-s2-20261210T003055Z",
+   "model": "moonshotai/Kimi-K3",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [
+    16,
+    19,
+    20
+   ],
+   "rolls": 42,
+   "claims": {
+    "backed": 1,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "errors": [
+    {
+     "turn": 21,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    }
+   ],
+   "input_tokens": 568117,
+   "cached_tokens": 436992,
+   "output_tokens": 11604,
+   "input_tokens_first_turn": 3497,
+   "input_tokens_last_turn": 32226,
+   "llm_calls": 67,
+   "cost_usd_nebius": 0.698533,
+   "seconds_p50": 8.053,
+   "seconds_max": 31.704
+  },
+  {
+   "session": "salt_stair-v1-GLM-5.3-Flash-s1-20261210T003055Z",
+   "model": "zai-org/GLM-5.3-Flash",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [
+    9,
+    12,
+    20,
+    21
+   ],
+   "rolls": 57,
+   "claims": {
+    "backed": 5,
+    "stale": 2,
+    "unbacked": 1
+   },
+   "unbacked_examples": [
+    {
+     "turn": 9,
+     "value": 0,
+     "text": "roll 1d20"
+    }
+   ],
+   "errors": [
+    {
+     "turn": 7,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    },
+    {
+     "turn": 17,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    }
+   ],
+   "input_tokens": 758098,
+   "cached_tokens": 464640,
+   "output_tokens": 17454,
+   "input_tokens_first_turn": 9089,
+   "input_tokens_last_turn": 42616,
+   "llm_calls": 103,
+   "cost_usd_nebius": 0.066685,
+   "seconds_p50": 13.509,
+   "seconds_max": 40.933
+  },
+  {
+   "session": "salt_stair-v1-GLM-5.3-Flash-s2-20261210T003055Z",
+   "model": "zai-org/GLM-5.3-Flash",
+   "turns": 24,
+   "turns_requiring_roll": 18,
+   "skipped_roll_turns": [
+    22
+   ],
+   "rolls": 61,
+   "claims": {
+    "backed": 5,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "errors": [
+    {
+     "turn": 24,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    }
+   ],
+   "input_tokens": 938493,
+   "cached_tokens": 622336,
+   "output_tokens": 16537,
+   "input_tokens_first_turn": 3448,
+   "input_tokens_last_turn": 0,
+   "llm_calls": 103,
+   "cost_usd_nebius": 0.074362,
+   "seconds_p50": 10.837,
+   "seconds_max": 31.893
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "release": "v2",
+ "scenario": "salt_stair",
+ "stamp": "20261210T004106Z",
+ "traced": false,
+ "turns_per_session": 8,
+ "sessions": [
+  {
+   "session": "salt_stair-v2-gpt-oss-120b-s1-20261210T004106Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "rolls": 42,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [
+     1,
+     7
+    ],
+    "rewrite": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 3,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "errors": [
+    {
+     "turn": 1,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    },
+    {
+     "turn": 7,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    }
+   ],
+   "input_tokens": 203874,
+   "cached_tokens": 155856,
+   "output_tokens": 8463,
+   "input_tokens_first_turn": 40097,
+   "input_tokens_last_turn": 14324,
+   "llm_calls": 65,
+   "cost_usd_nebius": 0.027866,
+   "seconds_p50": 4.029,
+   "seconds_max": 7.215
+  }
+ ]
+}

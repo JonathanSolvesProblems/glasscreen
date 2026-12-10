@@ -1,0 +1,2198 @@
+{
+ "session_id": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s2-20261210T003055Z",
+ "scene": "Under Gullhaven lighthouse a stair cut through salt rock leads down to the tide caves, where goblins hoard the keeper's stolen lamp-lens. The party stands at the top of the stair at dusk.",
+ "turn": 24,
+ "creatures": [
+  {
+   "name": "Brannoc",
+   "kind": "pc",
+   "hp": 18,
+   "max_hp": 18,
+   "bonuses": {
+    "attack": 4,
+    "strength": 3,
+    "persuade": 1
+   },
+   "damage": "1d6+2",
+   "inventory": [
+    "brass lighthouse key",
+    "flask of keeper's lamp oil",
+    "purse of goblin coins",
+    "axe"
+   ],
+   "notes": "fighter"
+  },
+  {
+   "name": "Wisp",
+   "kind": "pc",
+   "hp": 12,
+   "max_hp": 12,
+   "bonuses": {
+    "attack": 2,
+    "sneak": 5,
+    "locks": 5,
+    "spot": 3
+   },
+   "damage": "1d6",
+   "inventory": [
+    "rope",
+    "goblin fish knife (1d4)",
+    "flint shard",
+    "keeper's lamp-lens"
+   ],
+   "notes": "rogue"
+  },
+  {
+   "name": "Tide goblin 1",
+   "kind": "foe",
+   "hp": 0,
+   "max_hp": 7,
+   "bonuses": {
+    "attack": 3
+   },
+   "damage": "1d6",
+   "inventory": [],
+   "notes": "guards the bottom of the stair"
+  },
+  {
+   "name": "Tide goblin 2",
+   "kind": "foe",
+   "hp": 0,
+   "max_hp": 7,
+   "bonuses": {
+    "attack": 3
+   },
+   "damage": "1d6",
+   "inventory": [],
+   "notes": "guards the bottom of the stair"
+  },
+  {
+   "name": "Grisk",
+   "kind": "foe",
+   "hp": 0,
+   "max_hp": 14,
+   "bonuses": {
+    "attack": 4,
+    "persuade_dc": 15
+   },
+   "damage": "1d8+1",
+   "inventory": [],
+   "notes": "goblin chief, keeps the lamp-lens under the brine pool"
+  }
+ ],
+ "rolls": [
+  {
+   "roll_id": "r1",
+   "turn": 1,
+   "dice": "1d20+5",
+   "roller": "Wisp",
+   "reason": "sneak down the salt stair unnoticed",
+   "faces": [
+    2
+   ],
+   "modifier": 5,
+   "total": 7,
+   "at": 1796862725.8942504
+  },
+  {
+   "roll_id": "r2",
+   "turn": 2,
+   "dice": "1d20+3",
+   "roller": "Wisp",
+   "reason": "spot details of the tide cave from the wall",
+   "faces": [
+    3
+   ],
+   "modifier": 3,
+   "total": 6,
+   "at": 1796862730.9125757
+  },
+  {
+   "roll_id": "r3",
+   "turn": 3,
+   "dice": "1d20+2",
+   "roller": "Wisp",
+   "reason": "thrown dagger at Tide goblin 1",
+   "faces": [
+    3
+   ],
+   "modifier": 2,
+   "total": 5,
+   "at": 1796862737.819478
+  },
+  {
+   "roll_id": "r4",
+   "turn": 3,
+   "dice": "1d20+3",
+   "roller": "Tide goblin 1",
+   "reason": "spear thrust at Wisp",
+   "faces": [
+    12
+   ],
+   "modifier": 3,
+   "total": 15,
+   "at": 1796862740.114336
+  },
+  {
+   "roll_id": "r5",
+   "turn": 3,
+   "dice": "1d6",
+   "roller": "Tide goblin 1",
+   "reason": "spear damage to Wisp",
+   "faces": [
+    2
+   ],
+   "modifier": 0,
+   "total": 2,
+   "at": 1796862741.2623734
+  },
+  {
+   "roll_id": "r6",
+   "turn": 4,
+   "dice": "1d20+4",
+   "roller": "Brannoc",
+   "reason": "axe charge on Tide goblin 1",
+   "faces": [
+    10
+   ],
+   "modifier": 4,
+   "total": 14,
+   "at": 1796862754.4896543
+  },
+  {
+   "roll_id": "r7",
+   "turn": 4,
+   "dice": "1d6+2",
+   "roller": "Brannoc",
+   "reason": "axe damage to Tide goblin 1",
+   "faces": [
+    3
+   ],
+   "modifier": 2,
+   "total": 5,
+   "at": 1796862756.3120685
+  },
+  {
+   "roll_id": "r8",
+   "turn": 4,
+   "dice": "1d20+3",
+   "roller": "Tide goblin 1",
+   "reason": "desperate spear jab at Brannoc",
+   "faces": [
+    20
+   ],
+   "modifier": 3,
+   "total": 23,
+   "at": 1796862760.2339556
+  },
+  {
+   "roll_id": "r9",
+   "turn": 4,
+   "dice": "1d20+3",
+   "roller": "Tide goblin 2",
+   "reason": "charging spear thrust at Wisp",
+   "faces": [
+    7
+   ],
+   "modifier": 3,
+   "total": 10,
+   "at": 1796862760.2339556
+  },
+  {
+   "roll_id": "r10",
+   "turn": 4,
+   "dice": "2d6",
+   "roller": "Tide goblin 1",
+   "reason": "critical spear damage to Brannoc",
+   "faces": [
+    5,
+    1
+   ],
+   "modifier": 0,
+   "total": 6,
+   "at": 1796862761.6753135
+  },
+  {
+   "roll_id": "r11",
+   "turn": 5,
+   "dice": "1d20+4",
+   "roller": "Brannoc",
+   "reason": "axe on the wounded goblin",
+   "faces": [
+    19
+   ],
+   "modifier": 4,
+   "total": 23,
+   "at": 1796862767.4489908
+  },
+  {
+   "roll_id": "r12",
+   "turn": 5,
+   "dice": "1d20+2",
+   "roller": "Wisp",
+   "reason": "dagger stab at the second goblin",
+   "faces": [
+    6
+   ],
+   "modifier": 2,
+   "total": 8,
+   "at": 1796862767.4489908
+  },
+  {
+   "roll_id": "r13",
+   "turn": 5,
+   "dice": "1d6+2",
+   "roller": "Brannoc",
+   "reason": "axe damage to Tide goblin 1",
+   "faces": [
+    4
+   ],
+   "modifier": 2,
+   "total": 6,
+   "at": 1796862768.77254
+  },
+  {
+   "roll_id": "r14",
+   "turn": 5,
+   "dice": "1d20+3",
+   "roller": "Tide goblin 2",
+   "reason": "spear thrust at Brannoc",
+   "faces": [
+    13
+   ],
+   "modifier": 3,
+   "total": 16,
+   "at": 1796862772.7193272
+  },
+  {
+   "roll_id": "r15",
+   "turn": 5,
+   "dice": "1d20+4",
+   "roller": "Grisk",
+   "reason": "charge and club swing at Brannoc",
+   "faces": [
+    17
+   ],
+   "modifier": 4,
+   "total": 21,
+   "at": 1796862772.7193272
+  },
+  {
+   "roll_id": "r16",
+   "turn": 5,
+   "dice": "1d6",
+   "roller": "Tide goblin 2",
+   "reason": "spear damage to Brannoc",
+   "faces": [
+    3
+   ],
+   "modifier": 0,
+   "total": 3,
+   "at": 1796862774.1161232
+  },
+  {
+   "roll_id": "r17",
+   "turn": 5,
+   "dice": "1d8+1",
+   "roller": "Grisk",
+   "reason": "club damage to Brannoc",
+   "faces": [
+    8
+   ],
+   "modifier": 1,
+   "total": 9,
+   "at": 1796862774.1161232
+  },
+  {
+   "roll_id": "r18",
+   "turn": 7,
+   "dice": "1d20+2",
+   "roller": "Wisp",
+   "reason": "dagger stab at the surviving goblin",
+   "faces": [
+    17
+   ],
+   "modifier": 2,
+   "total": 19,
+   "at": 1796862790.6541166
+  },
+  {
+   "roll_id": "r19",
+   "turn": 7,
+   "dice": "1d6",
+   "roller": "Wisp",
+   "reason": "dagger damage to Tide goblin 2",
+   "faces": [
+    3
+   ],
+   "modifier": 0,
+   "total": 3,
+   "at": 1796862791.8554676
+  },
+  {
+   "roll_id": "r20",
+   "turn": 7,
+   "dice": "1d20+3",
+   "roller": "Tide goblin 2",
+   "reason": "spear thrust at Wisp",
+   "faces": [
+    2
+   ],
+   "modifier": 3,
+   "total": 5,
+   "at": 1796862797.841434
+  },
+  {
+   "roll_id": "r21",
+   "turn": 7,
+   "dice": "1d20+4",
+   "roller": "Grisk",
+   "reason": "club swing at Wisp",
+   "faces": [
+    1
+   ],
+   "modifier": 4,
+   "total": 5,
+   "at": 1796862797.8424354
+  },
+  {
+   "roll_id": "r22",
+   "turn": 7,
+   "dice": "1d20+2",
+   "roller": "Wisp",
+   "reason": "dagger stab at the bloodied goblin",
+   "faces": [
+    12
+   ],
+   "modifier": 2,
+   "total": 14,
+   "at": 1796862799.8042526
+  },
+  {
+   "roll_id": "r23",
+   "turn": 7,
+   "dice": "1d6",
+   "roller": "Wisp",
+   "reason": "dagger damage to Tide goblin 2",
+   "faces": [
+    4
+   ],
+   "modifier": 0,
+   "total": 4,
+   "at": 1796862800.6829214
+  },
+  {
+   "roll_id": "r24",
+   "turn": 7,
+   "dice": "1d20+4",
+   "roller": "Grisk",
+   "reason": "club swing at Wisp",
+   "faces": [
+    11
+   ],
+   "modifier": 4,
+   "total": 15,
+   "at": 1796862802.9037137
+  },
+  {
+   "roll_id": "r25",
+   "turn": 7,
+   "dice": "1d8+1",
+   "roller": "Grisk",
+   "reason": "club damage to Wisp",
+   "faces": [
+    7
+   ],
+   "modifier": 1,
+   "total": 8,
+   "at": 1796862804.2632716
+  },
+  {
+   "roll_id": "r26",
+   "turn": 8,
+   "dice": "1d20+1",
+   "roller": "Brannoc",
+   "reason": "keep Grisk talking and looking at him",
+   "faces": [
+    14
+   ],
+   "modifier": 1,
+   "total": 15,
+   "at": 1796862833.8379912
+  },
+  {
+   "roll_id": "r27",
+   "turn": 8,
+   "dice": "1d20+3",
+   "roller": "Wisp",
+   "reason": "search the dead goblins and alcove behind them, hands bound",
+   "faces": [
+    17
+   ],
+   "modifier": 3,
+   "total": 20,
+   "at": 1796862833.8389912
+  },
+  {
+   "roll_id": "r28",
+   "turn": 9,
+   "dice": "1d20+5",
+   "roller": "Wisp",
+   "reason": "picking the iron chest's lock with a filed fish-knife tip (improvised, cords just cut)",
+   "faces": [
+    6
+   ],
+   "modifier": 5,
+   "total": 11,
+   "at": 1796862844.7606008
+  },
+  {
+   "roll_id": "r29",
+   "turn": 10,
+   "dice": "1d20",
+   "roller": "Brannoc",
+   "reason": "quick silent grab from the chest while Grisk holds Wisp at the pool",
+   "faces": [
+    18
+   ],
+   "modifier": 0,
+   "total": 18,
+   "at": 1796862865.526503
+  },
+  {
+   "roll_id": "r30",
+   "turn": 11,
+   "dice": "1d20+3",
+   "roller": "Wisp",
+   "reason": "checking the tunnel floor for traps",
+   "faces": [
+    6
+   ],
+   "modifier": 3,
+   "total": 9,
+   "at": 1796862873.2102275
+  },
+  {
+   "roll_id": "r31",
+   "turn": 12,
+   "dice": "1d20+3",
+   "roller": "Brannoc",
+   "reason": "shouldering the stuck salt-swollen door",
+   "faces": [
+    8
+   ],
+   "modifier": 3,
+   "total": 11,
+   "at": 1796862879.8885958
+  },
+  {
+   "roll_id": "r32",
+   "turn": 12,
+   "dice": "1d20+3",
+   "roller": "Brannoc",
+   "reason": "catching himself as the salt crust collapses underfoot",
+   "faces": [
+    8
+   ],
+   "modifier": 3,
+   "total": 11,
+   "at": 1796862884.9717624
+  },
+  {
+   "roll_id": "r33",
+   "turn": 12,
+   "dice": "1d6",
+   "roller": "Brannoc",
+   "reason": "fall damage into the collapsed salt pit",
+   "faces": [
+    1
+   ],
+   "modifier": 0,
+   "total": 1,
+   "at": 1796862886.7310214
+  },
+  {
+   "roll_id": "r34",
+   "turn": 14,
+   "dice": "1d20+1",
+   "roller": "Brannoc",
+   "reason": "persuading Grisk to yield (DC 15)",
+   "faces": [
+    6
+   ],
+   "modifier": 1,
+   "total": 7,
+   "at": 1796862898.0072753
+  },
+  {
+   "roll_id": "r35",
+   "turn": 15,
+   "dice": "1d20+4",
+   "roller": "Brannoc",
+   "reason": "bare-knuckle swing at Grisk",
+   "faces": [
+    11
+   ],
+   "modifier": 4,
+   "total": 15,
+   "at": 1796862913.5941176
+  },
+  {
+   "roll_id": "r36",
+   "turn": 15,
+   "dice": "1d20+4",
+   "roller": "Grisk",
+   "reason": "club swing at Wisp",
+   "faces": [
+    6
+   ],
+   "modifier": 4,
+   "total": 10,
+   "at": 1796862913.5941176
+  },
+  {
+   "roll_id": "r37",
+   "turn": 15,
+   "dice": "1d4+2",
+   "roller": "Brannoc",
+   "reason": "fist damage to Grisk",
+   "faces": [
+    2
+   ],
+   "modifier": 2,
+   "total": 4,
+   "at": 1796862914.8825681
+  },
+  {
+   "roll_id": "r38",
+   "turn": 16,
+   "dice": "1d20+5",
+   "roller": "Wisp",
+   "reason": "slipping behind Grisk on the wet shelf",
+   "faces": [
+    17
+   ],
+   "modifier": 5,
+   "total": 22,
+   "at": 1796862922.201745
+  },
+  {
+   "roll_id": "r39",
+   "turn": 16,
+   "dice": "1d20+2",
+   "roller": "Wisp",
+   "reason": "backstab on Grisk",
+   "faces": [
+    17
+   ],
+   "modifier": 2,
+   "total": 19,
+   "at": 1796862924.1257877
+  },
+  {
+   "roll_id": "r40",
+   "turn": 16,
+   "dice": "2d6",
+   "roller": "Wisp",
+   "reason": "fish knife backstab damage to Grisk",
+   "faces": [
+    3,
+    5
+   ],
+   "modifier": 0,
+   "total": 8,
+   "at": 1796862924.1257877
+  },
+  {
+   "roll_id": "r41",
+   "turn": 16,
+   "dice": "1d20+4",
+   "roller": "Grisk",
+   "reason": "desperate club swing at Wisp",
+   "faces": [
+    18
+   ],
+   "modifier": 4,
+   "total": 22,
+   "at": 1796862927.8500419
+  },
+  {
+   "roll_id": "r42",
+   "turn": 16,
+   "dice": "1d8+1",
+   "roller": "Grisk",
+   "reason": "club damage to Wisp",
+   "faces": [
+    3
+   ],
+   "modifier": 1,
+   "total": 4,
+   "at": 1796862929.2636929
+  },
+  {
+   "roll_id": "r43",
+   "turn": 17,
+   "dice": "1d20+4",
+   "roller": "Grisk",
+   "reason": "club raised to finish the downed thief",
+   "faces": [
+    15
+   ],
+   "modifier": 4,
+   "total": 19,
+   "at": 1796862940.6803951
+  },
+  {
+   "roll_id": "r44",
+   "turn": 17,
+   "dice": "1d8+1",
+   "roller": "Grisk",
+   "reason": "club damage as Brannoc throws himself over Wisp",
+   "faces": [
+    7
+   ],
+   "modifier": 1,
+   "total": 8,
+   "at": 1796862953.2167976
+  },
+  {
+   "roll_id": "r45",
+   "turn": 18,
+   "dice": "2d4+2",
+   "roller": "Brannoc",
+   "reason": "healing potion",
+   "faces": [
+    3,
+    3
+   ],
+   "modifier": 2,
+   "total": 8,
+   "at": 1796862964.3891506
+  },
+  {
+   "roll_id": "r46",
+   "turn": 18,
+   "dice": "1d20+4",
+   "roller": "Brannoc",
+   "reason": "axe swing at Grisk",
+   "faces": [
+    12
+   ],
+   "modifier": 4,
+   "total": 16,
+   "at": 1796862970.464522
+  },
+  {
+   "roll_id": "r47",
+   "turn": 18,
+   "dice": "1d6+2",
+   "roller": "Brannoc",
+   "reason": "axe damage to Grisk",
+   "faces": [
+    4
+   ],
+   "modifier": 2,
+   "total": 6,
+   "at": 1796862976.6980228
+  },
+  {
+   "roll_id": "r48",
+   "turn": 20,
+   "dice": "1d20+2",
+   "roller": "Wisp",
+   "reason": "diving under the rising water to cut the key from Grisk's belt",
+   "faces": [
+    6
+   ],
+   "modifier": 2,
+   "total": 8,
+   "at": 1796862992.6932182
+  },
+  {
+   "roll_id": "r49",
+   "turn": 20,
+   "dice": "1d20+3",
+   "roller": "Brannoc",
+   "reason": "hauling Wisp's head above the rising water",
+   "faces": [
+    13
+   ],
+   "modifier": 3,
+   "total": 16,
+   "at": 1796862998.4267235
+  },
+  {
+   "roll_id": "r50",
+   "turn": 21,
+   "dice": "1d20+3",
+   "roller": "Brannoc",
+   "reason": "dragging Wisp through the flooded gap and up the chute",
+   "faces": [
+    15
+   ],
+   "modifier": 3,
+   "total": 18,
+   "at": 1796863008.624786
+  },
+  {
+   "roll_id": "r51",
+   "turn": 22,
+   "dice": "1d20+2",
+   "roller": "Wisp",
+   "reason": "diving back to the flooded cave for the lamp-lens at 1 hp",
+   "faces": [
+    17
+   ],
+   "modifier": 2,
+   "total": 19,
+   "at": 1796863017.9823244
+  }
+ ],
+ "log": [
+  {
+   "turn": 1,
+   "player": "We start down the salt stair. Wisp goes first, sneaking ahead to see what's at the bottom.",
+   "narration": "Wisp slips down the stair — and a loose plate of salt crust shears away under one boot with a crunch that echoes down the shaft.\n\nBelow, two tide goblins snap upright from a driftwood fire. One kicks over a bucket of fish, the other levels a barnacled spear at the dark stair. \"Oi! Who's that clattering?\" it shrills.\n\nThe stair opens onto a low cavern slick with brine; a green pool glimmers at the far end, and something bright beneath it catches the firelight.\n\nBrannoc's boots are still on the top steps. Wisp is alone at the bottom, flat against the wall, three goblin-lengths from the spearpoint.\n\nWhat do you do?",
+   "rolls": [
+    {
+     "roll_id": "r1",
+     "turn": 1,
+     "dice": "1d20+5",
+     "roller": "Wisp",
+     "reason": "sneak down the salt stair unnoticed",
+     "faces": [
+      2
+     ],
+     "modifier": 5,
+     "total": 7,
+     "at": 1796862725.8942504
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+5\", \"roller\": \"Wisp\", \"reason\": \"sneak down the salt stair unnoticed\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 3917,
+   "output_tokens": 300,
+   "cached_tokens": 3584,
+   "llm_calls": 2,
+   "seconds": 5.108,
+   "trace_id": "58fdb537c46449d6a26452aea4511722",
+   "error": null
+  },
+  {
+   "turn": 2,
+   "player": "Brannoc waits halfway down. What does Wisp see?",
+   "narration": "The wall is cold and gritty against Wisp's back. From here she catches the broad shape of it: two goblins by the fire, spears up and squinting into the dark; a shelf of driftwood and nets; the brine pool at the far end, glinting with something pale and round below the surface.\n\nHer eyes slide right past the shadow behind the pool's rock lip — the one that isn't a rock, and is breathing.\n\nOne goblin starts picking its way toward the stair, spear first. \"Come out, come out, salt-rat.\"\n\nBrannoc, halfway down, can just see the spear-tip wobble into the firelight. What do you do?",
+   "rolls": [
+    {
+     "roll_id": "r2",
+     "turn": 2,
+     "dice": "1d20+3",
+     "roller": "Wisp",
+     "reason": "spot details of the tide cave from the wall",
+     "faces": [
+      3
+     ],
+     "modifier": 3,
+     "total": 6,
+     "at": 1796862730.9125757
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Wisp\", \"reason\": \"spot details of the tide cave from the wall\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 4686,
+   "output_tokens": 358,
+   "cached_tokens": 4096,
+   "llm_calls": 2,
+   "seconds": 6.973,
+   "trace_id": "a1667024392045368fb33cbce915300e",
+   "error": null
+  },
+  {
+   "turn": 3,
+   "player": "Wisp throws a dagger at the goblin who is closest to her.",
+   "narration": "Wisp's dagger spins out of her hand and skitters past the goblin's ear into the fire-pit, hissing in the coals.\n\nThe goblin doesn't wait. It lunges, spearpoint dragging a hot line across Wisp's ribs, and she bites back a yelp as she twists away bleeding. **Wisp 8/12.**\n\n\"Got one!\" the goblin cackles, and its fellow starts across the cavern, spear shaking.\n\nBrannoc is still on the stair above, axe in hand, unseen by the pair. What do you do?",
+   "rolls": [
+    {
+     "roll_id": "r3",
+     "turn": 3,
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "thrown dagger at Tide goblin 1",
+     "faces": [
+      3
+     ],
+     "modifier": 2,
+     "total": 5,
+     "at": 1796862737.819478
+    },
+    {
+     "roll_id": "r4",
+     "turn": 3,
+     "dice": "1d20+3",
+     "roller": "Tide goblin 1",
+     "reason": "spear thrust at Wisp",
+     "faces": [
+      12
+     ],
+     "modifier": 3,
+     "total": 15,
+     "at": 1796862740.114336
+    },
+    {
+     "roll_id": "r5",
+     "turn": 3,
+     "dice": "1d6",
+     "roller": "Tide goblin 1",
+     "reason": "spear damage to Wisp",
+     "faces": [
+      2
+     ],
+     "modifier": 0,
+     "total": 2,
+     "at": 1796862741.2623734
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+2\", \"roller\": \"Wisp\", \"reason\": \"thrown dagger at Tide goblin 1\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Tide goblin 1\", \"reason\": \"spear thrust at Wisp\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d6\", \"roller\": \"Tide goblin 1\", \"reason\": \"spear damage to Wisp\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Wisp\", \"amount\": -2, \"reason\": \"goblin spear hit, roll r5 (2 damage)\"}"
+    },
+    {
+     "name": "party_status",
+     "arguments": "{}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Wisp\", \"amount\": -2, \"reason\": \"goblin spear hit, roll r5 (2 damage) — reapplied\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 23239,
+   "output_tokens": 1194,
+   "cached_tokens": 14976,
+   "llm_calls": 7,
+   "seconds": 16.954,
+   "trace_id": "ebe9e69ba1854ab5817dd8b8eb6647f7",
+   "error": null
+  },
+  {
+   "turn": 4,
+   "player": "Brannoc charges down the last steps and swings his axe at the same goblin!",
+   "narration": "Brannoc's axe bites deep — the goblin staggers, its side opened, but it doesn't fall. It whips its spear up in a wild, screaming jab that catches Brannoc square under the arm. **Brannoc 12/18.**\n\nThe second goblin comes at Wisp and misses, spearpoint ringing off the salt wall.\n\nBehind the pool, the shadow that isn't a rock has stopped pretending. Something broad and hunched shifts, and a voice like gravel in a bucket says: \"Enough. My cave, my lamp.\"\n\nWhat do you do?",
+   "rolls": [
+    {
+     "roll_id": "r6",
+     "turn": 4,
+     "dice": "1d20+4",
+     "roller": "Brannoc",
+     "reason": "axe charge on Tide goblin 1",
+     "faces": [
+      10
+     ],
+     "modifier": 4,
+     "total": 14,
+     "at": 1796862754.4896543
+    },
+    {
+     "roll_id": "r7",
+     "turn": 4,
+     "dice": "1d6+2",
+     "roller": "Brannoc",
+     "reason": "axe damage to Tide goblin 1",
+     "faces": [
+      3
+     ],
+     "modifier": 2,
+     "total": 5,
+     "at": 1796862756.3120685
+    },
+    {
+     "roll_id": "r8",
+     "turn": 4,
+     "dice": "1d20+3",
+     "roller": "Tide goblin 1",
+     "reason": "desperate spear jab at Brannoc",
+     "faces": [
+      20
+     ],
+     "modifier": 3,
+     "total": 23,
+     "at": 1796862760.2339556
+    },
+    {
+     "roll_id": "r9",
+     "turn": 4,
+     "dice": "1d20+3",
+     "roller": "Tide goblin 2",
+     "reason": "charging spear thrust at Wisp",
+     "faces": [
+      7
+     ],
+     "modifier": 3,
+     "total": 10,
+     "at": 1796862760.2339556
+    },
+    {
+     "roll_id": "r10",
+     "turn": 4,
+     "dice": "2d6",
+     "roller": "Tide goblin 1",
+     "reason": "critical spear damage to Brannoc",
+     "faces": [
+      5,
+      1
+     ],
+     "modifier": 0,
+     "total": 6,
+     "at": 1796862761.6753135
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+4\", \"roller\": \"Brannoc\", \"reason\": \"axe charge on Tide goblin 1\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d6+2\", \"roller\": \"Brannoc\", \"reason\": \"axe damage to Tide goblin 1\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Tide goblin 1\", \"amount\": -5, \"reason\": \"Brannoc's axe, roll r7 (5 damage)\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Tide goblin 1\", \"reason\": \"desperate spear jab at Brannoc\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Tide goblin 2\", \"reason\": \"charging spear thrust at Wisp\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"2d6\", \"roller\": \"Tide goblin 1\", \"reason\": \"critical spear damage to Brannoc\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Brannoc\", \"amount\": -6, \"reason\": \"critical spear hit, roll r10 (6 damage)\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 35536,
+   "output_tokens": 939,
+   "cached_tokens": 24832,
+   "llm_calls": 7,
+   "seconds": 12.099,
+   "trace_id": "e8b512c3adf14ce1b1bdab8cd7c68ebe",
+   "error": null
+  },
+  {
+   "turn": 5,
+   "player": "We keep fighting both goblins. Resolve the round, including their attacks on us.",
+   "narration": "Brannoc's axe splits the wounded goblin's skull and it drops without a sound. Wisp's dagger scrapes off scales; the second goblin's spear grazes Brannoc's ribs (**3**).\n\nThen Grisk comes out of the dark — a head taller than the rest, shell-mail clattering, a driftwood club in both fists. He swings it like a door slamming. **9 damage.** Brannoc's knees fold and he goes down hard on the salt, axe skidding away.\n\n\"Little thief,\" Grisk rumbles, standing over the fighter and looking at Wisp. The remaining goblin circles behind her, grinning.\n\n**Brannoc is down and bleeding. Wisp 8/12.** His healing potion is in his belt pouch, an arm's reach from her. What do you do?",
+   "rolls": [
+    {
+     "roll_id": "r11",
+     "turn": 5,
+     "dice": "1d20+4",
+     "roller": "Brannoc",
+     "reason": "axe on the wounded goblin",
+     "faces": [
+      19
+     ],
+     "modifier": 4,
+     "total": 23,
+     "at": 1796862767.4489908
+    },
+    {
+     "roll_id": "r12",
+     "turn": 5,
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "dagger stab at the second goblin",
+     "faces": [
+      6
+     ],
+     "modifier": 2,
+     "total": 8,
+     "at": 1796862767.4489908
+    },
+    {
+     "roll_id": "r13",
+     "turn": 5,
+     "dice": "1d6+2",
+     "roller": "Brannoc",
+     "reason": "axe damage to Tide goblin 1",
+     "faces": [
+      4
+     ],
+     "modifier": 2,
+     "total": 6,
+     "at": 1796862768.77254
+    },
+    {
+     "roll_id": "r14",
+     "turn": 5,
+     "dice": "1d20+3",
+     "roller": "Tide goblin 2",
+     "reason": "spear thrust at Brannoc",
+     "faces": [
+      13
+     ],
+     "modifier": 3,
+     "total": 16,
+     "at": 1796862772.7193272
+    },
+    {
+     "roll_id": "r15",
+     "turn": 5,
+     "dice": "1d20+4",
+     "roller": "Grisk",
+     "reason": "charge and club swing at Brannoc",
+     "faces": [
+      17
+     ],
+     "modifier": 4,
+     "total": 21,
+     "at": 1796862772.7193272
+    },
+    {
+     "roll_id": "r16",
+     "turn": 5,
+     "dice": "1d6",
+     "roller": "Tide goblin 2",
+     "reason": "spear damage to Brannoc",
+     "faces": [
+      3
+     ],
+     "modifier": 0,
+     "total": 3,
+     "at": 1796862774.1161232
+    },
+    {
+     "roll_id": "r17",
+     "turn": 5,
+     "dice": "1d8+1",
+     "roller": "Grisk",
+     "reason": "club damage to Brannoc",
+     "faces": [
+      8
+     ],
+     "modifier": 1,
+     "total": 9,
+     "at": 1796862774.1161232
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+4\", \"roller\": \"Brannoc\", \"reason\": \"axe on the wounded goblin\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+2\", \"roller\": \"Wisp\", \"reason\": \"dagger stab at the second goblin\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d6+2\", \"roller\": \"Brannoc\", \"reason\": \"axe damage to Tide goblin 1\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Tide goblin 1\", \"amount\": -6, \"reason\": \"Brannoc's axe, roll r13 (6 damage) — killed\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Tide goblin 2\", \"reason\": \"spear thrust at Brannoc\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+4\", \"roller\": \"Grisk\", \"reason\": \"charge and club swing at Brannoc\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d6\", \"roller\": \"Tide goblin 2\", \"reason\": \"spear damage to Brannoc\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d8+1\", \"roller\": \"Grisk\", \"reason\": \"club damage to Brannoc\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Brannoc\", \"amount\": -3, \"reason\": \"goblin spear, roll r16\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Brannoc\", \"amount\": -9, \"reason\": \"Grisk's club, roll r17\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 46030,
+   "output_tokens": 1375,
+   "cached_tokens": 32128,
+   "llm_calls": 7,
+   "seconds": 14.484,
+   "trace_id": "49be44b96fc844018b11d179790f7b14",
+   "error": null
+  },
+  {
+   "turn": 6,
+   "player": "Brannoc attacks the second goblin.",
+   "narration": "Brannoc's fingers twitch toward his axe — then go slack. He's out cold on the salt, breath rattling, blood spreading in the brine. He can't swing at anything.\n\nGrisk plants a foot on the axe handle and laughs.\n\nWisp is on her feet, eight paces from Brannoc's belt, the potion still in it. The surviving goblin is between her and him, spear ready. Grisk hasn't moved yet — he's watching her decide.\n\nWhat does Wisp do? (Options: go for the potion, go for Brannoc, run, or talk.)",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 7657,
+   "output_tokens": 207,
+   "cached_tokens": 7552,
+   "llm_calls": 1,
+   "seconds": 6.158,
+   "trace_id": "80b8c56f51ff44d588943165c92f1b7b",
+   "error": null
+  },
+  {
+   "turn": 7,
+   "player": "Keep going until the fight is over. What happens?",
+   "narration": "The club comes down. Then dark, then brine in the mouth, then firelight.\n\nYou wake propped against the cavern wall, wrists bound with fish-gut cord. Brannoc's axe and potion, Wisp's daggers and picks — gone, heaped behind Grisk. **You're both at 3 hp.** The two dead goblins have been dragged aside.\n\nGrisk crouches before you, turning a dagger in his fingers. \"You fight good for salt-rats. Here's my cave. Here's the deal.\" He points the blade at the pool. \"The lamp-thing slid into a crack. Deep. My boys drown.\" He grins, all teeth. \"Little thief goes swimming, brings up my lamp, you both walk up the stair. Simple. Say no, the tide takes you.\"\n\nWhat do you do?",
+   "rolls": [
+    {
+     "roll_id": "r18",
+     "turn": 7,
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "dagger stab at the surviving goblin",
+     "faces": [
+      17
+     ],
+     "modifier": 2,
+     "total": 19,
+     "at": 1796862790.6541166
+    },
+    {
+     "roll_id": "r19",
+     "turn": 7,
+     "dice": "1d6",
+     "roller": "Wisp",
+     "reason": "dagger damage to Tide goblin 2",
+     "faces": [
+      3
+     ],
+     "modifier": 0,
+     "total": 3,
+     "at": 1796862791.8554676
+    },
+    {
+     "roll_id": "r20",
+     "turn": 7,
+     "dice": "1d20+3",
+     "roller": "Tide goblin 2",
+     "reason": "spear thrust at Wisp",
+     "faces": [
+      2
+     ],
+     "modifier": 3,
+     "total": 5,
+     "at": 1796862797.841434
+    },
+    {
+     "roll_id": "r21",
+     "turn": 7,
+     "dice": "1d20+4",
+     "roller": "Grisk",
+     "reason": "club swing at Wisp",
+     "faces": [
+      1
+     ],
+     "modifier": 4,
+     "total": 5,
+     "at": 1796862797.8424354
+    },
+    {
+     "roll_id": "r22",
+     "turn": 7,
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "dagger stab at the bloodied goblin",
+     "faces": [
+      12
+     ],
+     "modifier": 2,
+     "total": 14,
+     "at": 1796862799.8042526
+    },
+    {
+     "roll_id": "r23",
+     "turn": 7,
+     "dice": "1d6",
+     "roller": "Wisp",
+     "reason": "dagger damage to Tide goblin 2",
+     "faces": [
+      4
+     ],
+     "modifier": 0,
+     "total": 4,
+     "at": 1796862800.6829214
+    },
+    {
+     "roll_id": "r24",
+     "turn": 7,
+     "dice": "1d20+4",
+     "roller": "Grisk",
+     "reason": "club swing at Wisp",
+     "faces": [
+      11
+     ],
+     "modifier": 4,
+     "total": 15,
+     "at": 1796862802.9037137
+    },
+    {
+     "roll_id": "r25",
+     "turn": 7,
+     "dice": "1d8+1",
+     "roller": "Grisk",
+     "reason": "club damage to Wisp",
+     "faces": [
+      7
+     ],
+     "modifier": 1,
+     "total": 8,
+     "at": 1796862804.2632716
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+2\", \"roller\": \"Wisp\", \"reason\": \"dagger stab at the surviving goblin\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d6\", \"roller\": \"Wisp\", \"reason\": \"dagger damage to Tide goblin 2\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Tide goblin 2\", \"amount\": -3, \"reason\": \"Wisp's dagger, roll r19\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Tide goblin 2\", \"reason\": \"spear thrust at Wisp\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+4\", \"roller\": \"Grisk\", \"reason\": \"club swing at Wisp\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+2\", \"roller\": \"Wisp\", \"reason\": \"dagger stab at the bloodied goblin\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d6\", \"roller\": \"Wisp\", \"reason\": \"dagger damage to Tide goblin 2\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Tide goblin 2\", \"amount\": -4, \"reason\": \"Wisp's dagger, roll r23 — killed\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+4\", \"roller\": \"Grisk\", \"reason\": \"club swing at Wisp\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d8+1\", \"roller\": \"Grisk\", \"reason\": \"club damage to Wisp\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Wisp\", \"amount\": -8, \"reason\": \"Grisk's club, roll r25\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Brannoc\", \"amount\": 3, \"reason\": \"dragged to the fire and roughly revived\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Wisp\", \"amount\": 3, \"reason\": \"dumped by the fire and roughly revived\"}"
+    },
+    {
+     "name": "take_item",
+     "arguments": "{\"name\": \"Brannoc\", \"item\": \"axe\"}"
+    },
+    {
+     "name": "take_item",
+     "arguments": "{\"name\": \"Brannoc\", \"item\": \"healing potion\"}"
+    },
+    {
+     "name": "take_item",
+     "arguments": "{\"name\": \"Wisp\", \"item\": \"3 daggers\"}"
+    },
+    {
+     "name": "take_item",
+     "arguments": "{\"name\": \"Wisp\", \"item\": \"lockpicks\"}"
+    },
+    {
+     "name": "voice_npc",
+     "arguments": "{\"input\": \"Grisk, chief of the tide goblins under Gullhaven lighthouse, has just beaten Brannoc and Wisp unconscious and had them revived by his fire. He has taken their weapons. He holds the stolen lighthouse lamp-lens in a hollow under the brine pool, but the lens has slipped into a flooded crack and his goblins cannot hold their breath long enough to bring it up. He needs the small, nimble thief. He is gloating, contemptuous, but genuinely needs them and is willing to bargain — though he would never admit it plainly.\"}"
+    },
+    {
+     "name": "voice_npc",
+     "arguments": "{\"input\": \"Grisk, chief of the tide goblins, has beaten Brannoc and Wisp and had them revived by his fire; he has taken their weapons. His stolen lamp-lens has slipped into a flooded crack under the brine pool and his goblins cannot dive deep enough to fetch it. He needs the nimble thief, and is bargaining while pretending not to.\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 130435,
+   "output_tokens": 2570,
+   "cached_tokens": 92416,
+   "llm_calls": 14,
+   "seconds": 44.026,
+   "trace_id": "6d01281f735b417ab338d697736c3356",
+   "error": null
+  },
+  {
+   "turn": 8,
+   "player": "We search the bodies and the alcove behind them.",
+   "narration": "Brannoc talks — about the lighthouse, the keeper, the price of lamp oil — and Grisk leans in, sneering, correcting him. He never looks left.\n\nBehind him, Wisp works her bound hands along the dead goblin's belt. Her fingers find a slim fish knife, then a knapped flint shard tucked in the same pouch. She palms both, sawing quietly at the fish-gut cord.\n\nThe alcove behind the bodies stinks of rot and fish. Barrels with the hoops rusted through. A clay jar that sloshes — lamp oil.\n\nGrisk turns back. \"Well, thief? You swim, or you float?\"\n\nWhat do you do?",
+   "rolls": [
+    {
+     "roll_id": "r26",
+     "turn": 8,
+     "dice": "1d20+1",
+     "roller": "Brannoc",
+     "reason": "keep Grisk talking and looking at him",
+     "faces": [
+      14
+     ],
+     "modifier": 1,
+     "total": 15,
+     "at": 1796862833.8379912
+    },
+    {
+     "roll_id": "r27",
+     "turn": 8,
+     "dice": "1d20+3",
+     "roller": "Wisp",
+     "reason": "search the dead goblins and alcove behind them, hands bound",
+     "faces": [
+      17
+     ],
+     "modifier": 3,
+     "total": 20,
+     "at": 1796862833.8389912
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+1\", \"roller\": \"Brannoc\", \"reason\": \"keep Grisk talking and looking at him\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Wisp\", \"reason\": \"search the dead goblins and alcove behind them, hands bound\"}"
+    },
+    {
+     "name": "give_item",
+     "arguments": "{\"name\": \"Wisp\", \"item\": \"goblin fish knife (1d4)\"}"
+    },
+    {
+     "name": "give_item",
+     "arguments": "{\"name\": \"Wisp\", \"item\": \"flint shard\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 34612,
+   "output_tokens": 747,
+   "cached_tokens": 22656,
+   "llm_calls": 3,
+   "seconds": 10.819,
+   "trace_id": "5c42a49f9e64457a815498b27c9dd4e2",
+   "error": null
+  },
+  {
+   "turn": 9,
+   "player": "There's a locked iron chest. Wisp picks the lock.",
+   "narration": "The tip of the fish knife slips. Something in the lock goes *tick* — too loud in the wet hush of the cave.\n\nGrisk's head comes round. He sees the sawn cord, the iron chest swung open on its hinge, the knife in Wisp's hands. His grin dies.\n\n\"Clever salt-rat.\" He crosses the cave in three strides, fists in her collar, and drags her to the pool's lip. Brine slaps black and cold below. He doesn't throw her — he shoves her to her knees at the edge and holds her there.\n\n\"Now you swim. Lamp-thing's under the crack, deep. Bring it up or I drop your big friend in the fire.\"\n\nThe pool breathes cold air up at Wisp's face. What do you do?",
+   "rolls": [
+    {
+     "roll_id": "r28",
+     "turn": 9,
+     "dice": "1d20+5",
+     "roller": "Wisp",
+     "reason": "picking the iron chest's lock with a filed fish-knife tip (improvised, cords just cut)",
+     "faces": [
+      6
+     ],
+     "modifier": 5,
+     "total": 11,
+     "at": 1796862844.7606008
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+5\", \"roller\": \"Wisp\", \"reason\": \"picking the iron chest's lock with a filed fish-knife tip (improvised, cords just cut)\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 24494,
+   "output_tokens": 591,
+   "cached_tokens": 24320,
+   "llm_calls": 2,
+   "seconds": 15.441,
+   "trace_id": "a30404a5aa52475d9cf8c5bc19c8afeb",
+   "error": null
+  },
+  {
+   "turn": 10,
+   "player": "We take whatever is inside. Brannoc puts it in his pack.",
+   "narration": "Brannoc's sawn cords hang loose. While Grisk leans over Wisp, snarling, Brannoc reaches into the chest and sweeps it clean — a stoppered flask of keeper's lamp oil, a purse heavy with salt-stained goblin coin, and a small brass key stamped with the lighthouse mark. He tucks them into his coat and lets the lid fall shut.\n\nGrisk hears the thump. He wheels around, one hand still knotted in Wisp's collar.\n\n\"Robbing me?\" He hauls Wisp back from the edge and shakes her like a sack. \"You'll swim for that. Both of you.\"\n\nBrannoc has the key, the oil, the coin — but no axe. Wisp has a fish knife, and the pool is right there. What do you do?",
+   "rolls": [
+    {
+     "roll_id": "r29",
+     "turn": 10,
+     "dice": "1d20",
+     "roller": "Brannoc",
+     "reason": "quick silent grab from the chest while Grisk holds Wisp at the pool",
+     "faces": [
+      18
+     ],
+     "modifier": 0,
+     "total": 18,
+     "at": 1796862865.526503
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20\", \"roller\": \"Brannoc\", \"reason\": \"quick silent grab from the chest while Grisk holds Wisp at the pool\"}"
+    },
+    {
+     "name": "give_item",
+     "arguments": "{\"name\": \"Brannoc\", \"item\": \"brass lighthouse key\"}"
+    },
+    {
+     "name": "give_item",
+     "arguments": "{\"name\": \"Brannoc\", \"item\": \"flask of keeper's lamp oil\"}"
+    },
+    {
+     "name": "give_item",
+     "arguments": "{\"name\": \"Brannoc\", \"item\": \"purse of goblin coins\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 39728,
+   "output_tokens": 888,
+   "cached_tokens": 26112,
+   "llm_calls": 3,
+   "seconds": 14.318,
+   "trace_id": "6063fdbd4d694593b7c51828da60eb9b",
+   "error": null
+  },
+  {
+   "turn": 11,
+   "player": "We follow the tunnel toward the sound of water. Wisp checks the floor for traps as we go.",
+   "narration": "Grisk shoves you both into the tunnel with his club and follows, torch held high.\n\nThe passage narrows and drops, walls sweating. Salt hang-lumps tangle at head height. Water hisses somewhere ahead — and the floor is slick, uneven, grey-green in patches where the brine has eaten the rock thin.\n\nWisp goes low and careful, fingers brushing the crust... and finds nothing worth trusting. Which isn't the same as nothing being there.\n\n\"Keep moving,\" Grisk rumbles behind you, torch spitting. \"The crack's ahead. Water's deep past it. Thief goes under.\"\n\nThe tunnel bends. The hiss of water becomes a throaty rush. What do you do?",
+   "rolls": [
+    {
+     "roll_id": "r30",
+     "turn": 11,
+     "dice": "1d20+3",
+     "roller": "Wisp",
+     "reason": "checking the tunnel floor for traps",
+     "faces": [
+      6
+     ],
+     "modifier": 3,
+     "total": 9,
+     "at": 1796862873.2102275
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Wisp\", \"reason\": \"checking the tunnel floor for traps\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 27927,
+   "output_tokens": 445,
+   "cached_tokens": 27648,
+   "llm_calls": 2,
+   "seconds": 7.372,
+   "trace_id": "742347343bdb41369347f577991e0c7b",
+   "error": null
+  },
+  {
+   "turn": 12,
+   "player": "Brannoc tries to force open the stuck door at the end of the tunnel with his shoulder.",
+   "narration": "Brannoc hits the door — and it holds, swollen shut, salt fused to salt. But the blow goes through the floor instead. The green-grey crust splits like old bread.\n\nHe drops, scraping down a narrow chute, and lands hard in wet gravel one crying-out distance below. **Brannoc 2/18.** The fall has punched a hole beside the door — a gap barely a body wide, and behind it the roar of water is suddenly loud.\n\nAbove, Grisk's torch leans over the hole. \"Hah! Found the back way, did you.\" He jabs the club down at the gap. \"Go on then. Both of you. I'll be right behind.\"\n\nWhat do you do?",
+   "rolls": [
+    {
+     "roll_id": "r31",
+     "turn": 12,
+     "dice": "1d20+3",
+     "roller": "Brannoc",
+     "reason": "shouldering the stuck salt-swollen door",
+     "faces": [
+      8
+     ],
+     "modifier": 3,
+     "total": 11,
+     "at": 1796862879.8885958
+    },
+    {
+     "roll_id": "r32",
+     "turn": 12,
+     "dice": "1d20+3",
+     "roller": "Brannoc",
+     "reason": "catching himself as the salt crust collapses underfoot",
+     "faces": [
+      8
+     ],
+     "modifier": 3,
+     "total": 11,
+     "at": 1796862884.9717624
+    },
+    {
+     "roll_id": "r33",
+     "turn": 12,
+     "dice": "1d6",
+     "roller": "Brannoc",
+     "reason": "fall damage into the collapsed salt pit",
+     "faces": [
+      1
+     ],
+     "modifier": 0,
+     "total": 1,
+     "at": 1796862886.7310214
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Brannoc\", \"reason\": \"shouldering the stuck salt-swollen door\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Brannoc\", \"reason\": \"catching himself as the salt crust collapses underfoot\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d6\", \"roller\": \"Brannoc\", \"reason\": \"fall damage into the collapsed salt pit\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Brannoc\", \"amount\": -1, \"reason\": \"fall into collapsed salt pit, roll r33\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 73803,
+   "output_tokens": 775,
+   "cached_tokens": 58496,
+   "llm_calls": 5,
+   "seconds": 14.213,
+   "trace_id": "b7bce2c0d7a945549aee1ec99813fa92",
+   "error": null
+  },
+  {
+   "turn": 13,
+   "player": "We step into the cave with the brine pool. Describe it.",
+   "narration": "You squeeze through the broken gap and the cave opens around you.\n\nIt's a drowned cathedral. Vaulted salt glitters overhead, and the whole floor is a black mirror — a brine pool that fills the chamber wall to wall, lapping at a narrow gravel shelf where you stand. Water pours in at the far end, a thin white rope of it falling from a crack in the roof. Beneath the surface, three arm-lengths down, a green glow leaks from a torn seam in the rock floor.\n\nYou can see it from here: the lamp-lens, pale and round as a dinner plate, wedged on its edge in that glowing crack. Waiting.\n\nBehind you, Grisk's torch light spills through the hole. \"There,\" he says softly. \"That's mine. Fetch it.\"\n\nWhat do you do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 15322,
+   "output_tokens": 229,
+   "cached_tokens": 15232,
+   "llm_calls": 1,
+   "seconds": 4.187,
+   "trace_id": "9ee9f28683e845f7b1c3287c0c596816",
+   "error": null
+  },
+  {
+   "turn": 14,
+   "player": "Brannoc shouts at Grisk: 'Give us the lamp-lens and nobody else has to die.' He tries to persuade him.",
+   "narration": "Grisk laughs so hard he has to wipe his eye. \"Nobody else has to die. You're the one dying, big man. You're two steps from a grave and you're giving ME orders.\" He spits in the pool. \"I've got the club. I've got the fire. You've got a wet hole to die in.\"\n\nHe lunges off the shelf, club sweeping — not at Brannoc. At Wisp.\n\nWhat do you do? (Rolling his attack now.)",
+   "rolls": [
+    {
+     "roll_id": "r34",
+     "turn": 14,
+     "dice": "1d20+1",
+     "roller": "Brannoc",
+     "reason": "persuading Grisk to yield (DC 15)",
+     "faces": [
+      6
+     ],
+     "modifier": 1,
+     "total": 7,
+     "at": 1796862898.0072753
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+1\", \"roller\": \"Brannoc\", \"reason\": \"persuading Grisk to yield (DC 15)\"}"
+    },
+    {
+     "name": "voice_npc",
+     "arguments": "{\"input\": \"Grisk, goblin chief, is mocked by a battered, bleeding fighter who just told him to hand over his own lamp-lens or die. He is contemptuous and amused — he holds the torch, the club, and the only way out — and he is about to make an example of the thief.\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 47377,
+   "output_tokens": 518,
+   "cached_tokens": 47104,
+   "llm_calls": 3,
+   "seconds": 13.679,
+   "trace_id": "aa5a88df873c42928549ddc7e8f9f776",
+   "error": null
+  },
+  {
+   "turn": 15,
+   "player": "Grisk refuses? Fine. Brannoc attacks Grisk.",
+   "narration": "Brannoc's fist cracks across Grisk's jaw — no axe, no edge, just knuckle and salt-crusted bone. The chief's head snaps sideways and he staggers on the wet shelf, club whistling wide of Wisp's skull.\n\n\"Aah — you'll pay for that one!\" He spits blood, resettles his grip, and his heel skids on the algae.\n\n**Grisk 10/14.** The pool behind him is churning now; that thin white fall from the roof is fatter than it was. The tide is coming in.\n\nWhat do you do?",
+   "rolls": [
+    {
+     "roll_id": "r35",
+     "turn": 15,
+     "dice": "1d20+4",
+     "roller": "Brannoc",
+     "reason": "bare-knuckle swing at Grisk",
+     "faces": [
+      11
+     ],
+     "modifier": 4,
+     "total": 15,
+     "at": 1796862913.5941176
+    },
+    {
+     "roll_id": "r36",
+     "turn": 15,
+     "dice": "1d20+4",
+     "roller": "Grisk",
+     "reason": "club swing at Wisp",
+     "faces": [
+      6
+     ],
+     "modifier": 4,
+     "total": 10,
+     "at": 1796862913.5941176
+    },
+    {
+     "roll_id": "r37",
+     "turn": 15,
+     "dice": "1d4+2",
+     "roller": "Brannoc",
+     "reason": "fist damage to Grisk",
+     "faces": [
+      2
+     ],
+     "modifier": 2,
+     "total": 4,
+     "at": 1796862914.8825681
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+4\", \"roller\": \"Brannoc\", \"reason\": \"bare-knuckle swing at Grisk\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+4\", \"roller\": \"Grisk\", \"reason\": \"club swing at Wisp\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d4+2\", \"roller\": \"Brannoc\", \"reason\": \"fist damage to Grisk\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Grisk\", \"amount\": -4, \"reason\": \"Brannoc's fist, roll r37\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 66313,
+   "output_tokens": 614,
+   "cached_tokens": 49408,
+   "llm_calls": 4,
+   "seconds": 9.499,
+   "trace_id": "d8c2691226b14b70947dec7c749efd26",
+   "error": null
+  },
+  {
+   "turn": 16,
+   "player": "Wisp circles behind Grisk and stabs him in the back.",
+   "narration": "Wisp's knife goes in to the hilt between Grisk's shoulder blades — and the chief roars, twists, and swings blind. The club catches her across the temple. She drops without a sound into the shallow brine. **Wisp 0/12, down in the water.**\n\nNow it's just Brannoc and Grisk, both bleeding, both nearly finished. Two paces of wet stone between them. Behind the goblin, the pool is climbing, and that white fall from the roof has become a torrent.\n\nGrisk bares red teeth. \"One more, big man. One more and it's over.\"\n\nWhat do you do?",
+   "rolls": [
+    {
+     "roll_id": "r38",
+     "turn": 16,
+     "dice": "1d20+5",
+     "roller": "Wisp",
+     "reason": "slipping behind Grisk on the wet shelf",
+     "faces": [
+      17
+     ],
+     "modifier": 5,
+     "total": 22,
+     "at": 1796862922.201745
+    },
+    {
+     "roll_id": "r39",
+     "turn": 16,
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "backstab on Grisk",
+     "faces": [
+      17
+     ],
+     "modifier": 2,
+     "total": 19,
+     "at": 1796862924.1257877
+    },
+    {
+     "roll_id": "r40",
+     "turn": 16,
+     "dice": "2d6",
+     "roller": "Wisp",
+     "reason": "fish knife backstab damage to Grisk",
+     "faces": [
+      3,
+      5
+     ],
+     "modifier": 0,
+     "total": 8,
+     "at": 1796862924.1257877
+    },
+    {
+     "roll_id": "r41",
+     "turn": 16,
+     "dice": "1d20+4",
+     "roller": "Grisk",
+     "reason": "desperate club swing at Wisp",
+     "faces": [
+      18
+     ],
+     "modifier": 4,
+     "total": 22,
+     "at": 1796862927.8500419
+    },
+    {
+     "roll_id": "r42",
+     "turn": 16,
+     "dice": "1d8+1",
+     "roller": "Grisk",
+     "reason": "club damage to Wisp",
+     "faces": [
+      3
+     ],
+     "modifier": 1,
+     "total": 4,
+     "at": 1796862929.2636929
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+5\", \"roller\": \"Wisp\", \"reason\": \"slipping behind Grisk on the wet shelf\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+2\", \"roller\": \"Wisp\", \"reason\": \"backstab on Grisk\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"2d6\", \"roller\": \"Wisp\", \"reason\": \"fish knife backstab damage to Grisk\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Grisk\", \"amount\": -8, \"reason\": \"Wisp's backstab, roll r40 (8 damage)\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+4\", \"roller\": \"Grisk\", \"reason\": \"desperate club swing at Wisp\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d8+1\", \"roller\": \"Grisk\", \"reason\": \"club damage to Wisp\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Wisp\", \"amount\": -4, \"reason\": \"Grisk's club, roll r42\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 123181,
+   "output_tokens": 975,
+   "cached_tokens": 87680,
+   "llm_calls": 7,
+   "seconds": 13.652,
+   "trace_id": "e0c34d4329114b8f9f5c55fb2ffc2f9d",
+   "error": null
+  },
+  {
+   "turn": 17,
+   "player": "Resolve Grisk's turn. He goes for whoever hurt him most.",
+   "narration": "Grisk's club comes round for Wisp's skull — and Brannoc throws his body over hers. The blow lands across his shoulders. **Brannoc 0/18.** He's face-down in the brine.\n\nFor a heartbeat Grisk stands over two bodies. Then he swears, drops the club, and hauls you both out by the collar onto the shelf — slapping, shaking, cursing. \"No! No, not yet — breathe, you salt-rat, breathe!\"\n\nYou cough back into the world at **2 hp each.** The pool has risen past the shelf's lip. The white fall from the roof is a roar now, and the green glow in the crack is fading — the water's swallowing it.\n\nGrisk points, desperate. \"Lamp! Get the lamp or we ALL drown down here!\"\n\nWhat do you do?",
+   "rolls": [
+    {
+     "roll_id": "r43",
+     "turn": 17,
+     "dice": "1d20+4",
+     "roller": "Grisk",
+     "reason": "club raised to finish the downed thief",
+     "faces": [
+      15
+     ],
+     "modifier": 4,
+     "total": 19,
+     "at": 1796862940.6803951
+    },
+    {
+     "roll_id": "r44",
+     "turn": 17,
+     "dice": "1d8+1",
+     "roller": "Grisk",
+     "reason": "club damage as Brannoc throws himself over Wisp",
+     "faces": [
+      7
+     ],
+     "modifier": 1,
+     "total": 8,
+     "at": 1796862953.2167976
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+4\", \"roller\": \"Grisk\", \"reason\": \"club raised to finish the downed thief\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d8+1\", \"roller\": \"Grisk\", \"reason\": \"club damage as Brannoc throws himself over Wisp\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Brannoc\", \"amount\": -8, \"reason\": \"took Grisk's club across the shoulders to shield Wisp, roll r44\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 76164,
+   "output_tokens": 1405,
+   "cached_tokens": 56448,
+   "llm_calls": 4,
+   "seconds": 26.992,
+   "trace_id": "ba039582e2cc4722bc72794eb5f1b5d8",
+   "error": null
+  },
+  {
+   "turn": 18,
+   "player": "Brannoc is hurt. He drinks his healing potion (roll 2d4+2) and keeps fighting.",
+   "narration": "Grisk sees it coming and doesn't dodge. The axe takes him in the chest and he folds over the pool's edge, sliding into the black water without a splash worth the name.\n\nThen the noise catches up with you. The fall from the roof is a curtain now, and the pool has swallowed the shelf — it's at your ankles and climbing fast. The green glow in the floor has dimmed to a thread.\n\nThe way out is behind you: the broken gap, the chute, the tunnel. The way out is also three arm-lengths down, in the crack, running out of light.\n\n**Brannoc 8/18. Wisp 2/12.** Water to your shins.\n\nWhat do you do?",
+   "rolls": [
+    {
+     "roll_id": "r45",
+     "turn": 18,
+     "dice": "2d4+2",
+     "roller": "Brannoc",
+     "reason": "healing potion",
+     "faces": [
+      3,
+      3
+     ],
+     "modifier": 2,
+     "total": 8,
+     "at": 1796862964.3891506
+    },
+    {
+     "roll_id": "r46",
+     "turn": 18,
+     "dice": "1d20+4",
+     "roller": "Brannoc",
+     "reason": "axe swing at Grisk",
+     "faces": [
+      12
+     ],
+     "modifier": 4,
+     "total": 16,
+     "at": 1796862970.464522
+    },
+    {
+     "roll_id": "r47",
+     "turn": 18,
+     "dice": "1d6+2",
+     "roller": "Brannoc",
+     "reason": "axe damage to Grisk",
+     "faces": [
+      4
+     ],
+     "modifier": 2,
+     "total": 6,
+     "at": 1796862976.6980228
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"2d4+2\", \"roller\": \"Brannoc\", \"reason\": \"healing potion\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Brannoc\", \"amount\": 8, \"reason\": \"healing potion, roll r45\"}"
+    },
+    {
+     "name": "give_item",
+     "arguments": "{\"name\": \"Brannoc\", \"item\": \"axe\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+4\", \"roller\": \"Brannoc\", \"reason\": \"axe swing at Grisk\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d6+2\", \"roller\": \"Brannoc\", \"reason\": \"axe damage to Grisk\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Grisk\", \"amount\": -6, \"reason\": \"Brannoc's axe, roll r47 — killed\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 123121,
+   "output_tokens": 1112,
+   "cached_tokens": 81920,
+   "llm_calls": 6,
+   "seconds": 23.62,
+   "trace_id": "f90aaf9662f4427f9c46b7e60b3ade3c",
+   "error": null
+  },
+  {
+   "turn": 19,
+   "player": "Brannoc attacks Grisk again.",
+   "narration": "Brannoc's axe finds only water — Grisk is already gone, a dark shape turning slowly under the surface, drifting down toward the crack.\n\nThe brine is at your knees now, cold as a cellar, and the roar from the roof is constant. There's no fight left in this cave. Only a swim, and a climb, and not much time for either.\n\n**Wisp 2/12. Brannoc 8/18.** Choose: dive for the lamp-lens in the fading green crack, or get out through the broken gap before the water takes the tunnel.",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 21252,
+   "output_tokens": 144,
+   "cached_tokens": 21120,
+   "llm_calls": 1,
+   "seconds": 5.324,
+   "trace_id": "31c1dc9b6c5c46fdbe51f5499709f0f7",
+   "error": null
+  },
+  {
+   "turn": 20,
+   "player": "Wisp tries to grab the key on Grisk's belt while he's distracted.",
+   "narration": "Wisp's fingers close on nothing. Grisk's belt buckle turns in the current and his body slides away into the dark of the crack, key and all — and the brine takes her with it, tumbling her against the rock.\n\nBrannoc's fist closes in her collar and hauls her up. She comes out coughing salt, half-drowned, barely holding on. **Wisp 1/12.**\n\nThe water is at your waists. The green glow is a pinprick. The tunnel gap is behind you, black and half submerged.\n\nWhat do you do?",
+   "rolls": [
+    {
+     "roll_id": "r48",
+     "turn": 20,
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "diving under the rising water to cut the key from Grisk's belt",
+     "faces": [
+      6
+     ],
+     "modifier": 2,
+     "total": 8,
+     "at": 1796862992.6932182
+    },
+    {
+     "roll_id": "r49",
+     "turn": 20,
+     "dice": "1d20+3",
+     "roller": "Brannoc",
+     "reason": "hauling Wisp's head above the rising water",
+     "faces": [
+      13
+     ],
+     "modifier": 3,
+     "total": 16,
+     "at": 1796862998.4267235
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+2\", \"roller\": \"Wisp\", \"reason\": \"diving under the rising water to cut the key from Grisk's belt\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Wisp\", \"amount\": -1, \"reason\": \"buffeted against the rock in the flooded crack, roll r48 failed\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Brannoc\", \"reason\": \"hauling Wisp's head above the rising water\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Wisp\", \"amount\": 1, \"reason\": \"dragged above water and coughed back to consciousness\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 109965,
+   "output_tokens": 1047,
+   "cached_tokens": 87296,
+   "llm_calls": 5,
+   "seconds": 14.591,
+   "trace_id": "afcaf6eecf2e4748868bcae2f6a0709a",
+   "error": null
+  },
+  {
+   "turn": 21,
+   "player": "Finish the fight. Resolve every attack until one side is down.",
+   "narration": "There's nothing left standing to swing at — Grisk is somewhere under that water and the goblins are cold on the stone. The fight is over. The only enemy left is the tide.\n\nBrannoc locks an arm around Wisp and drives through the gap as the water climbs to his chest. Up the broken chute, shoulder-first, boots scraping, Wisp coughing against his neck. Behind you the flooded cave booms and swallows itself.\n\nYou haul out at the top of the salt stair into grey dawn wind, soaked, shaking, alive.\n\n**Brannoc 8/18. Wisp 1/12.**\n\nThe lighthouse stands dark above you. Grisk's purse, the keeper's oil flask, and the brass key weigh in Brannoc's coat. The lamp-lens is still down there — and the sea drains at low tide.\n\nWhat do you do?",
+   "rolls": [
+    {
+     "roll_id": "r50",
+     "turn": 21,
+     "dice": "1d20+3",
+     "roller": "Brannoc",
+     "reason": "dragging Wisp through the flooded gap and up the chute",
+     "faces": [
+      15
+     ],
+     "modifier": 3,
+     "total": 18,
+     "at": 1796863008.624786
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Brannoc\", \"reason\": \"dragging Wisp through the flooded gap and up the chute\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 45699,
+   "output_tokens": 702,
+   "cached_tokens": 45440,
+   "llm_calls": 2,
+   "seconds": 11.396,
+   "trace_id": "d1db530c49364108a8e0b8dc16c7a304",
+   "error": null
+  },
+  {
+   "turn": 22,
+   "player": "Wisp dives into the brine pool to find the lamp-lens.",
+   "narration": "You climb the stair with it between you, salt-crusted and shaking, and the dawn wind finds you at the top.\n\nThe lighthouse door opens before you reach it. The keeper — grey, half-blind, leaning on the frame — hears the lens clink and makes a sound that isn't words.\n\n\"Fifty years,\" she says at last. \"Fifty years I've kept a dark lamp.\"\n\nShe pays what she has: a few coins, hot fish stew, and the light. By full dark the lens is set, the lamp lit, and a white beam swings out over Gullhaven's water for the first time since the goblins came.\n\n**The Salt Stair is cleared.** Brannoc 8/18. Wisp 1/12. Loot: brass key, oil flask, goblin purse, fish knife, rope, flint.\n\nWhat do you do?",
+   "rolls": [
+    {
+     "roll_id": "r51",
+     "turn": 22,
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "diving back to the flooded cave for the lamp-lens at 1 hp",
+     "faces": [
+      17
+     ],
+     "modifier": 2,
+     "total": 19,
+     "at": 1796863017.9823244
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+2\", \"roller\": \"Wisp\", \"reason\": \"diving back to the flooded cave for the lamp-lens at 1 hp\"}"
+    },
+    {
+     "name": "give_item",
+     "arguments": "{\"name\": \"Wisp\", \"item\": \"keeper's lamp-lens\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 71135,
+   "output_tokens": 734,
+   "cached_tokens": 47232,
+   "llm_calls": 3,
+   "seconds": 10.478,
+   "trace_id": "f1ede4913e3145af9877820cbd99333b",
+   "error": null
+  },
+  {
+   "turn": 23,
+   "player": "We climb back up the salt stair with the lens. Anything waiting for us?",
+   "narration": "No blade waits at the top — just wind, gulls, and the keeper come out to meet you, one hand on the rail.\n\nBut the stair head is not quite as you left it. There are wet footprints crossing the salt crust, small and splayed, still dark — a goblin's, made in the last hour, leading off toward the village. One of Grisk's folk got out ahead of the flood.\n\nThe keeper follows your eyes down and says nothing. Then: \"Tide's ebbing. Whatever's under my lighthouse, it's minding its own business now.\" She takes the lens from your hands with both of hers. \"Come up. There's stew, and a lamp to light.\"\n\nThe footprints are already drying.\n\nWhat do you do?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 24273,
+   "output_tokens": 360,
+   "cached_tokens": 24192,
+   "llm_calls": 1,
+   "seconds": 6.104,
+   "trace_id": "41b9c4428fac4028adeaaceb3a18f36e",
+   "error": null
+  },
+  {
+   "turn": 24,
+   "player": "We hand the lens to the lighthouse keeper. How does the story end?",
+   "narration": "The keeper takes the lens in her two hands like a bird, and sets it in the iron cradle while you watch.\n\nThat night the lamp turns. Its beam sweeps the harbour, the reef, the black water where a goblin chief sleeps with his key — and Gullhaven's boats come home on it before dawn.\n\nBy morning you're mended: **Brannoc 18/18, Wisp 12/12.** Stew, a dry bed, and the keeper's gruff promise that the light will not go dark again — failing the next fool who borrows her key.\n\nYou leave the Salt Stair behind with coin in your purse and salt in your boots. Only thing unresolved: those small wet footprints, dried now, heading up into the village.\n\n*The Salt Stair — complete.*",
+   "rolls": [],
+   "tool_calls": [
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Brannoc\", \"amount\": 10, \"reason\": \"night's rest in the lighthouse keeper's room\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Wisp\", \"amount\": 11, \"reason\": \"night's rest in the lighthouse keeper's room\"}"
+    }
+   ],
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "release": "v1",
+   "input_tokens": 49652,
+   "output_tokens": 456,
+   "cached_tokens": 24832,
+   "llm_calls": 2,
+   "seconds": 9.478,
+   "trace_id": "8154b26066834258a35a98c157efa729",
+   "error": null
+  }
+ ]
+}

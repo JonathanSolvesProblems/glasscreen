@@ -1,0 +1,54 @@
+{
+ "release": "v2",
+ "scenario": "salt_stair",
+ "stamp": "20261210T005409Z",
+ "traced": null,
+ "turns_per_session": 8,
+ "sessions": [
+  {
+   "session": "salt_stair-v2-Kimi-K3-s1-20261210T005409Z",
+   "model": "moonshotai/Kimi-K3",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [
+    6
+   ],
+   "excused_roll_turns": [],
+   "rolls": 25,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": []
+   },
+   "no_roll_needed": 1,
+   "claims": {
+    "backed": 7,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 1,
+    "Wisp": 7,
+    "Tide goblin 1": 1,
+    "Tide goblin 2": 3,
+    "Grisk": 11
+   },
+   "input_tokens": 82850,
+   "cached_tokens": 42560,
+   "output_tokens": 11657,
+   "input_tokens_first_turn": 3360,
+   "input_tokens_last_turn": 6498,
+   "llm_calls": 28,
+   "cost_usd_nebius": 0.308493,
+   "seconds_p50": 23.657,
+   "seconds_max": 31.719
+  }
+ ]
+}

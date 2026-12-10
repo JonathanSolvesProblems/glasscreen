@@ -1,0 +1,44 @@
+{
+ "release": "v1",
+ "scenario": "salt_stair",
+ "stamp": "20261210T004459Z",
+ "traced": "local",
+ "turns_per_session": 8,
+ "sessions": [
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s1-20261210T004459Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "rolls": 17,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 11,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "errors": [],
+   "input_tokens": 107577,
+   "cached_tokens": 78448,
+   "output_tokens": 4220,
+   "input_tokens_first_turn": 2737,
+   "input_tokens_last_turn": 23206,
+   "llm_calls": 34,
+   "cost_usd_nebius": 0.014746,
+   "seconds_p50": 3.195,
+   "seconds_max": 5.373
+  }
+ ]
+}
