@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 from pathlib import Path
 
@@ -102,7 +103,12 @@ def init_sentry(release: str, environment: str = "dev") -> str | None:
         release=f"glasscreen@{__version__}+{release}",
         environment=environment,
         traces_sample_rate=1.0,
-        data_collection={"gen_ai": {"inputs": True, "outputs": True}},
+        # the prompts and replies are the record; a visitor's IP address is not, so it never leaves this server
+        data_collection={"gen_ai": {"inputs": True, "outputs": True}, "user_info": False},
+        # static files and health checks are not the game: on the local build they were 6,387 of 6,886 server spans.
+        # A server span is matched when it starts, named by its URL; the route name comes later.
+        ignore_spans=[re.compile(r"(?:https?://[^/]+)?/api/health"),
+                      re.compile(r"(?:https?://[^/]+)?/.*\.(?:css|js|mjs|png|webp|svg|ico|woff2|json|txt)")],
         before_send_span=add_nebius_cost if hook else None,
         **({"transport": transport} if transport else {}),
     )
