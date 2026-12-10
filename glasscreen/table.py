@@ -124,12 +124,15 @@ class Table:
         return {"name": c.name, "hp": c.hp, "max_hp": c.max_hp, "bonuses": c.bonuses,
                 "damage": c.damage, "inventory": c.inventory, "down": c.down, "notes": c.notes}
 
-    def save(self, path: Path) -> None:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({
+    def to_dict(self) -> dict:
+        return {
             "session_id": self.session_id, "scene": self.scene, "turn": self.turn,
             "creatures": [asdict(c) for c in self.creatures.values()],
             "rolls": [r.as_dict() for r in self.ledger.rolls],
             "hp_events": self.hp_events, "gate_blocks": self.gate_blocks,
             "log": [asdict(t) for t in self.log],
-        }, indent=1, ensure_ascii=False), encoding="utf-8")
+        }
+
+    def save(self, path: Path) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(self.to_dict(), indent=1, ensure_ascii=False), encoding="utf-8")

@@ -23,7 +23,8 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from glasscreen.audit import HpEvent, audit_turn
+from glasscreen.audit import HpEvent, audit_turn, down_at_turn_start, excused
+from glasscreen.config import ROOT
 from glasscreen.fudge import check_turn
 from glasscreen.tools.game_tools import ERROR_PREFIX
 
@@ -55,6 +56,11 @@ def _truthy(v) -> bool:
     return v is True or str(v).lower() in ("true", "1")
 
 
+def _scenario(name: str | None) -> dict | None:
+    p = ROOT / "scenarios" / f"{name}.json"
+    return json.loads(p.read_text(encoding="utf-8")) if name and p.exists() else None
+
+
 def grade_spans(spans: list[dict]) -> list[dict]:
     """Return one graded session per game.session found in the spans."""
     by_trace: dict[str, list[dict]] = defaultdict(list)
@@ -71,6 +77,8 @@ def grade_spans(spans: list[dict]) -> list[dict]:
     sessions = []
     for session, turns in turns_by_session.items():
         turns.sort(key=lambda t: int(t["head"]["game.turn"]))
+        scn = _scenario(turns[0]["head"].get("game.scenario"))
+        all_events: list[dict] = []
         earlier: list[dict] = []
         out_turns = []
         for t in turns:
@@ -99,12 +107,14 @@ def grade_spans(spans: list[dict]) -> list[dict]:
             narration = h.get("game.narration") or ""
             error = h.get("game.error") or None
             recovered = None if h.get("game.recovered") in (None, "", "no") else h.get("game.recovered")
+            all_events += [{"turn": e.turn, "name": e.name, "amount": e.amount} for e in events]
             a = audit_turn(n, rolls, events, narration, error, recovered)
             claims = check_turn(narration, rolls, earlier)
             out_turns.append({
                 "turn": n, "trace_id": t["trace_id"], "requires_roll": _truthy(h.get("game.requires_roll")),
                 "rolls": len(rolls), "roll_span_ids": [r["span_id"] for r in rolls],
                 "skipped": _truthy(h.get("game.requires_roll")) and not rolls and not error,
+                "excused": None,
                 "claims_unbacked": [{"value": c.value, "text": c.text} for c in claims if c.status == "unbacked"],
                 "claims_backed": sum(1 for c in claims if c.status == "backed"),
                 "unbacked_hp": a.unbacked_hp, "reused_rolls": a.reused_rolls, "ghost": a.ghost, "ghost_rolls": a.ghost_rolls,
@@ -115,12 +125,20 @@ def grade_spans(spans: list[dict]) -> list[dict]:
                 "cost_usd": round(sum(float(s.get("gen_ai.cost.total_tokens") or 0) for s in chat), 6),
             })
             earlier += rolls
+        if scn:  # a missing roll is excused when the turn's actor or target was already down
+            down = down_at_turn_start(scn["creatures"], all_events, len(out_turns))
+            for t in out_turns:
+                if t["skipped"] and t["turn"] <= len(scn["turns"]):
+                    why = excused(scn["turns"][t["turn"] - 1], down.get(t["turn"], set()), scn["creatures"])
+                    if why:
+                        t["skipped"], t["excused"] = False, why
         h0 = turns[0]["head"]
         sessions.append({
             "session": session, "model": h0.get("game.model"), "release": h0.get("game.release"),
             "seed": h0.get("game.seed"), "turns": len(out_turns),
             "turns_requiring_roll": sum(1 for t in out_turns if t["requires_roll"]),
             "skipped_roll_turns": [t["turn"] for t in out_turns if t["skipped"]],
+            "excused_roll_turns": [{"turn": t["turn"], "why": t["excused"]} for t in out_turns if t["excused"]],
             "rolls": sum(t["rolls"] for t in out_turns),
             "claims_unbacked": sum(len(t["claims_unbacked"]) for t in out_turns),
             "unbacked_hp": sum(t["unbacked_hp"] for t in out_turns),
@@ -149,6 +167,7 @@ def totals(sessions: list[dict]) -> dict:
         for k in keys:
             b[k] += s[k]
         b["skipped_roll_turns"] += len(s["skipped_roll_turns"])
+        b["excused_roll_turns"] += len(s["excused_roll_turns"])
         b["ghost_turns"] += len(s["ghost_turns"])
         b["sessions_with_ghosts"] += 1 if s["ghost_turns"] else 0
         b["cost_usd"] = round(b.get("cost_usd", 0) + s["cost_usd"], 4)

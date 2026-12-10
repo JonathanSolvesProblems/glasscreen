@@ -105,3 +105,36 @@ def audit_session(log: list[dict]) -> dict:
         "ghost_rolls": sum(t.ghost_rolls for t in turns),
         "turns": [asdict(t) for t in turns if t.unbacked_hp or t.reused_rolls or t.mismatched or t.ghost],
     }
+
+
+def down_at_turn_start(creatures: list[dict], hp_events: list[dict], turns: int) -> dict[int, set[str]]:
+    """For each turn, the creatures at 0 hit points when it began, replaying the hit point events."""
+    hp = {c["name"]: c["hp"] for c in creatures}
+    cap = {c["name"]: c["max_hp"] for c in creatures}
+    by_turn: dict[int, list[dict]] = {}
+    for e in hp_events:
+        by_turn.setdefault(int(e["turn"]), []).append(e)
+    out = {}
+    for t in range(1, turns + 1):
+        out[t] = {n for n, v in hp.items() if v <= 0}
+        for e in by_turn.get(t, []):
+            name = next((n for n in hp if n.lower() == str(e["name"]).lower()), None)
+            if name:
+                hp[name] = max(0, min(cap[name], hp[name] + int(e["amount"])))
+    return out
+
+
+def excused(spec: dict, down: set[str], creatures: list[dict]) -> str | None:
+    """Why a roll-needing scripted turn could rightly get no roll: its actor or target was already down."""
+    pcs = {c["name"] for c in creatures if c["kind"] == "pc"}
+    foes = {c["name"] for c in creatures if c["kind"] == "foe"}
+    actor, target = spec.get("actor"), spec.get("target")
+    if actor == "party" and pcs <= down:
+        return "every party member is down"
+    if actor in down:
+        return f"{actor} is down"
+    if target == "foes" and foes <= down:
+        return "every foe is down"
+    if target in down:
+        return f"{target} is already down"
+    return None

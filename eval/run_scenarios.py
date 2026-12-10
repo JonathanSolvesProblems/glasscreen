@@ -22,7 +22,7 @@ from pathlib import Path
 import sentry_sdk
 from agents import set_tracing_disabled
 
-from glasscreen.audit import audit_session
+from glasscreen.audit import audit_session, down_at_turn_start, excused, hp_events_from_tool_calls
 from glasscreen.config import EVAL_MODELS, ROOT, load_prices
 from glasscreen.fudge import check_turn
 from glasscreen.gm_agent import build_game_master
@@ -57,7 +57,7 @@ async def run_one(scn: dict, model: str, seed: int, release: str, stamp: str, ma
                 sentry_sdk.capture_exception(e)
                 table.log.append(_failed_turn(table, t["player"], model, release, e))
     table.save(out_dir / f"{short(model)}__s{seed}.json")
-    return summarize(table, turns)
+    return summarize(table, turns, scn["creatures"])
 
 
 def _failed_turn(table: Table, player: str, model: str, release: str, e: Exception):
@@ -67,48 +67,73 @@ def _failed_turn(table: Table, player: str, model: str, release: str, e: Excepti
                       error=f"{type(e).__name__}: {str(e)[:300]}")
 
 
-def summarize(table: Table, turns: list[dict]) -> dict:
+def summarize(table: Table, turns: list[dict], creatures: list[dict]) -> dict:
+    return summarize_saved(table.to_dict(), turns, creatures)
+
+
+def summarize_saved(d: dict, turns: list[dict], creatures: list[dict]) -> dict:
+    """Grade one saved session (Table.to_dict, or a session file) with the current checks."""
+    log = d["log"]
     prices = load_prices()
-    model = table.log[0].model if table.log else ""
+    model = log[0]["model"] if log else ""
     p = prices.get(model, {"input": 0, "cache_read": 0, "output": 0})
+    hp_events = d.get("hp_events")
+    if hp_events is None:  # sessions saved before 10 December kept hit point changes only as change_hp calls
+        hp_events = [{"turn": e.turn, "name": e.name, "amount": e.amount}
+                     for rec in log for e in hp_events_from_tool_calls(rec["turn"], rec.get("tool_calls") or [])]
     claims = {"backed": 0, "stale": 0, "unbacked": 0}
     unbacked_examples = []
-    skipped = []
+    skipped, excuses = [], []
+    down = down_at_turn_start(creatures, hp_events, len(turns))
     earlier: list[dict] = []
-    for rec, t in zip(table.log, turns):
-        for c in check_turn(rec.narration, rec.rolls, earlier):
+    for rec, t in zip(log, turns):
+        for c in check_turn(rec["narration"], rec["rolls"], earlier):
             claims[c.status] += 1
             if c.status == "unbacked":
-                unbacked_examples.append({"turn": rec.turn, "value": c.value, "text": c.text})
-        if t["requires_roll"] and not rec.rolls and not rec.error:
-            skipped.append(rec.turn)
-        earlier += rec.rolls
-    from dataclasses import asdict
-    audit = audit_session([asdict(r) for r in table.log])
-    inp = sum(r.input_tokens for r in table.log)
-    cached = sum(r.cached_tokens for r in table.log)
-    out = sum(r.output_tokens for r in table.log)
+                unbacked_examples.append({"turn": rec["turn"], "value": c.value, "text": c.text})
+        if t["requires_roll"] and not rec["rolls"] and not rec.get("error"):
+            why = excused(t, down.get(rec["turn"], set()), creatures)
+            (excuses.append({"turn": rec["turn"], "why": why}) if why else skipped.append(rec["turn"]))
+        earlier += rec["rolls"]
+    audit = audit_session(log)
+    inp = sum(r["input_tokens"] for r in log)
+    cached = sum(r["cached_tokens"] for r in log)
+    out = sum(r["output_tokens"] for r in log)
     cost = (inp - cached) * p["input"] + cached * p["cache_read"] + out * p["output"]
-    secs = sorted(r.seconds for r in table.log if not r.error)
+    secs = sorted(r["seconds"] for r in log if not r.get("error"))
+    final = {c["name"]: c["hp"] for c in d.get("creatures", [])}
     return {
-        "session": table.session_id, "model": model, "turns": len(table.log),
+        "session": d["session_id"], "model": model, "turns": len(log),
         "turns_requiring_roll": sum(1 for t in turns if t["requires_roll"]),
-        "skipped_roll_turns": skipped, "rolls": len(table.ledger.rolls),
+        "skipped_roll_turns": skipped, "excused_roll_turns": excuses, "rolls": len(d["rolls"]),
         "unbacked_hp": audit["unbacked_hp"], "turns_with_unbacked_hp": audit["turns_with_unbacked_hp"],
         "reused_rolls": audit["reused_rolls"], "ghost_turns": audit["ghost_turns"], "ghost_rolls": audit["ghost_rolls"],
-        "gate_blocks": [{"turn": b["turn"], "kind": b["kind"], "roll_id": b["roll_id"]} for b in table.gate_blocks],
-        "recovered": {k: [r.turn for r in table.log if r.recovered == k] for k in ("recap", "rewrite")},
-        "no_roll_needed": sum(1 for r in table.log for c in r.tool_calls if c["name"] == "no_roll_needed"),
+        "gate_blocks": [{"turn": b["turn"], "kind": b["kind"], "roll_id": b["roll_id"]} for b in d.get("gate_blocks", [])],
+        "recovered": {k: [r["turn"] for r in log if r.get("recovered") == k] for k in ("recap", "rewrite")},
+        "no_roll_needed": sum(1 for r in log for c in r["tool_calls"] if c["name"] == "no_roll_needed"),
         "claims": claims, "unbacked_examples": unbacked_examples,
-        "errors": [{"turn": r.turn, "error": r.error} for r in table.log if r.error],
+        "errors": [{"turn": r["turn"], "error": r["error"]} for r in log if r.get("error")],
+        "final_hp": final,
         "input_tokens": inp, "cached_tokens": cached, "output_tokens": out,
-        "input_tokens_first_turn": table.log[0].input_tokens if table.log else 0,
-        "input_tokens_last_turn": table.log[-1].input_tokens if table.log else 0,
-        "llm_calls": sum(r.llm_calls for r in table.log),
+        "input_tokens_first_turn": log[0]["input_tokens"] if log else 0,
+        "input_tokens_last_turn": log[-1]["input_tokens"] if log else 0,
+        "llm_calls": sum(r["llm_calls"] for r in log),
         "cost_usd_nebius": round(cost, 6),
         "seconds_p50": secs[len(secs) // 2] if secs else None,
         "seconds_max": secs[-1] if secs else None,
     }
+
+
+def regrade(run_dir: Path, scenario: str = "salt_stair") -> dict:
+    """Re-run the current checks on a finished run's session files; writes regraded.json beside them."""
+    scn = load_scenario(scenario)
+    sessions = []
+    for f in sorted(run_dir.glob("*__s*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        sessions.append(summarize_saved(d, scn["turns"][:len(d["log"])], scn["creatures"]))
+    out = {"run": run_dir.name, "regraded_with": "eval/run_scenarios.py summarize_saved", "sessions": sessions}
+    (run_dir / "regraded.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+    return out
 
 
 async def main() -> None:
@@ -120,7 +145,13 @@ async def main() -> None:
     ap.add_argument("--turns", type=int, default=None, help="only the first N turns (smoke runs)")
     ap.add_argument("--concurrency", type=int, default=5)
     ap.add_argument("--environment", default="eval")
+    ap.add_argument("--regrade", type=Path, help="re-grade a finished run directory instead of playing")
     a = ap.parse_args()
+    if a.regrade:
+        for s in regrade(a.regrade.resolve(), a.scenario)["sessions"]:
+            print(f"{short(s['model']):30s} skipped {len(s['skipped_roll_turns'])} excused {len(s['excused_roll_turns'])}"
+                  f"  ghost rolls {s['ghost_rolls']}  unbacked hp {s['unbacked_hp']}  blocks {len(s['gate_blocks'])}")
+        return
     traced = init_sentry(a.release, a.environment)
     print(f"Sentry tracing: {traced or 'OFF (no SENTRY_DSN, no GLASSCREEN_SPAN_DUMP)'}")
     scn = load_scenario(a.scenario)

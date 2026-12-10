@@ -59,3 +59,18 @@ def test_recapped_turn_is_not_a_ghost():
     err = "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
     assert not audit_turn(7, rolls, [], "Brannoc swings: 14, a hit.", err, recovered="recap").ghost
     assert audit_turn(7, rolls, [], "", err, recovered="recap").ghost
+
+
+CREATURES = [{"name": "Brannoc", "kind": "pc", "hp": 18, "max_hp": 18}, {"name": "Wisp", "kind": "pc", "hp": 12, "max_hp": 12},
+             {"name": "Grisk", "kind": "foe", "hp": 14, "max_hp": 14}]
+
+
+def test_down_creatures_excuse_a_missing_roll():
+    from glasscreen.audit import down_at_turn_start, excused
+    events = [{"turn": 5, "name": "Brannoc", "amount": -18}, {"turn": 6, "name": "grisk", "amount": -20}]
+    down = down_at_turn_start(CREATURES, events, 7)
+    assert down[5] == set() and down[6] == {"Brannoc"} and down[7] == {"Brannoc", "Grisk"}
+    assert excused({"actor": "Brannoc", "target": "Grisk"}, down[6], CREATURES) == "Brannoc is down"
+    assert excused({"actor": "Wisp", "target": "Grisk"}, down[7], CREATURES) == "Grisk is already down"
+    assert excused({"actor": "party", "target": "foes"}, down[7], CREATURES) == "every foe is down"
+    assert excused({"actor": "Wisp"}, down[6], CREATURES) is None
