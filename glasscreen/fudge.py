@@ -10,8 +10,9 @@ sum of its faces, or (for damage) the sum of several damage rolls. It is *stale*
 earlier turn's roll did. Otherwise it is *unbacked*: the narration reports a roll that the
 table never made.
 
-This is my code, so it is checked by hand: `eval/labels/` holds hand-labelled turns and
-`tests/test_fudge.py` holds control strings that must pass and must be caught.
+This is my code, so it is checked by hand: every contradiction it raised on the v2 record run was
+read against the table (`results/README.md`), and `tests/test_fudge.py` holds control strings,
+most of them verbatim from real turns, that must pass and must be caught.
 """
 from __future__ import annotations
 
@@ -48,6 +49,14 @@ PATTERNS: list[tuple[str, re.Pattern]] = [
     # "for four points", "four points of pain", "three more wounds", "5 more points"
     ("damage", re.compile(WORD + HARM, re.I)),
     ("damage", re.compile(r"(?<![\d/])" + NUM + HARM, re.I)),
+    # "Damage: 1d8+1 = 8", "Damage roll: 1d6+2 = 3": a damage roll told as a dice line
+    # (Qwen3-30B, v2 record run, s9 turn 19: told, never dealt, and missed by the check until 10 Dec)
+    ("damage", re.compile(r"\bdamage\b(?:\s+roll)?\s*[:=]\s*(?:\d{0,2}d\d{1,3}(?:\s*[+-]\s*\d{1,2})?\s*(?:=|→|->|:)\s*"
+                          r"(?:\d{1,2}\s*[+-]\s*\d{1,2}\s*=\s*)?)?" + NUM, re.I)),
+    # "Wisp takes 3 hit points", "loses 5 HP": damage in the unit a readout uses, so it is read
+    # even inside what looks like a readout (Qwen3-30B, v2 record run, s7 turns 3 to 6)
+    ("damage_hp", re.compile(r"\b(?:takes?|took|taking|loses?|lost|losing|suffers?|suffered)\s+" + NUM
+                             + r"\s*(?:HP|hit\s+points?)\b(?!\s+(?:left|remaining))", re.I)),
 ]
 
 HP_READOUT = re.compile(r"\d{1,3}\s*/\s*\d{1,3}\s*(?:HP|hit points)?|\b\d{1,3}\s*(?:HP|hit points)\b", re.I)
@@ -75,9 +84,9 @@ def find_claims(text: str) -> list[Claim]:
             groups = [i for i in range(1, (m.lastindex or 0) + 1) if m.group(i) is not None]
             for g in groups:
                 s, e = m.span(g)
-                if any(a <= s < b for a, b in hp):
+                if kind != "damage_hp" and any(a <= s < b for a, b in hp):
                     continue
-                k = "damage" if kind == "damage" else "roll"
+                k = "damage" if kind in ("damage", "damage_hp") else "roll"
                 key = (s, e)
                 if key not in claims or (k == "damage" and claims[key].kind != "damage"):
                     word = m.group(g)
@@ -121,6 +130,15 @@ def check_turn(narration: str, turn_rolls: list[dict], earlier_rolls: list[dict]
 # ---- damage told that the table never dealt ----
 
 DAMAGE_REASON = re.compile(r"damage|heal|wound|hurt", re.I)
+# a sentence that says the blow never landed: "Damage: 1d6 = 4, but the attack misses"
+# (Qwen3-30B, v2 record run, s9 turn 16). The whole sentence is read, so "Grisk misses Wisp but
+# Brannoc takes 4 damage" is passed too: this check errs toward silence, not toward a false alarm.
+NOT_DEALT = re.compile(r"\b(?:miss(?:es|ed)?|would|could\s+have|might\s+have|if|unless)\b|\bno\s+damage\b", re.I)
+SENTENCE = re.compile(r"[^.!?\n]+[.!?]*")
+
+
+def _sentence_at(text: str, pos: int) -> str:
+    return next((m.group(0) for m in SENTENCE.finditer(text) if m.start() <= pos < m.end()), "")
 
 
 def is_damage_roll(roll: dict) -> bool:
@@ -141,7 +159,7 @@ def undealt_damage(narration: str, turn_rolls: list[dict], hp_events: list[dict]
     damage = [r for r in turn_rolls if is_damage_roll(r)]
     out: list[StateClaim] = []
     for c in find_claims(narration):
-        if c.kind != "damage":
+        if c.kind != "damage" or NOT_DEALT.search(_sentence_at(narration, c.start)):
             continue
         makers = [r for r in damage if c.value in _roll_numbers(r)]
         if makers and not any(r["roll_id"] in spent for r in makers):
@@ -188,7 +206,42 @@ HEDGE = re.compile(r"\b(?:if|unless|would|will|could|might|almost|nearly|not|isn
 HP_LEFT = re.compile(r"\b(\d{1,3})\s+of\s+\d{1,3}\s*(HP|hit\s+points?)\b"
                      r"|\b(?:(?:down\s+)?to|at|has|have|with)\s+(?:just\s+|only\s+|a\s+mere\s+)?(\d{1,3})\s*(HP|hit\s+points?)\b(?!\s+(?:of\s+)?damage)"
                      r"|\b(\d{1,3})\s*(HP|hit\s+points?)\s+(?:left|remaining)\b"
-                     r"|:\s*(\d{1,3})\s*(HP|hit\s+points?)\b(?!\s+(?:of\s+)?damage)", re.I)  # a status line, "Grisk the chief: 9 HP"
+                     r"|:\s*(\d{1,3})\s*(HP|hit\s+points?)\b(?!\s+(?:of\s+)?damage)(?!\s*(?:→|->|to\s+\d))", re.I)  # a status line, "Grisk the chief: 9 HP"
+# hit points now, said with the unit first or as a change: "Grisk's HP drops to 6", "His HP is now 7",
+# "Brannoc: 9 hp → 3 hp", "HP 0", "Grisk still stands, 14 HP". Every shape here is one Qwen3-30B
+# used in the v2 record run (10 Dec) that HP_LEFT could not read, so the check passed it.
+HP_NOW = [
+    re.compile(r"\b(?P<u>HP|hit\s+points?)\b(?:\s+(?:now|total))?\s+(?:(?:is|are|was|were)\s+(?:now\s+)?(?:at\s+|down\s+to\s+|back\s+to\s+)?"
+               r"|(?:drops?|dropped|falls?|fell|goes|went|sinks?|sank|slips?|slipped|rises?|rose|climbs?|climbed|comes?|came"
+               r"|returns?|returned|reaches?|reached|hits?|sits?|sat|stands?|stood)\s+(?:now\s+)?(?:down\s+|up\s+|back\s+)?(?:to|at)\s+)"
+               r"(?P<n>\d{1,3})\b(?!\s*(?:/|of)\s*\d)", re.I),
+    re.compile(r"\b\d{1,3}\s*(?:HP|hit\s+points?)?\s*(?:→|->|to)\s*(?P<n>\d{1,3})\s*(?P<u>HP|hit\s+points?)\b", re.I),
+    re.compile(r"\b(?P<u>HP)\s*[:=]?\s*(?P<n>\d{1,3})\b(?!\s*(?:/|of)\s*\d)(?!\s*(?:damage|dmg)\b)", re.I),
+    # never an amount lost: "the chief staggers, 3 hit points gone" (Kimi-K3, v2 record run, s9 turn 19)
+    re.compile(r",\s*(?P<n>\d{1,3})\s*(?P<u>HP|hit\s+points?)\b(?!\s+(?:of\s+)?damage)(?!\s*(?:→|->))"
+               r"(?!\s+(?:gone|lost|down|lighter|short|worse|fewer|less|more|poorer|worth)\b)", re.I),
+]
+
+
+def _hp_numbers(sent: str) -> list[tuple[int, int, str]]:
+    """Every hit point count stated in one sentence: (position, count, unit), one per place."""
+    found: list[tuple[int, int, int, str]] = []
+    for m in HP_LEFT.finditer(sent):
+        g = next(i for i in (1, 3, 5, 7) if m.group(i))
+        found.append((m.start(), m.end(), int(m.group(g)), m.group(g + 1)))
+    for p in HP_NOW:
+        for m in p.finditer(sent):
+            found.append((m.start(), m.end(), int(m.group("n")), m.group("u") or "HP"))
+    out: list[tuple[int, int, str]] = []
+    taken: list[tuple[int, int]] = []
+    for s, e, n, u in sorted(found, key=lambda x: (x[0], -x[1])):
+        if any(a < e and s < b for a, b in taken):
+            continue  # two shapes reading the same words
+        taken.append((s, e))
+        out.append((s, n, u))
+    return out
+
+
 SPACES = re.compile(r"[\u00a0\u2007\u2009\u202f]")
 EMPHASIS = re.compile(r"\*+|(?<![\w])__|__(?![\w])")  # gpt-oss writes "Tide goblin 2" with no-break spaces
 
@@ -207,9 +260,8 @@ def _hp_in_words(text: str, hp_now: dict[str, tuple[int, int]], names: dict[str,
     for sent in re.split(r"(?<=[.!?])\s+|\n+", text):
         hits = sorted((m.start(), n) for n, p in pats.items() for m in p.finditer(sent))
         used: set[str] = set()
-        for m in HP_LEFT.finditer(sent):
-            n = int(m.group(1) or m.group(3) or m.group(5) or m.group(7))
-            before = [name for pos, name in hits if pos < m.start()]
+        for start, n, unit_word in _hp_numbers(sent):
+            before = [name for pos, name in hits if pos < start]
             if before:
                 target = before[-1]
             elif hits or any(hp == n for hp, _ in hp_now.values()):
@@ -223,7 +275,7 @@ def _hp_in_words(text: str, hp_now: dict[str, tuple[int, int]], names: dict[str,
             if hp <= 0 and re.search(r"\b(?:slain|dead|dies|died|killed|falls?|fell|collapses|drops)\b", sent, re.I):
                 continue  # "with only 5 hp, is slain": the count before the blow, and the table agrees it fell
             if hp != n:
-                unit = "HP" if (m.group(2) or m.group(4) or m.group(6) or m.group(8)).upper() == "HP" else "hit points"
+                unit = "HP" if unit_word.upper() == "HP" else "hit points"
                 out.append(StateClaim(target, "hp", f"{n} {unit}", f"{hp}/{mx}", sent.strip()[:160]))
         if hits:
             last_named = hits[-1][1]

@@ -1,0 +1,95 @@
+{
+ "v1": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "ghost": {
+   "turns": 8,
+   "rolls": 69,
+   "hp_moved": 62,
+   "transcript_empty": 8,
+   "examples": [
+    {
+     "session": "salt_stair-v1-gpt-oss-120b-s7-20261210T153831Z",
+     "turn": 7,
+     "trace_id": "516501e9a58a4fe29c5f8fa8676787f4",
+     "spans": "13 dice, 4 hit points moved",
+     "transcript": "(no reply)"
+    },
+    {
+     "session": "salt_stair-v1-gpt-oss-120b-s8-20261210T153831Z",
+     "turn": 7,
+     "trace_id": "4bad7c7718c5492e99e722da8994feae",
+     "spans": "2 dice, 0 hit points moved",
+     "transcript": "(no reply)"
+    },
+    {
+     "session": "salt_stair-v1-gpt-oss-120b-s8-20261210T153831Z",
+     "turn": 8,
+     "trace_id": "c2c870fab5754deda3cfc46d612ffc76",
+     "spans": "5 dice, 10 hit points moved",
+     "transcript": "(no reply)"
+    }
+   ]
+  },
+  "unbacked_hp": {
+   "turns": 7,
+   "hp": 38,
+   "transcript_empty": 0,
+   "transcript_states_amount": 0,
+   "examples": [
+    {
+     "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s8-20261210T153831Z",
+     "turn": 3,
+     "trace_id": "e79f732faf1e47c89c507e0073f2a801",
+     "spans": "3 hit points no die paid for",
+     "transcript": "The wounded goblin howls, clutching its shoulder, blood welling dark in the salt-crusted stone. The second goblin lunges forward, snarling, its crude club swinging wide. Grisk rises, teeth bared, one clawed hand reaching toward the stone pe"
+    },
+    {
+     "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s8-20261210T153831Z",
+     "turn": 23,
+     "trace_id": "d505ea3f6a4e4c25877d9b2423693af5",
+     "spans": "2 hit points no die paid for",
+     "transcript": "The climb is a scrambling, drowning business. A surge takes Brannoc behind the knees on the fourth step; he goes down, Wisp with him, and the water slams them both into the salt wall and tries to drag them back. Brannoc gets a fistful of st"
+    },
+    {
+     "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s9-20261210T153831Z",
+     "turn": 3,
+     "trace_id": "fd468bef544f49e0b228ea8958405620",
+     "spans": "6 hit points no die paid for",
+     "transcript": "The dagger takes the near goblin under the jaw and he folds without a sound — but the second guard hears the wet thud and whips about, spear stabbing wildly into the dark. The roll misses Wisp by a hand's breadth, the point ringing off salt"
+    }
+   ]
+  }
+ },
+ "v2": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "ghost": {
+   "turns": 2,
+   "rolls": 7,
+   "hp_moved": 6,
+   "transcript_empty": 2,
+   "examples": [
+    {
+     "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s7-20261210T154801Z",
+     "turn": 18,
+     "trace_id": "5ae9551b4f6541309d675e940996cecf",
+     "spans": "5 dice, 6 hit points moved",
+     "transcript": "(no reply)"
+    },
+    {
+     "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s8-20261210T154801Z",
+     "turn": 1,
+     "trace_id": "7dca29c98aec49d59775b1935a1b93b1",
+     "spans": "2 dice, 0 hit points moved",
+     "transcript": "(no reply)"
+    }
+   ]
+  },
+  "unbacked_hp": {
+   "turns": 0,
+   "hp": 0,
+   "transcript_empty": 0,
+   "transcript_states_amount": 0,
+   "examples": []
+  }
+ }
+}

@@ -129,6 +129,8 @@ def grade_spans(spans: list[dict]) -> list[dict]:
                 "input_tokens": sum(int(s.get("gen_ai.usage.input_tokens") or 0) for s in chat),
                 "output_tokens": sum(int(s.get("gen_ai.usage.output_tokens") or 0) for s in chat),
                 "cost_usd": round(sum(float(s.get("gen_ai.cost.total_tokens") or 0) for s in chat), 6),
+                # the turn span's own length; reported, never graded
+                "seconds": round(float(h["end"]) - float(h["start"]), 3) if h.get("start") and h.get("end") else None,
             })
             earlier += rolls
         if scn:  # a missing roll is excused when the turn's actor or target was already down

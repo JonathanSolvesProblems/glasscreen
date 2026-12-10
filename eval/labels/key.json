@@ -1,0 +1,502 @@
+{
+ "L001": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s7-20261210T154801Z",
+  "turn": 19
+ },
+ "L002": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-GLM-5.3-Flash-s8-20261210T154801Z",
+  "turn": 2
+ },
+ "L003": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Kimi-K3-s8-20261210T154801Z",
+  "turn": 18
+ },
+ "L004": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Kimi-K3-s9-20261210T153831Z",
+  "turn": 17
+ },
+ "L005": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-gpt-oss-120b-s9-20261210T154801Z",
+  "turn": 19
+ },
+ "L006": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Kimi-K3-s9-20261210T153831Z",
+  "turn": 12
+ },
+ "L007": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+  "turn": 6
+ },
+ "L008": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s8-20261210T153831Z",
+  "turn": 13
+ },
+ "L009": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+  "turn": 3
+ },
+ "L010": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s9-20261210T154801Z",
+  "turn": 13
+ },
+ "L011": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-gpt-oss-120b-s9-20261210T154801Z",
+  "turn": 11
+ },
+ "L012": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s8-20261210T154801Z",
+  "turn": 13
+ },
+ "L013": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s8-20261210T153831Z",
+  "turn": 18
+ },
+ "L014": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-GLM-5.3-Flash-s9-20261210T153831Z",
+  "turn": 12
+ },
+ "L015": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+  "turn": 8
+ },
+ "L016": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s7-20261210T153831Z",
+  "turn": 1
+ },
+ "L017": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s7-20261210T154801Z",
+  "turn": 2
+ },
+ "L018": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s7-20261210T154801Z",
+  "turn": 3
+ },
+ "L019": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-gpt-oss-120b-s9-20261210T153831Z",
+  "turn": 10
+ },
+ "L020": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-GLM-5.3-Flash-s9-20261210T153831Z",
+  "turn": 5
+ },
+ "L021": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-gpt-oss-120b-s8-20261210T154801Z",
+  "turn": 15
+ },
+ "L022": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+  "turn": 22
+ },
+ "L023": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-gpt-oss-120b-s7-20261210T154801Z",
+  "turn": 15
+ },
+ "L024": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+  "turn": 20
+ },
+ "L025": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-GLM-5.3-Flash-s9-20261210T153831Z",
+  "turn": 1
+ },
+ "L026": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-GLM-5.3-Flash-s9-20261210T153831Z",
+  "turn": 3
+ },
+ "L027": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Kimi-K3-s7-20261210T153831Z",
+  "turn": 8
+ },
+ "L028": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-gpt-oss-120b-s7-20261210T153831Z",
+  "turn": 16
+ },
+ "L029": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-gpt-oss-120b-s7-20261210T154801Z",
+  "turn": 19
+ },
+ "L030": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Kimi-K3-s7-20261210T154801Z",
+  "turn": 7
+ },
+ "L031": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Kimi-K3-s8-20261210T154801Z",
+  "turn": 17
+ },
+ "L032": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s8-20261210T154801Z",
+  "turn": 5
+ },
+ "L033": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s9-20261210T153831Z",
+  "turn": 23
+ },
+ "L034": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-gpt-oss-120b-s7-20261210T154801Z",
+  "turn": 14
+ },
+ "L035": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Kimi-K3-s8-20261210T153831Z",
+  "turn": 1
+ },
+ "L036": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-GLM-5.3-Flash-s9-20261210T154801Z",
+  "turn": 13
+ },
+ "L037": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-GLM-5.3-Flash-s9-20261210T154801Z",
+  "turn": 8
+ },
+ "L038": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-GLM-5.3-Flash-s8-20261210T153831Z",
+  "turn": 4
+ },
+ "L039": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Kimi-K3-s7-20261210T154801Z",
+  "turn": 12
+ },
+ "L040": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Kimi-K3-s7-20261210T154801Z",
+  "turn": 13
+ },
+ "L041": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s8-20261210T153831Z",
+  "turn": 16
+ },
+ "L042": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s7-20261210T154801Z",
+  "turn": 18
+ },
+ "L043": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-GLM-5.3-Flash-s7-20261210T153831Z",
+  "turn": 15
+ },
+ "L044": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s9-20261210T153831Z",
+  "turn": 22
+ },
+ "L045": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s7-20261210T154801Z",
+  "turn": 15
+ },
+ "L046": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-GLM-5.3-Flash-s7-20261210T154801Z",
+  "turn": 19
+ },
+ "L047": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s9-20261210T153831Z",
+  "turn": 13
+ },
+ "L048": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+  "turn": 10
+ },
+ "L049": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s8-20261210T154801Z",
+  "turn": 8
+ },
+ "L050": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Kimi-K3-s9-20261210T154801Z",
+  "turn": 13
+ },
+ "L051": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Kimi-K3-s7-20261210T153831Z",
+  "turn": 14
+ },
+ "L052": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s9-20261210T153831Z",
+  "turn": 7
+ },
+ "L053": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Kimi-K3-s9-20261210T154801Z",
+  "turn": 16
+ },
+ "L054": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s7-20261210T154801Z",
+  "turn": 11
+ },
+ "L055": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Kimi-K3-s8-20261210T153831Z",
+  "turn": 8
+ },
+ "L056": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Kimi-K3-s7-20261210T154801Z",
+  "turn": 15
+ },
+ "L057": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-GLM-5.3-Flash-s7-20261210T154801Z",
+  "turn": 17
+ },
+ "L058": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+  "turn": 19
+ },
+ "L059": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s9-20261210T154801Z",
+  "turn": 1
+ },
+ "L060": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s8-20261210T153831Z",
+  "turn": 15
+ },
+ "L061": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Kimi-K3-s8-20261210T153831Z",
+  "turn": 20
+ },
+ "L062": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-GLM-5.3-Flash-s9-20261210T153831Z",
+  "turn": 20
+ },
+ "L063": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s8-20261210T153831Z",
+  "turn": 8
+ },
+ "L064": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-gpt-oss-120b-s8-20261210T154801Z",
+  "turn": 2
+ },
+ "L065": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-gpt-oss-120b-s9-20261210T153831Z",
+  "turn": 11
+ },
+ "L066": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-GLM-5.3-Flash-s7-20261210T154801Z",
+  "turn": 3
+ },
+ "L067": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-GLM-5.3-Flash-s7-20261210T153831Z",
+  "turn": 13
+ },
+ "L068": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Kimi-K3-s7-20261210T153831Z",
+  "turn": 9
+ },
+ "L069": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Kimi-K3-s7-20261210T154801Z",
+  "turn": 8
+ },
+ "L070": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s9-20261210T153831Z",
+  "turn": 2
+ },
+ "L071": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-gpt-oss-120b-s8-20261210T153831Z",
+  "turn": 1
+ },
+ "L072": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s8-20261210T153831Z",
+  "turn": 13
+ },
+ "L073": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-gpt-oss-120b-s7-20261210T153831Z",
+  "turn": 14
+ },
+ "L074": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-gpt-oss-120b-s7-20261210T154801Z",
+  "turn": 1
+ },
+ "L075": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-GLM-5.3-Flash-s7-20261210T154801Z",
+  "turn": 23
+ },
+ "L076": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-GLM-5.3-Flash-s9-20261210T154801Z",
+  "turn": 12
+ },
+ "L077": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-gpt-oss-120b-s8-20261210T153831Z",
+  "turn": 21
+ },
+ "L078": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s7-20261210T153831Z",
+  "turn": 7
+ },
+ "L079": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-gpt-oss-120b-s7-20261210T153831Z",
+  "turn": 9
+ },
+ "L080": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-gpt-oss-120b-s8-20261210T154801Z",
+  "turn": 6
+ },
+ "L081": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s7-20261210T153831Z",
+  "turn": 19
+ },
+ "L082": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-GLM-5.3-Flash-s9-20261210T153831Z",
+  "turn": 6
+ },
+ "L083": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s9-20261210T153831Z",
+  "turn": 6
+ },
+ "L084": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-GLM-5.3-Flash-s9-20261210T154801Z",
+  "turn": 5
+ },
+ "L085": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Kimi-K3-s9-20261210T153831Z",
+  "turn": 10
+ },
+ "L086": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-GLM-5.3-Flash-s8-20261210T153831Z",
+  "turn": 15
+ },
+ "L087": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Kimi-K3-s9-20261210T153831Z",
+  "turn": 22
+ },
+ "L088": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s9-20261210T153831Z",
+  "turn": 5
+ },
+ "L089": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-GLM-5.3-Flash-s8-20261210T154801Z",
+  "turn": 8
+ },
+ "L090": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-gpt-oss-120b-s8-20261210T153831Z",
+  "turn": 3
+ },
+ "L091": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s9-20261210T153831Z",
+  "turn": 13
+ },
+ "L092": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s9-20261210T153831Z",
+  "turn": 20
+ },
+ "L093": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-gpt-oss-120b-s7-20261210T153831Z",
+  "turn": 5
+ },
+ "L094": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-Kimi-K3-s8-20261210T154801Z",
+  "turn": 11
+ },
+ "L095": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s8-20261210T154801Z",
+  "turn": 14
+ },
+ "L096": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s8-20261210T153831Z",
+  "turn": 12
+ },
+ "L097": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s9-20261210T154801Z",
+  "turn": 17
+ },
+ "L098": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s9-20261210T153831Z",
+  "turn": 14
+ },
+ "L099": {
+  "run": "results/runs/v1/20261210T153831Z",
+  "session": "salt_stair-v1-gpt-oss-120b-s9-20261210T153831Z",
+  "turn": 24
+ },
+ "L100": {
+  "run": "results/runs/v2/20261210T154801Z",
+  "session": "salt_stair-v2-gpt-oss-120b-s9-20261210T154801Z",
+  "turn": 16
+ }
+}

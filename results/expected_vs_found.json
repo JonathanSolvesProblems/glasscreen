@@ -67,8 +67,8 @@
    "per": "total",
    "expected": "== 0",
    "target": 0,
-   "found": 0,
-   "verdict": "PASS",
+   "found": 26,
+   "verdict": "MISS",
    "why": "check: narration that disagrees with the table's hit points, or tells damage no change paid for, is rewritten or replaced by the ledger"
   },
   {
@@ -127,7 +127,7 @@
    "why": "decide should leave v2 skipping no more rolls than v1"
   }
  ],
- "passed": 7,
- "missed": 3,
+ "passed": 6,
+ "missed": 4,
  "pending": 0
 }

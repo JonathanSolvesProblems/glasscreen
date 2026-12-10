@@ -10,6 +10,7 @@ differ, if the sentence is gone, or if a retired sentence has come back.
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from dataclasses import dataclass, asdict
@@ -171,6 +172,69 @@ CLAIMS += [
     Claim(POST, r"on the last of (\d+)", WATERFALL, lambda: chat_tokens(None)),
 ]
 
+# the traced record runs, graded from Sentry's spans, and the pre-registered score
+EXPECTED = "results/expected_vs_found.json"
+TRACED = {"v1": "v1/20261210T153831Z", "v2": "v2/20261210T154801Z"}
+
+
+def traced(release: str) -> dict:
+    return load(f"results/runs/{TRACED[release]}/graded_from_sentry.json")["totals"][release]
+
+
+def traced_turns(release: str) -> list[dict]:
+    g = load(f"results/runs/{TRACED[release]}/graded_from_sentry.json")
+    return [pt for s in g["sessions"] for pt in s["per_turn"]]
+
+
+def seconds(release: str, q: float) -> str:
+    """Seconds per turn from the turn spans, by nearest rank."""
+    s = sorted(pt["seconds"] for pt in traced_turns(release) if pt.get("seconds") is not None)
+    return f"{s[max(0, math.ceil(len(s) * q) - 1)]:.1f}"
+
+
+def contradiction_turns(release: str) -> int:
+    return sum(1 for pt in traced_turns(release) if pt.get("contradicts_table"))
+
+
+def contradiction_kind(release: str, k: str) -> int:
+    return sum(1 for pt in traced_turns(release) for c in pt.get("contradicts_table") or [] if c["kind"] == k)
+
+
+def sponsor_off(release: str, part: str, key: str) -> int:
+    return load("results/transcript_only.json")[release][part][key]
+
+
+CLAIMS += [
+    Claim(README, r"Scored in `expected_vs_found\.json`: \*\*(\d+) passed", EXPECTED, lambda: load(EXPECTED)["passed"]),
+    Claim(README, r"Scored in `expected_vs_found\.json`: \*\*\d+ passed, (\d+) missed", EXPECTED, lambda: load(EXPECTED)["missed"]),
+    Claim(README, r"\| Narration the table contradicts \| (\d+) \|", TRACED["v1"], lambda: traced("v1")["contradicts_table"]),
+    Claim(README, r"\| Narration the table contradicts \| \d+ \| (\d+) ", TRACED["v2"], lambda: traced("v2")["contradicts_table"]),
+    Claim(README, r"v2 contradictions with the table: expected 0, found (\d+)", TRACED["v2"], lambda: traced("v2")["contradicts_table"]),
+    Claim(README, r"passed these turns to the player: (\d+) contradictions", TRACED["v2"], lambda: traced("v2")["contradicts_table"]),
+    Claim(README, r"passed these turns to the player: \d+ contradictions in (\d+) turns", TRACED["v2"], lambda: contradiction_turns("v2")),
+    Claim(README, r"in all three of its sessions \((\d+) hit point counts", TRACED["v2"], lambda: contradiction_kind("v2", "hp")),
+    Claim(README, r"hit point counts, (\d+) damage amounts never dealt", TRACED["v2"], lambda: contradiction_kind("v2", "undealt")),
+    Claim(README, r"The (\d+) v1 cases are real too", TRACED["v1"], lambda: traced("v1")["contradicts_table"]),
+    Claim(README, r"\| Seconds per turn, median and 95th percentile \(turn spans\) \| ([\d.]+) and", TRACED["v1"], lambda: seconds("v1", 0.5)),
+    Claim(README, r"\| Seconds per turn, median and 95th percentile \(turn spans\) \| [\d.]+ and ([\d.]+) \|", TRACED["v1"], lambda: seconds("v1", 0.95)),
+    Claim(README, r"\(turn spans\) \| [\d.]+ and [\d.]+ \| ([\d.]+) and", TRACED["v2"], lambda: seconds("v2", 0.5)),
+    Claim(README, r"\(turn spans\) \| [\d.]+ and [\d.]+ \| [\d.]+ and ([\d.]+) \|", TRACED["v2"], lambda: seconds("v2", 0.95)),
+    Claim(README, r"\| v1: (\d+) ghost turns, \d+ dice rolled", "results/transcript_only.json", lambda: sponsor_off("v1", "ghost", "turns")),
+    Claim(README, r"\| v1: \d+ ghost turns, (\d+) dice rolled", "results/transcript_only.json", lambda: sponsor_off("v1", "ghost", "rolls")),
+    Claim(README, r"\| v1: \d+ ghost turns, \d+ dice rolled, (\d+) hit points moved", "results/transcript_only.json", lambda: sponsor_off("v1", "ghost", "hp_moved")),
+    Claim(README, r"hit points moved \| (\d+) empty replies", "results/transcript_only.json", lambda: sponsor_off("v1", "ghost", "transcript_empty")),
+    Claim(README, r"\| v1: (\d+) hit points taken with no die", "results/transcript_only.json", lambda: sponsor_off("v1", "unbacked_hp", "hp")),
+    Claim(README, r"taken with no die behind them, in (\d+) turns", "results/transcript_only.json", lambda: sponsor_off("v1", "unbacked_hp", "turns")),
+    Claim(README, r"turns of ordinary narration; (\d+) of them state the amount", "results/transcript_only.json",
+          lambda: sponsor_off("v1", "unbacked_hp", "transcript_states_amount")),
+    Claim(README, r"\| v2: (\d+) ghost turns, \d+ dice", "results/transcript_only.json", lambda: sponsor_off("v2", "ghost", "turns")),
+    Claim(README, r"\| v2: \d+ ghost turns, (\d+) dice", "results/transcript_only.json", lambda: sponsor_off("v2", "ghost", "rolls")),
+]
+for rel in ("v1", "v2"):
+    row = r"\| Dice rolled in turns the player was told nothing of \(ghost rolls\) \| "
+    CLAIMS.append(Claim(README, row + (r"(\d+) in" if rel == "v1" else r"\d+ in \d+ turns, \d+ sessions \| (\d+) in"),
+                        TRACED[rel], lambda r=rel: traced(r)["ghost_rolls"]))
+
 # one claim per cell of the regrade table
 for run in RUN_IDS:
     row = rf"\| `{re.escape(run)}` \| (\d+) \| (\d+) \| (\d+) \| ([^|]+?) \|"
@@ -193,6 +257,9 @@ RETIRED = [
     ("README.md", r"engraving|photograph", IMAGE_MODEL),
     # v1 had no gate, so the replay never says the table refused one of its dice
     ("public/replay.js", r"refused by the table", "v1 had no gate; nothing in the replay was refused"),
+    # the first scoring, before the check could read Qwen3-30B's hit points (10 Dec 2026)
+    *[(doc, r"7 (?:of 10|passed)|3 missed|three missed", "the score is 6 passed, 4 missed; v2 contradictions were 26, not 0")
+      for doc in ("README.md", "results/README.md", "devpost/post.md", "public/index.html")],
 ]
 
 

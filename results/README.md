@@ -46,7 +46,7 @@ So the `v2/20261210T011136Z` row above ("0 contradictions with the table") no lo
 
 ### Result, 10 Dec 2026
 
-Record runs: `v1/20261210T153831Z` and `v2/20261210T154801Z`, 15 sessions and 360 turns each, played at `eval-freeze` with no changed files. Graded from Sentry's spans alone (`graded_from_sentry.json`): all 720 turns found, every attribute read, 0 turns where Sentry and the runner's ledger disagree. Scored in `expected_vs_found.json`: **7 passed, 3 missed.**
+Record runs: `v1/20261210T153831Z` and `v2/20261210T154801Z`, 15 sessions and 360 turns each, played at `eval-freeze` with no changed files. Graded from Sentry's spans alone (`graded_from_sentry.json`): all 720 turns found, every attribute read, 0 turns where Sentry and the runner's ledger disagree. Scored in `expected_vs_found.json`: **6 passed, 4 missed.** (The first scoring, the same day, said 7 and 3: the words-against-table check could not read how Qwen3-30B wrote hit points, so it found 0 contradictions in v2. The fourth miss below says what changed.)
 
 | From Sentry's spans | v1 | v2 |
 |---|---|---|
@@ -54,20 +54,35 @@ Record runs: `v1/20261210T153831Z` and `v2/20261210T154801Z`, 15 sessions and 36
 | Hit points changed with no die behind them | 38, in 7 sessions | 0 |
 | One roll paying for more than one change | 3 | 0 |
 | Rolls stated in the narration that the table never made | 1 | 0 |
-| Narration the table contradicts | 6 | 0 |
+| Narration the table contradicts | 6 | 26 (0 under the check as frozen) |
 | Turns that needed a roll and made none | 39 | 6 |
 | Changes the table refused (gate) | not applicable | 6 |
 | Turns the table caught and retold (rewrite, recap or ledger) | not applicable | 44 |
 | Input tokens | 8,471,408 | 3,299,910 |
 | Cost, Nebius prices | $2.94 | $2.64 |
+| Seconds per turn, median and 95th percentile (turn spans) | 4.9 and 16.4 | 8.0 and 33.9 |
 
-The three misses, each root-caused:
+The four misses, each root-caused:
 
 - **v2 ghost rolls: expected 0, found 7.** Both turns are DeepSeek-V4.1-Flash: Nebius answered `529 System is overloaded` in one (after 5 rolls and a heal of 6 hit points) and timed out in the other (after 2 rolls). `play_turn` caught only the step cap and an empty reply, so a provider error escaped it: the recap never ran and the runner saved the turn with no trace id. Sentry held both traces; the grader found them through the session's turn spans. Fixed after the record (`glasscreen/session.py`): a provider error ends the turn like the step cap, the recap tells the dice already rolled, and when the scribe cannot reach the model either, the table prints its ledger, which needs no model. `tests/test_provider_errors.py` reproduces both turns and fails without the fix. The same commit closes the same hole on the live table: a turn stopped at the 90-second limit after it rolled is told from the ledger instead of asking the player to send the move again, which would roll new dice. The record stays a miss.
 - **v1 sessions with ghost rolls: expected 5 or more, found 4.** The pilot hit the 15-call step cap 12 times in 10 sessions; this run hit it twice in 15. Six of the eight ghost turns are gpt-oss-120b, on turns 7 to 10 (turn 7 is "Keep going until the fight is over"): five ended in an empty reply, one in a tool call it named `roll_dice<|channel|>commentary`. The other two are GLM-5.3-Flash at the step cap. Why the step cap fell is not established.
-- **v1 contradictions with the table: expected 20 or more, found 6.** The expectation was set from the pilot's rate, without allowing for a change I made before the freeze: the style line added to both prompts bans hit point lists. Hit point statements in v1 narration fell from 0.50 per turn in the pilot to 0.03 here (121 in 240 turns, 9 in 360), so there was almost nothing left for this check to compare. An error in the pre-registration, not a finding about the models.
+- **v2 contradictions with the table: expected 0, found 26.** Under the check as frozen, the count was 0 and this scored as a pass. Reading the v2 rewrites for the write-up, I found Qwen3-30B telling Brannoc "HP drops to 10" while the table had him at 18/18, and the check silent. Qwen writes hit points in shapes the check could not read: the unit first ("Grisk’s HP drops to 6", "Her HP is now 4"), a change ("Brannoc: 9 hp → 3 hp"), a status pair ("Grisk still stands, 14 HP"), and damage as a dice line ("Damage: 1d8+1 = 8") or in hit points ("Wisp takes 3 hit points") from a roll no change paid for. The live check is the same code, so the table passed these turns to the player: 26 contradictions in 17 turns, every one Qwen3-30B, in all three of its sessions (15 hit point counts, 11 damage amounts never dealt). Three of the 17 turns were the scribe's own rewrites, which face the same check and passed it for the same reason. I fixed the check, with each shape verbatim as a test, and regraded the record under it. My first fix raised 28; reading all 28 against the table found 2 false alarms that it had introduced ("the chief staggers, 3 hit points gone", true, since Grisk went from 14 to 11; and a damage roll for a blow the narration says missed), both fixed with tests, leaving 26, all real. The 6 v1 cases are real too (Grisk dead or collapsed in the prose at 14/14 or 7/14). With the fix, the live table sends each of those 17 turns to the scribe, and a rewrite that still fails goes to the ledger; what the scribe would have written instead is not known, and the record stays a miss. These counts say what the check now flags; how much it still misses is measured on a labelled sample below.
+- **v1 contradictions with the table: expected 20 or more, found 6.** The expectation was set from the pilot's rate, without allowing for a change I made before the freeze: the style line added to both prompts bans hit point lists. Mentions of hit points in v1 narration fell from 0.50 per turn in the pilot to 0.09 here (121 in 240 turns, 31 in 360), and hit point counts the check reads from 28 to 5, so there was almost nothing left for this check to compare. (The first version of this sentence compared the pilot's mentions with this run's readouts, 9; the fall holds on either measure.) An error in the pre-registration, not a finding about the models.
 
 Changes after the freeze, none to the counting rules in `eval/grade_traces.py`:
 
 - `eval/from_sentry.py` could not read the real API: the API refuses a sort column the query did not select, so the probe found no attribute (the stand-in API in the tests did not enforce that; it does now). It also asked Sentry only for the trace ids the runner kept, which skips exactly the turns whose code raised; it now also takes every trace Sentry holds a turn span for in each session (1 such turn in v1, 4 in v2). Whole numbers come back as integers.
 - The provider-error fix and the time-limit fix above, with their tests.
+- `glasscreen/fudge.py`, the words-against-table check, reads the Qwen3-30B shapes above (`HP_NOW`, the dice-line and hit-point damage patterns), with the two false alarms the first version raised fixed. It is a counting rule the grader uses, so this one does change a count: v2 contradictions 0 to 26, v1 unchanged at 6. Both are shown above. `eval/grade_traces.py` also keeps each turn's seconds, from the turn span.
+
+### Sentry switched off
+
+`python -m eval.transcript_only` writes `transcript_only.json`: for every failure the spans found in the record runs, what the same turn's transcript (the player's line and the narration they were shown, which is what a chat log keeps) shows of it.
+
+| Found in Sentry's spans | What the transcript shows |
+|---|---|
+| v1: 8 ghost turns, 69 dice rolled, 62 hit points moved | 8 empty replies, no dice, no hit points |
+| v1: 38 hit points taken with no die behind them, in 7 turns | 7 turns of ordinary narration; 0 of them state the amount |
+| v2: 2 ghost turns, 7 dice, 6 hit points moved | 2 empty replies |
+
+Without the spans, all of v1's ghost rolls read as a model that said nothing, and every unpaid hit point reads as the story.

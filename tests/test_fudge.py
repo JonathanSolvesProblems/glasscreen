@@ -238,3 +238,71 @@ def test_an_attack_total_is_never_taken_for_damage():
     # "for four points" matches no damage roll here, only an attack roll's face: not an undealt damage roll
     rolls = [D("r1", "Wisp", "1d20+2", [4], 2, "dagger attack"), D("r2", "Wisp", "1d4", [2], 0, "dagger damage")]
     assert undealt_damage("The dagger finds a gap for four points.", rolls, [{"roll_id": "r2"}]) == []
+
+
+# ---- shapes the check missed in the v2 record run (10 Dec 2026), each verbatim from Qwen3-30B ----
+
+QWEN_TABLE = {"Brannoc": (18, 18), "Wisp": (12, 12), "Tide goblin 1": (0, 7), "Tide goblin 2": (7, 7), "Grisk": (14, 14)}
+
+
+def test_hp_said_with_the_unit_first_is_checked():
+    got = check_state("Grisk’s HP drops to 6.", QWEN_TABLE)
+    assert [(c.name, c.kind, c.said, c.table) for c in got] == [("Grisk", "hp", "6 HP", "14/14")]
+    got = check_state("Brannoc’s HP drops to 10.", QWEN_TABLE)          # s9 turn 19, the scribe's own words
+    assert [(c.name, c.said) for c in got] == [("Brannoc", "10 HP")]
+    # unnamed: pinned on the creature named last, since no creature on the table has 5
+    got = check_state("Brannoc drinks the potion. His HP is now 5.", {**QWEN_TABLE, "Brannoc": (9, 18)})
+    assert [(c.name, c.said) for c in got] == [("Brannoc", "5 HP")]
+
+
+def test_hp_said_as_a_change_is_checked_at_its_end():
+    t = {**QWEN_TABLE, "Brannoc": (9, 18)}
+    got = check_state("Brannoc: 9 hp → 3 hp", t)                         # s9 turn 6
+    assert [(c.name, c.said, c.table) for c in got] == [("Brannoc", "3 HP", "9/18")]
+    assert check_state("Brannoc: 12 hp → 9 hp", t) == []
+
+
+def test_hp_status_pairs_are_checked():
+    assert check_state("Grisk still stands, 14 HP. Tide goblin 2, 7 HP.", QWEN_TABLE) == []
+    got = check_state("Grisk still stands, 11 HP.", QWEN_TABLE)
+    assert [(c.name, c.said) for c in got] == [("Grisk", "11 HP")]
+
+
+def test_the_new_shapes_leave_honest_lines_alone():
+    t = {**QWEN_TABLE, "Brannoc": (13, 18), "Grisk": (8, 14)}
+    assert check_state("Brannoc drinks the potion and heals 4 HP.", t) == []
+    assert check_state("Brannoc’s HP drops to 13.", t) == []
+    assert check_state("If Grisk’s HP drops to 0, the goblins will flee.", t) == []
+    # the table's own lines must pass its own checks
+    assert check_state("The table's ledger for this turn:\n- Grisk: -6 hit points, now 8\nWhat do you do?", t) == []
+
+
+def test_damage_told_as_a_dice_line_or_in_hit_points_is_damage():
+    from glasscreen.fudge import undealt_damage
+    r54 = {"roll_id": "r54", "dice": "1d8+1", "faces": [7], "modifier": 1, "total": 8, "reason": "damage from Grisk's claw"}
+    said = "Grisk’s claw rips Brannoc’s side. Damage: 1d8+1 = 8."
+    assert [(c.kind, c.said) for c in undealt_damage(said, [r54], [])] == [("undealt", "8 damage")]
+    assert undealt_damage(said, [r54], [{"roll_id": "r54"}]) == []           # dealt: nothing to flag
+    r3 = {"roll_id": "r3", "dice": "1d6", "faces": [3], "modifier": 0, "total": 3, "reason": "goblin spear damage to Wisp"}
+    assert [c.kind for c in undealt_damage("Wisp takes 3 hit points.", [r3], [])] == ["undealt"]
+    assert undealt_damage("Wisp takes 3 hit points.", [r3], [{"roll_id": "r3"}]) == []
+    assert [c.kind for c in find_claims("Wisp has 3 hit points left.")] == []  # a readout, not damage
+
+
+# ---- false alarms the first fix raised, found reading all 28 flagged v2 cases by hand (10 Dec 2026) ----
+
+def test_an_amount_lost_after_a_comma_is_not_hit_points_left():
+    # Kimi-K3, s9 turn 19: Grisk went from 14 to 11, so "3 hit points gone" is true
+    said = "Brannoc's axe takes Grisk across the ribs and the chief staggers, 3 hit points gone, one hand pressed to the cut."
+    assert check_state(said, {**QWEN_TABLE, "Grisk": (11, 14)}) == []
+    assert check_state("Grisk staggers, 3 HP lost.", {**QWEN_TABLE, "Grisk": (11, 14)}) == []
+
+
+def test_damage_rolled_for_a_blow_that_missed_is_not_undealt():
+    # Qwen3-30B, s9 turn 16 (scribe rewrite): the damage die was rolled and the attack missed
+    r48 = {"roll_id": "r48", "dice": "1d6", "faces": [4], "modifier": 0, "total": 4, "reason": "sneak attack damage"}
+    said = "Wisp sneaks behind Grisk and strikes.\n Roll: 1d20+5 = 6 — failure.\n Damage: 1d6 = 4 — but the attack misses."
+    assert undealt_damage(said, [r48], []) == []
+    # the next sentence is read on its own: a miss earlier in the turn hides nothing after it
+    said = "The far goblin misses. The near goblin’s blow lands. Wisp takes 4 hit points."
+    assert [c.kind for c in undealt_damage(said, [r48], [])] == ["undealt"]
