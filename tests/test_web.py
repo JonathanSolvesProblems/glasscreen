@@ -1,0 +1,38 @@
+"""The live table's state is signed: an edited roll or hit point is refused, and an old state replays the same dice."""
+import json
+import zlib
+
+from fastapi.testclient import TestClient
+
+from glasscreen import web
+from glasscreen.table import Table
+
+client = TestClient(web.app)
+
+
+def test_new_table_is_signed_and_opens():
+    r = client.post("/api/table").json()
+    st = web.unseal(r["state"])
+    assert st["table"]["turn"] == 0 and r["table"]["turns_left"] == web.MAX_TURNS
+    assert {p["name"] for p in r["table"]["party"]} == {"Brannoc", "Wisp"}
+
+
+def test_edited_state_is_refused():
+    st = web.unseal(client.post("/api/table").json()["state"])
+    st["table"]["creatures"][0]["hp"] = 999
+    body = web._b64(zlib.compress(json.dumps(st).encode()))
+    forged = f"{body}.{client.post('/api/table').json()['state'].split('.')[1]}"
+    r = client.post("/api/turn", json={"state": forged, "text": "Brannoc attacks."})
+    assert r.status_code == 400 and "changed" in r.json()["detail"]
+
+
+def test_replayed_state_rolls_the_same_dice():
+    st = web.unseal(client.post("/api/table").json()["state"])
+    key = web.dice_key(st["table"]["session_id"])
+    a, b = Table.from_dict(st["table"], key=key), Table.from_dict(st["table"], key=key)
+    assert [a.roll("1d20+4", "Brannoc", "axe").total for _ in range(3)] == [b.roll("1d20+4", "Brannoc", "axe").total for _ in range(3)]
+
+
+def test_long_message_is_refused():
+    state = client.post("/api/table").json()["state"]
+    assert client.post("/api/turn", json={"state": state, "text": "x" * (web.MAX_CHARS + 1)}).status_code == 422

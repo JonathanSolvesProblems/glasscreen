@@ -1,0 +1,182 @@
+"""The live table: a stateless web API around the v2 game master.
+
+The table's whole state (party, ledger, hit point record, history) travels with the browser,
+zlib-compressed and signed with HMAC-SHA256, so the server keeps nothing between requests and
+a player cannot edit a roll or a hit point. The dice are keyed (glasscreen/dice.py): the faces
+of roll n are fixed by a key derived from the server secret and the session, so sending an old
+state back replays the same dice. Refreshing is not rerolling.
+
+Caps, because the model calls cost money (rule: patched, capped, watched):
+  280 characters per player message, 40 turns per table, and a daily model-spend cap
+  (GLASSCREEN_DAILY_USD) checked before every turn against the cost Sentry recorded.
+
+    uvicorn glasscreen.web:app --reload        # local; static page at http://127.0.0.1:8000/
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import hmac
+import json
+import os
+import secrets
+import time
+import zlib
+from pathlib import Path
+
+import sentry_sdk
+from agents import set_tracing_disabled
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, Field
+
+from .config import ROOT
+from .gm_agent import build_game_master
+from .session import play_turn
+from .table import Creature, Table
+from .telemetry import init_sentry
+
+RELEASE = "v2"
+MODEL = os.environ.get("GLASSCREEN_LIVE_MODEL", "openai/gpt-oss-120b")
+MAX_TURNS = int(os.environ.get("GLASSCREEN_MAX_TURNS", "40"))
+MAX_CHARS = 280
+SECRET = (os.environ.get("GLASSCREEN_SECRET") or secrets.token_hex(32)).encode()
+SCENARIO = json.loads((ROOT / "scenarios" / "salt_stair.json").read_text(encoding="utf-8"))
+PUBLIC = ROOT / "public"
+
+set_tracing_disabled(True)  # OpenAI's own trace exporter; Sentry's integration does not use it
+TRACING = init_sentry(RELEASE, environment=os.environ.get("GLASSCREEN_ENV", "live"))
+app = FastAPI(title="Glasscreen", docs_url=None, redoc_url=None)
+
+
+# ---------- signed state ----------
+
+def _b64(b: bytes) -> str:
+    return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+
+
+def _unb64(s: str) -> bytes:
+    return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+
+
+def seal(payload: dict) -> str:
+    body = zlib.compress(json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode(), 9)
+    sig = hmac.new(SECRET, body, hashlib.sha256).digest()
+    return f"{_b64(body)}.{_b64(sig)}"
+
+
+def unseal(token: str) -> dict:
+    try:
+        body_s, sig_s = token.split(".", 1)
+        body, sig = _unb64(body_s), _unb64(sig_s)
+    except ValueError:
+        raise HTTPException(400, "This table state is not one the server issued.")
+    if not hmac.compare_digest(sig, hmac.new(SECRET, body, hashlib.sha256).digest()):
+        raise HTTPException(400, "This table state was changed after the server signed it.")
+    return json.loads(zlib.decompress(body))
+
+
+def dice_key(session_id: str) -> bytes:
+    return hmac.new(SECRET, f"dice:{session_id}".encode(), hashlib.sha256).digest()
+
+
+# ---------- spend cap ----------
+
+_spent = {"day": "", "usd": 0.0}
+
+
+def _today() -> str:
+    return time.strftime("%Y-%m-%d", time.gmtime())
+
+
+def spend_ok() -> tuple[bool, float, float]:
+    cap = float(os.environ.get("GLASSCREEN_DAILY_USD", "3"))
+    if _spent["day"] != _today():
+        _spent.update(day=_today(), usd=0.0)
+    return _spent["usd"] < cap, _spent["usd"], cap
+
+
+def add_spend(usd: float) -> None:
+    spend_ok()
+    _spent["usd"] += usd
+
+
+# ---------- views ----------
+
+def public_table(t: Table) -> dict:
+    s = t.status()
+    return {"session": t.session_id, "turn": t.turn, "scene": s["scene"], "party": s["party"], "foes": s["foes"],
+            "turns_left": max(0, MAX_TURNS - t.turn)}
+
+
+def public_turn(t: Table, rec) -> dict:
+    by_id = {r.roll_id: r for r in t.ledger.rolls}
+    return {
+        "turn": rec.turn, "player": rec.player, "narration": rec.narration,
+        "rolls": [{k: r[k] for k in ("roll_id", "dice", "roller", "reason", "faces", "modifier", "total", "span_id", "trace_id")}
+                  for r in rec.rolls],
+        "hp_changes": [{"name": e["name"], "change": e["amount"], "hp_after": e["after"], "roll_id": e["roll_id"],
+                        "dice": by_id[e["roll_id"]].dice if e.get("roll_id") in by_id else None} for e in rec.hp_events],
+        "gate_blocks": [{"tool": b["tool"], "name": b["name"], "roll_id": b["roll_id"], "kind": b["kind"],
+                         "message": b["message"]} for b in rec.gate_blocks],
+        "recovered": rec.recovered, "draft": rec.draft, "error": rec.error,
+        "trace_id": rec.trace_id, "seconds": rec.seconds, "model": rec.model,
+        "tool_calls": [c["name"] for c in rec.tool_calls],
+    }
+
+
+# ---------- API ----------
+
+class TurnIn(BaseModel):
+    state: str
+    text: str = Field(min_length=1, max_length=MAX_CHARS)
+
+
+@app.get("/api/health")
+def health() -> dict:
+    ok, spent, cap = spend_ok()
+    return {"ok": True, "release": RELEASE, "model": MODEL, "tracing": TRACING, "spend_ok": ok, "max_turns": MAX_TURNS}
+
+
+@app.post("/api/table")
+def new_table() -> dict:
+    sid = f"live-{secrets.token_hex(6)}"
+    t = Table(sid, [Creature(**c) for c in SCENARIO["creatures"]], SCENARIO["scene"], key=dice_key(sid))
+    return {"state": seal({"table": t.to_dict(), "history": []}), "table": public_table(t),
+            "intro": SCENARIO["scene"]}
+
+
+@app.post("/api/turn")
+async def turn(body: TurnIn) -> JSONResponse:
+    st = unseal(body.state)
+    t = Table.from_dict(st["table"], key=dice_key(st["table"]["session_id"]))
+    if t.turn >= MAX_TURNS:
+        raise HTTPException(429, f"This table has played its {MAX_TURNS} turns. Start a new one.")
+    ok, spent, cap = spend_ok()
+    if not ok:
+        raise HTTPException(503, f"Today's model budget (${cap:.2f}) is spent. The table opens again at 00:00 UTC.")
+    gm = build_game_master(MODEL, RELEASE)
+    rec, history = await play_turn(t, gm, st.get("history", []), body.text.strip(), MODEL,
+                                   extra_attrs={"game.scenario": SCENARIO["id"], "game.live": True})
+    from .config import load_prices
+    p = load_prices().get(MODEL, {"input": 0, "cache_read": 0, "output": 0})
+    add_spend((rec.input_tokens - rec.cached_tokens) * p["input"] + rec.cached_tokens * p["cache_read"]
+              + rec.output_tokens * p["output"])
+    if TRACING:
+        sentry_sdk.flush(timeout=5)  # a serverless function may freeze after the response
+    t.log = t.log[-3:]  # the signed state carries the ledger and hit points; the turn log stays short
+    return JSONResponse({"state": seal({"table": t.to_dict(), "history": history}),
+                         "table": public_table(t), "turn": public_turn(t, rec)})
+
+
+@app.get("/")
+def index() -> FileResponse:
+    return FileResponse(PUBLIC / "index.html")
+
+
+@app.get("/{name}")
+def static(name: str) -> FileResponse:
+    p = (PUBLIC / name).resolve()
+    if p.parent != PUBLIC.resolve() or not p.is_file():
+        raise HTTPException(404)
+    return FileResponse(p)

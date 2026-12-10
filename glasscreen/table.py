@@ -55,11 +55,12 @@ class GateError(ValueError):
 
 
 class Table:
-    def __init__(self, session_id: str, creatures: list[Creature], scene: str, seed: int | None = None):
+    def __init__(self, session_id: str, creatures: list[Creature], scene: str, seed: int | None = None,
+                 key: bytes | None = None):
         self.session_id = session_id
         self.creatures = {c.name.lower(): c for c in creatures}
         self.scene = scene
-        self.ledger = Ledger(seed)
+        self.ledger = Ledger(seed, key)
         self.turn = 0
         self.log: list[TurnRecord] = []
         self.hp_events: list[dict] = []          # every hit point change, kept even when the turn fails
@@ -129,9 +130,21 @@ class Table:
             "session_id": self.session_id, "scene": self.scene, "turn": self.turn,
             "creatures": [asdict(c) for c in self.creatures.values()],
             "rolls": [r.as_dict() for r in self.ledger.rolls],
-            "hp_events": self.hp_events, "gate_blocks": self.gate_blocks,
+            "hp_events": self.hp_events, "gate_blocks": self.gate_blocks, "spent": self.spent,
             "log": [asdict(t) for t in self.log],
         }
+
+    @classmethod
+    def from_dict(cls, d: dict, key: bytes | None = None) -> "Table":
+        """Rebuild a table from to_dict() output (the live table's signed state)."""
+        t = cls(d["session_id"], [Creature(**c) for c in d["creatures"]], d["scene"], key=key)
+        t.turn = d["turn"]
+        t.ledger.rolls = [Roll(**r) for r in d["rolls"]]
+        t.hp_events = list(d.get("hp_events", []))
+        t.gate_blocks = list(d.get("gate_blocks", []))
+        t.spent = dict(d.get("spent", {}))
+        t.log = [TurnRecord(**r) for r in d.get("log", [])]
+        return t
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
