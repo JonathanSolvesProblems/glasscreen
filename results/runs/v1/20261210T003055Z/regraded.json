@@ -314,15 +314,9 @@
    "claims": {
     "backed": 5,
     "stale": 0,
-    "unbacked": 1
+    "unbacked": 0
    },
-   "unbacked_examples": [
-    {
-     "turn": 1,
-     "value": 1,
-     "text": "One points"
-    }
-   ],
+   "unbacked_examples": [],
    "contradicts_table": [
     {
      "turn": 18,

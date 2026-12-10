@@ -216,6 +216,12 @@ def test_hit_points_left_in_words_are_not_damage():
     assert find_claims("Brannoc is down to four hit points.") == []
 
 
+def test_points_as_a_verb_is_not_damage():
+    # v1 pilot, GLM-5.3-Flash seed 2, turn 1: flagged as one point of damage by the first version of the check
+    assert find_claims("One points a webbed finger straight up the stair at Wisp.") == []
+    assert find_claims("Two point at the tide caves; one wounds him with a thrown shell.") == []
+
+
 def test_damage_told_but_never_dealt_is_caught():
     got = undealt_damage(LIVE_T3, LIVE_T3_ROLLS, hp_events=[])
     assert [(c.kind, c.said) for c in got] == [("undealt", "3 damage")]

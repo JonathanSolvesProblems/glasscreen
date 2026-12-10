@@ -23,8 +23,10 @@ NUM = r"(?:\*\*|__)?(?<![dD\d])(\d{1,3})(?!\d|\s*d\d)(?:\*\*|__)?"  # never a di
 WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
          "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
 WORD = r"\b(" + "|".join(WORDS[1:]) + r")\b"
-# damage as an amount of points or wounds, never "hit points" (that is a readout of what is left)
-HARM = r"\s+(?:more\s+|extra\s+)?(?:points?|wounds?)(?:\s+of\s+(?:damage|pain|harm))?\b"
+# damage as an amount of points or wounds, never "hit points" (that is a readout of what is left),
+# and never the verb ("One points a webbed finger up the stair", v1 pilot, GLM-5.3-Flash s2 turn 1)
+VERB_AFTER = r"(?!\s+(?:a|an|the|at|to|toward|towards|up|down|out|in|his|her|its|their|my|your|straight|back|across|him|them)\b)"
+HARM = r"\s+(?:more\s+|extra\s+)?(?:points?|wounds?)\b" + VERB_AFTER + r"(?:\s+of\s+(?:damage|pain|harm)\b)?"
 
 PATTERNS: list[tuple[str, re.Pattern]] = [
     # "1d20+5: 14", "1d20 + 5 = 14", "d20 → 17", "1d6 comes up 4"

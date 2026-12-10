@@ -1,0 +1,175 @@
+"""Fail when a number in the docs or on the page no longer matches the results files.
+
+Every figure a reader is told is listed here with the file it comes from. The script reads the
+committed results, recomputes the figure, finds the sentence that states it, and fails if the two
+differ, if the sentence is gone, or if a retired sentence has come back.
+
+    py tools/check_claims.py            # a line per claim, exit 1 on any failure
+    py tools/check_claims.py --json     # the same as JSON, for CI
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from dataclasses import dataclass, asdict
+from pathlib import Path
+from typing import Callable
+
+ROOT = Path(__file__).resolve().parent.parent
+RUNS = ROOT / "results" / "runs"
+WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
+         "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
+
+
+def load(rel: str) -> dict:
+    return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+def regraded(run: str) -> list[dict]:
+    return load(f"results/runs/{run}/regraded.json")["sessions"]
+
+
+def spans(run: str) -> dict:
+    """Totals of a run graded from its spans alone (one release per file)."""
+    totals = load(f"results/runs/{run}/graded_from_spans.json")["totals"]
+    return next(iter(totals.values()))
+
+
+def total(sessions: list[dict], key: str) -> int:
+    return sum(len(v) if isinstance(v := s.get(key) or 0, list) else v for s in sessions)
+
+
+def kind(sessions: list[dict], k: str) -> int:
+    return sum(1 for s in sessions for c in s.get("contradicts_table", []) if c.get("kind") == k)
+
+
+def is_v1(run: str) -> bool:
+    return run.startswith("v1/")
+
+
+def replay_rolls() -> int:
+    return sum(len(t["rolls"]) for t in load("public/replay.json")["turns"] if not t.get("narration") and t["turn"] == 7)
+
+
+@dataclass
+class Claim:
+    doc: str            # where the reader sees it
+    pattern: str        # a regex whose first group is the figure as written
+    source: str         # the file the figure comes from
+    value: Callable[[], object]
+
+    def check(self) -> dict:
+        text = (ROOT / self.doc).read_text(encoding="utf-8")
+        m = re.search(self.pattern, text, re.S)
+        want = self.value()
+        if not m:
+            return {"doc": self.doc, "pattern": self.pattern, "source": self.source, "ok": False,
+                    "said": None, "data": want, "why": "sentence not found"}
+        said = m.group(1)
+        got = said.replace(",", "").replace("$", "")
+        got = WORDS.index(got.lower()) if got.lower() in WORDS else got
+        ok = str(got) == str(want)
+        return {"doc": self.doc, "pattern": self.pattern, "source": self.source, "ok": ok, "said": said,
+                "data": want, "why": "" if ok else "figure differs from the data"}
+
+
+README = "results/README.md"
+P1 = "v1/20261210T003055Z"
+P2 = "v2/20261210T004238Z"
+F1 = "v2/20261210T010209Z"
+F2 = "v2/20261210T011136Z"
+
+CLAIMS: list[Claim] = [
+    # the pilot that set the story, regraded with the checks as they stand
+    Claim(README, r"set the story: (\d+) invented numbers", f"{P1}/regraded.json",
+          lambda: sum(s["claims"]["unbacked"] for s in regraded(P1))),
+    Claim(README, r"set the story: \d+ invented numbers, (\d+) ghost rolls", f"{P1}/regraded.json",
+          lambda: total(regraded(P1), "ghost_rolls")),
+    Claim(README, r"set the story: [^|]*?(\d+) hit points with no die", f"{P1}/regraded.json",
+          lambda: total(regraded(P1), "unbacked_hp")),
+    Claim(README, r"first v2, 5 models x 2 seeds\. (\d+) ghost rolls", f"{P2}/regraded.json",
+          lambda: total(regraded(P2), "ghost_rolls")),
+    Claim(README, r"first v2, 5 models x 2 seeds\. \d+ ghost rolls, (\d+) hit points without a die", f"{P2}/regraded.json",
+          lambda: total(regraded(P2), "unbacked_hp")),
+    # graded from the spans alone
+    Claim(README, r"graded from the spans alone\)\: (\d+) ghost rolls", f"{F1}/graded_from_spans.json",
+          lambda: spans(F1)["ghost_rolls"]),
+    Claim(README, r"graded from the spans alone\)\: \d+ ghost rolls in (\d+) turns", f"{F1}/graded_from_spans.json",
+          lambda: spans(F1)["ghost_turns"]),
+    Claim(README, r"Graded from the spans alone: (\d+) rolls", f"{F2}/graded_from_spans.json",
+          lambda: spans(F2)["rolls"]),
+    Claim(README, r"Graded from the spans alone: \d+ rolls, (\d+) ghost rolls", f"{F2}/graded_from_spans.json",
+          lambda: spans(F2)["ghost_rolls"]),
+    Claim(README, r"Graded from the spans alone: [^|]*?(\d+) hit points without a die", f"{F2}/graded_from_spans.json",
+          lambda: spans(F2)["unbacked_hp"]),
+    Claim(README, r"Graded from the spans alone: [^|]*?(\d+) contradictions with the table", f"{F2}/graded_from_spans.json",
+          lambda: spans(F2)["contradicts_table"]),
+    Claim(README, r"Graded from the spans alone: [^|]*?(\d+) skipped rolls", f"{F2}/graded_from_spans.json",
+          lambda: spans(F2)["skipped_roll_turns"]),
+    Claim(README, r"Graded from the spans alone: [^|]*?\((\d+) excused\)", f"{F2}/graded_from_spans.json",
+          lambda: spans(F2)["excused_roll_turns"]),
+    Claim(README, r"Graded from the spans alone: [^|]*?(\d+) unbacked claim", f"{F2}/graded_from_spans.json",
+          lambda: spans(F2)["claims_unbacked"]),
+    Claim(README, r"budget\); the recap told both turns\. \$(\d+\.\d\d)", f"{F2}/graded_from_spans.json",
+          lambda: f"{spans(F2)['cost_usd']:.2f}"),
+    Claim(README, r"Read \d+ of the (\d+) undealt cases", "results/runs/v2/*/regraded.json",
+          lambda: sum(kind(regraded(r), "undealt") for r in RUN_IDS if not is_v1(r))),
+    # the replay page's headline
+    Claim("public/replay.html", r'content="The player saw no dice\. The ledger holds (\w+)\."', "public/replay.json",
+          replay_rolls),
+]
+
+RUN_IDS = sorted(p.parent.relative_to(RUNS).as_posix() for p in RUNS.glob("*/*/regraded.json"))
+
+# one claim per cell of the regrade table
+for run in RUN_IDS:
+    row = rf"\| `{re.escape(run)}` \| (\d+) \| (\d+) \| (\d+) \| ([^|]+?) \|"
+    for i, (label, fn) in enumerate([
+        ("turns", lambda r=run: total(regraded(r), "turns")),
+        ("hp", lambda r=run: kind(regraded(r), "hp")),
+        ("down", lambda r=run: kind(regraded(r), "down")),
+        ("undealt", lambda r=run: "not checkable" if is_v1(r) else kind(regraded(r), "undealt")),
+    ], start=1):
+        groups = ["(?:\\d+)"] * 3 + ["(?:[^|]+?)"]
+        groups[i - 1] = "(\\d+)" if i < 4 else "([^|]+?)"
+        CLAIMS.append(Claim(README, rf"\| `{re.escape(run)}` \| " + " \\| ".join(groups) + " \\|",
+                            f"results/runs/{run}/regraded.json", fn))
+
+# sentences that were true once and must not come back
+IMAGE_MODEL = "the drawing was made with an image model; never call it an engraving or a photograph"
+RETIRED = [
+    ("public/index.html", r"engraving|photograph", IMAGE_MODEL),
+    ("public/replay.html", r"engraving|photograph", IMAGE_MODEL),
+    ("README.md", r"engraving|photograph", IMAGE_MODEL),
+    # v1 had no gate, so the replay never says the table refused one of its dice
+    ("public/replay.js", r"refused by the table", "v1 had no gate; nothing in the replay was refused"),
+]
+
+
+def retired() -> list[dict]:
+    out = []
+    for doc, pat, why in RETIRED:
+        text = (ROOT / doc).read_text(encoding="utf-8")
+        for m in re.finditer(pat, text, re.I):
+            line = text.count("\n", 0, m.start()) + 1
+            out.append({"doc": f"{doc}:{line}", "pattern": pat, "source": "retired", "ok": False,
+                        "said": m.group(0), "data": None, "why": why})
+    return out
+
+
+def main() -> int:
+    results = [c.check() for c in CLAIMS] + retired()
+    bad = [r for r in results if not r["ok"]]
+    if "--json" in sys.argv:
+        print(json.dumps({"claims": len(CLAIMS), "failed": len(bad), "results": results}, indent=1, default=str))
+    else:
+        for r in results:
+            mark = "ok  " if r["ok"] else "FAIL"
+            print(f"{mark} {r['doc']}: said {r['said']!r}, data {r['data']!r}  ({r['source']}) {r['why']}")
+        print(f"\n{len(CLAIMS)} claims, {len(RETIRED)} retired sentences watched, {len(bad)} failed")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
