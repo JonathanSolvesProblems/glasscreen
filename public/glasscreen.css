@@ -452,10 +452,11 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 }
 
 /* ---------- the replay: the same screen, the record of one session under it ---------- */
-/* the turns are words in a row, underlined like the table's other links; a silent turn's underline is
-   the sector red; release v2's turn stands apart after a gap, since it is the same turn played again */
+/* the turns are words in a row, underlined like the table's other links; a silent turn carries a sector-red
+   mark; release v2's turns stand apart after a gap, since they are the fix shown working */
 .step-list { list-style: none; margin: 0 0 calc(var(--u) * 2); padding: 0; display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1) calc(var(--u) * 5); }
 .step-list .then { margin-left: calc(var(--u) * 4); }
+.step-list .then + .then { margin-left: 0; }   /* the second v2 turn follows the first; wrapped, it starts the row */
 @media (max-width: 599.98px) { .step-list .then { margin-left: 0; flex-basis: 100%; } }
 .steps p { margin: 0; color: var(--lamp-dim); font-size: var(--s0); max-width: 30em; text-wrap: pretty; }
 .step {
@@ -465,8 +466,15 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 }
 .step[aria-current="step"] { text-decoration-thickness: 2px; text-decoration-color: currentColor; }
 .step:hover { text-decoration-color: var(--lamp); }
-/* a silent turn is a ghost turn: its words stay in the light, its underline is the sector */
-.step.silent, .step.silent:hover, .step.silent[aria-current="step"] { text-decoration-color: var(--sector); }
+/* a silent turn is a ghost turn: its words and underline are like the others' (the underline says which turn is
+   open), and a sector-red mark before it, the red of the dice nobody was told about, says it was never told */
+.step.silent::before {
+  content: ""; display: inline-block; width: .42em; height: .42em; margin-right: .45em; vertical-align: .12em;
+  background: var(--sector); rotate: 45deg;
+}
+/* the headline takes focus when a link changes the turn, so a screen reader starts there; it is not a
+   control, so it shows no ring */
+#headline:focus { outline: none; }
 /* why the table printed its ledger: said under what the player got, in the dimmer lamp */
 .why { color: var(--lamp-dim); margin: .8em 0 0; max-width: var(--measure); text-wrap: pretty; }
 .nothing { color: var(--lamp-low); font-style: italic; }

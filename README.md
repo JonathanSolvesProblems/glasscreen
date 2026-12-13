@@ -76,6 +76,10 @@ The public table runs on Vercel from `api/index.py`. `sh tools/deploy.sh` deploy
 | `scenarios/salt_stair.json` | The pre-registered 24-turn scenario, with which turns the rules say must be rolled |
 | `eval/run_scenarios.py` | Runs the scenario across models and dice seeds, one traced session each |
 | `eval/grade_traces.py` | Grades sessions from spans alone |
+| `eval/from_sentry.py` | The grade's source: every turn's spans, read back through Sentry's API |
+| `tools/resend_last_call.py` | Rebuilds turn 7's last model call from the request Sentry kept on its span and sends it to the same model again (answers in `results/turn7_last_call.json`) |
+| `tools/finish_reasons.py` | Asks Sentry how many of the record's chat spans carry a finish reason |
+| `tools/check_claims.py` | Recomputes every figure in the post, this README and the pages from the run files, and fails when one drifts |
 
 ## What it cannot do
 

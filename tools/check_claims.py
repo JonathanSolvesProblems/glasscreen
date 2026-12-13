@@ -298,7 +298,7 @@ def compact_turns() -> int:
 T7 = ("v1", "gpt-oss-120b", 7, 7)
 SPONSOR_OFF = "results/transcript_only.json"
 CLAIMS += [
-    Claim(POST, r"rolled (\d+) dice and told the player nothing\. Now every die", TRACED["v1"], lambda: record_turn(*T7)["rolls"]),
+    Claim(POST, r"rolled (\d+) dice and told the player nothing\. Sentry kept every roll", TRACED["v1"], lambda: record_turn(*T7)["rolls"]),
     Claim(POST, r"rolled (\w+) dice for \w+ creatures", "public/replay.json", replay_rolls),
     Claim(POST, r"rolled \w+ dice for (\w+) creatures", "public/replay.json", replay_rollers),
     Claim(POST, r"for \w+ creatures and made (\d+) model calls", "public/replay.json", lambda: replay_turn()["llm_calls"]),
@@ -341,20 +341,15 @@ CLAIMS += [
           lambda: sponsor_off("v1", "unbacked_hp", "transcript_states_amount")),
     Claim(POST, r"saved (\d+) of the \d+ turns with no trace id", EXPECTED, only_in_sentry),
     Claim(POST, r"saved \d+ of the (\d+) turns with no trace id", EXPECTED, lambda: traced("v1")["turns"] + traced("v2")["turns"]),
-    Claim(POST, r"the regrade found (\d+) contradictions", TRACED["v2"], lambda: traced("v2")["contradicts_table"]),
-    Claim(POST, r"[Aa]nother model labelled (\d+) turns blind", "eval/labels/key.json", lambda: len(load("eval/labels/key.json"))),
-    Claim(POST, r"caught only (\d+) of the", SCORE, sample_both),
-    Claim(POST, r"caught only \d+ of the (\d+) contradictions", ADJ,
+    Claim(POST, r"labelled (\d+) turns blind", "eval/labels/key.json", lambda: len(load("eval/labels/key.json"))),
+    Claim(POST, r"(Claude Opus 5\.5), as a separate agent", "eval/labels/adjudication.json labeller",
+          lambda: load("eval/labels/adjudication.json")["labeller"].split(" (")[0]),
+    Claim(POST, r"the check caught (\d+) of the", SCORE, sample_both),
+    Claim(POST, r"the check caught \d+ of the (\d+) contradictions", ADJ,
           lambda: sample_both() + sum(1 for d in load(ADJ)["disagreements"] if d["verdict"] == "real")),
-    Claim(POST, r"Release v1 read ([\d,]+) input tokens", TRACED["v1"], lambda: traced("v1")["input_tokens"]),
-    Claim(POST, r"input tokens for \$(\d+\.\d\d), \d+% of them", TRACED["v1"], lambda: f"{traced('v1')['cost_usd']:.2f}"),
-    Claim(POST, r"release v2 read ([\d,]+) for", TRACED["v2"], lambda: traced("v2")["input_tokens"]),
-    Claim(POST, r"release v2 read [\d,]+ for \$(\d+\.\d\d)", TRACED["v2"], lambda: f"{traced('v2')['cost_usd']:.2f}"),
+    Claim(POST, r"v2 read (\d+)% fewer input tokens", f"{TRACED['v1']} + {TRACED['v2']}",
+          lambda: round(100 * (1 - traced("v2")["input_tokens"] / traced("v1")["input_tokens"]))),
     Claim(POST, r"keeps only the last (\w+) turns' words", "glasscreen/session.py", compact_turns),
-    Claim(POST, r"median turn took ([\d.]+) seconds in v1", TRACED["v1"], lambda: seconds("v1", 0.5)),
-    Claim(POST, r"seconds in v1 and ([\d.]+) in v2", TRACED["v2"], lambda: seconds("v2", 0.5)),
-    Claim(POST, r"95th percentile of ([\d.]+) and", TRACED["v1"], lambda: seconds("v1", 0.95)),
-    Claim(POST, r"95th percentile of [\d.]+ and ([\d.]+) seconds", TRACED["v2"], lambda: seconds("v2", 0.95)),
     Claim(POST, r"turn 7 read ([\d,]+) input tokens", TRACED["v1"], lambda: record_turn(*T7)["input_tokens"]),
     # the Sentry screenshots: what the Agents page shows has to match what the grade read through the API
     Claim(POST, r"The game master ran (\d+) times, once per turn", f"{TRACED['v1']} + {TRACED['v2']}",
@@ -403,6 +398,10 @@ def last_chat(field: str) -> int:
     return int([s for s in load(V1_T7_WATERFALL)["spans"] if s.get("sentry.op") == "gen_ai.chat"][-1][field])
 
 
+def last_chat_id() -> str:
+    return [s for s in load(V1_T7_WATERFALL)["spans"] if s.get("sentry.op") == "gen_ai.chat"][-1]["span_id"]
+
+
 CLAIMS += [
     Claim(POST, r"came back with (\d+) output tokens and no text", V1_T7_WATERFALL, lambda: last_chat("gen_ai.usage.output_tokens")),
     Claim(POST, r"the 15th model call, (\d+) tokens out and no output", V1_T7_WATERFALL, lambda: last_chat("gen_ai.usage.output_tokens")),
@@ -447,7 +446,7 @@ CLAIMS += [
     Claim(POST, r"as the game master wrote them, and (\d+) that raised", EXPLORE, lambda: explore("v1", None)),
     Claim(POST, r"and (\d+) raised before the attribute was set", "graded_from_sentry.json traces_only_in_sentry",
           lambda: len(load(f"results/runs/{TRACED['v2']}/graded_from_sentry.json")["traces_only_in_sentry"])),
-    Claim(POST, r"structured reason the model reads and acts on, (\d+) of them in release v2", TRACED["v2"], lambda: traced("v2")["gate_blocks"]),
+    Claim(POST, r"besides the table's (\d+) refusals", TRACED["v2"], lambda: traced("v2")["gate_blocks"]),
     Claim(POST, r"Kimi-K3 cost \$(\d+\.\d\d) of the", f"{TRACED['v1']} + {TRACED['v2']}", lambda: kimi("cost")),
     Claim(POST, r"Kimi-K3 cost \$\d+\.\d\d of the \$(\d+\.\d\d)", f"{TRACED['v1']} + {TRACED['v2']}",
           lambda: f"{traced('v1')['cost_usd'] + traced('v2')['cost_usd']:.2f}"),
@@ -456,7 +455,6 @@ CLAIMS += [
           lambda: traced("v1")["sessions"] + traced("v2")["sessions"]),
     Claim(POST, r"conversations of (\d+) turns each", f"{TRACED['v1']} + {TRACED['v2']}",
           lambda: (traced("v1")["turns"] + traced("v2")["turns"]) // (traced("v1")["sessions"] + traced("v2")["sessions"])),
-    Claim(POST, r"v1 has (\d+) because its narration rarely states", TRACED["v1"], lambda: traced("v1")["contradicts_table"]),
 ]
 
 # the narration he reads in the video: every figure it says
@@ -529,11 +527,10 @@ def cache_share(release: str) -> int:
 
 OUT = "sum(tags[gen_ai.usage.output_tokens,number])"
 CLAIMS += [
-    Claim(POST, r"input tokens for \$\d+\.\d\d, (\d+)% of them from Nebius's prompt cache", TOKENS, lambda: cache_share("v1")),
-    Claim(POST, r"read [\d,]+ for \$\d+\.\d\d, (\d+)% cached", TOKENS, lambda: cache_share("v2")),
+    Claim(POST, r"since (\d+)% of v1's input came from Nebius's prompt cache", TOKENS, lambda: cache_share("v1")),
     Claim(POST, r"v2 wrote (\d+)% more output", TOKENS, lambda: round(100 * (sentry_tokens("v2", OUT) / sentry_tokens("v1", OUT) - 1))),
-    Claim(POST, r"Release v1 read ([\d,]+) input tokens", TOKENS, lambda: int(sentry_tokens("v1", "sum(tags[gen_ai.usage.input_tokens,number])"))),
-    Claim(POST, r"release v2 read ([\d,]+) for", TOKENS, lambda: int(sentry_tokens("v2", "sum(tags[gen_ai.usage.input_tokens,number])"))),
+    Claim(POST, r"v2 read (\d+)% fewer input tokens", TOKENS, lambda: round(100 * (1 - sentry_tokens("v2", "sum(tags[gen_ai.usage.input_tokens,number])")
+                                                                    / sentry_tokens("v1", "sum(tags[gen_ai.usage.input_tokens,number])")))),
     Claim(POST, r"input tokens to send an empty reply, ([\d,]+) of them from the cache", "results/runs/v1/20261210T153831Z/gpt-oss-120b__s7.json",
           lambda: next(t["cached_tokens"] for t in load("results/runs/v1/20261210T153831Z/gpt-oss-120b__s7.json")["log"] if t["turn"] == 7)),
     Claim(POST, r"the scribe passed (\d+) of its \d+ retellings", TRACED["v2"],
@@ -541,9 +538,7 @@ CLAIMS += [
     Claim(POST, r"the scribe passed \d+ of its (\d+) retellings", TOKENS, lambda: int(sentry_tokens("v2", "count()", "Scribe"))),
     Claim(POST, r"the scribe passed \d+ of its (\d+) retellings", TRACED["v2"],
           lambda: sum(graded_recovered("v2", h) for h in ("recap", "rewrite", "ledger"))),
-    Claim(POST, r"Of the (\d+) times the check failed in the record run", CHECKS, lambda: len(check_events())),
-    Claim(POST, r"that's the (only) true figure it turned down", CHECKS, lambda: {1: "only"}.get(true_midturn(), true_midturn())),
-    Claim(POST, r"turned that telling down for \"dropping Grisk to (\d+) hit points\"", "public/replay.json",
+    Claim(POST, r"turned the scribe's telling down, for \"dropping Grisk to (\d+) hit points\"", "public/replay.json",
           lambda: int(re.search(r"\d+", load("public/replay.json")["fix"]["checks"][0]["said"]).group())),
     Claim(POST, r"when he was at (\d+) of \d+\.", "public/replay.json", lambda: load("public/replay.json")["fix"]["checks"][0]["table"].split("/")[0]),
 ]
@@ -634,11 +629,11 @@ CLAIMS += [
     Claim(POST, r"Graded from Sentry's spans, (\d+) turns each", TRACED["v1"], lambda: traced("v1")["turns"]),
     Claim(POST, r"Graded from Sentry's spans, (\d+) turns each", TRACED["v2"], lambda: traced("v2")["turns"]),
     Claim(POST, r"The (\d+)th came back with", "public/replay.json", lambda: replay_turn()["llm_calls"]),
-    Claim(POST, r"The cap of (\d+) calls a turn didn't cause it", "glasscreen/session.py", step_cap),
+    Claim(POST, r"The cap of (\d+) calls a turn didn't make it go quiet", "glasscreen/session.py", step_cap),
     Claim(POST, r"ran out of its (\d+) calls again", "glasscreen/session.py", step_cap),
     Claim(POST, r"in two turns that hit the (\d+)-call limit", "glasscreen/session.py", step_cap),
     Claim(POST, r"none of the turn's (\d+) chat spans carries a finish reason", TRACED["v1"], lambda: record_turn(*T7)["chat_spans"]),
-    Claim(POST, r"release v1's record has (\w+) more turns like it", TRACED["v1"], lambda: len(others("v1"))),
+    Claim(POST, r"release v1 has (\w+) more turns like this one", TRACED["v1"], lambda: len(others("v1"))),
     Claim(POST, r"nothing raised, (all) from gpt-oss-120b", TRACED["v1"],
           lambda: "all" if all(m.endswith("gpt-oss-120b") for m, _ in quiet("v1")) else "not all"),
     Claim(POST, r"from gpt-oss-120b, after (\d+(?:, \d+)* and \d+) model calls", TRACED["v1"], lambda: said_list(others("v1"))),
@@ -653,11 +648,12 @@ CLAIMS += [
     Claim(POST, r"In turn (\d+) of another gpt-oss-120b game", "public/replay.json", lambda: load("public/replay.json")["told"]["turn"]),
     Claim(POST, r"and the scribe told the player all (\d+)", "public/replay.json", lambda: len(load("public/replay.json")["told"]["rolls"])),
     Claim("README.md", r"the scribe told in full, (\d+) dice after", "public/replay.json", lambda: len(load("public/replay.json")["told"]["rolls"])),
-    Claim(POST, r"Across (\d+) traced turns", EXPECTED, lambda: traced("v1")["turns"] + traced("v2")["turns"]),
-    Claim(POST, r"that release took (\d+) hit points without a roll behind them", TRACED["v2"], lambda: traced("v2")["unbacked_hp"]),
-    Claim(POST, r"without a roll behind them, down from (\d+),", TRACED["v1"], lambda: traced("v1")["unbacked_hp"]),
-    Claim(POST, r"and rolled (\d+) dice the player never heard about, down from", TRACED["v2"], lambda: traced("v2")["ghost_rolls"]),
-    Claim(POST, r"never heard about, down from (\d+)\.", TRACED["v1"], lambda: traced("v1")["ghost_rolls"]),
+    Claim(POST, r"Graded only from Sentry's spans, (\d+) turns a release", TRACED["v1"], lambda: traced("v1")["turns"]),
+    Claim(POST, r"Graded only from Sentry's spans, (\d+) turns a release", TRACED["v2"], lambda: traced("v2")["turns"]),
+    Claim(POST, r"heard nothing of fell from (\d+) to \d+", TRACED["v1"], lambda: traced("v1")["ghost_rolls"]),
+    Claim(POST, r"heard nothing of fell from \d+ to (\d+)", TRACED["v2"], lambda: traced("v2")["ghost_rolls"]),
+    Claim(POST, r"no die behind them fell from (\d+) to \d+", TRACED["v1"], lambda: traced("v1")["unbacked_hp"]),
+    Claim(POST, r"no die behind them fell from \d+ to (\d+)", TRACED["v2"], lambda: traced("v2")["unbacked_hp"]),
     Claim(POST, r"([Tt]wo) of the \d+ misses are v1", EXPECTED, lambda: misses("v1")),
     Claim(POST, r"the other (two) are v2's", EXPECTED, lambda: misses("v2")),
     Claim(POST, r"Its (\d+) contradictions are all Qwen3-30B", TRACED["v2"],
@@ -676,6 +672,68 @@ CLAIMS += [
     Claim(POST, r"In turn (\d+) of a Qwen3-30B game", REFUSAL[0], lambda: REFUSAL[1]),
     Claim(POST, r"Its \d+ contradictions are (all) Qwen3-30B", TRACED["v2"],
           lambda: "all" if by_model("v2", "Qwen3-30B-A3B-Instruct-2507", "contradicts_table") == traced("v2")["contradicts_table"] else "not all"),
+]
+
+
+# turn 7's last model call sent again from Sentry's copy of its request (tools/resend_last_call.py)
+RESEND = "results/turn7_last_call.json"
+GM_AGENT = "glasscreen/gm_agent.py"
+
+
+def resend(field: str):
+    return load(RESEND)[field]
+
+
+def v1_max_tokens() -> int:
+    """Release v1's game master: tools, settings = [*GAME_TOOLS, npc], ModelSettings(max_tokens=N)."""
+    return int(re.search(r"\[\*GAME_TOOLS, npc\], ModelSettings\(max_tokens=(\d+)\)", (ROOT / GM_AGENT).read_text(encoding="utf-8")).group(1))
+
+
+def told_unpaid() -> list[dict]:
+    """The told turn's damage rolls no hit point change was paid with."""
+    t = load("public/replay.json")["told"]
+    paid = {h["roll_id"] for h in t["hp_changes"]}
+    return [r for r in t["rolls"] if r["roll_id"] not in paid and "damage" in r["reason"] and "d20" not in r["dice"]]
+
+
+CLAIMS += [
+    Claim(POST, r"the (\d+) messages before it", RESEND, lambda: resend("history_items")),
+    Claim(POST, r"so I sent that call to the (same) model again", RESEND,
+          lambda: "same" if resend("model") == replay_turn()["model"] and resend("span") == last_chat_id() else (resend("model"), resend("span"))),
+    Claim(POST, r"to the same model again, (\d+) times", RESEND, lambda: resend("sent")),
+    Claim(POST, r"(Not once) did it tell the turn", RESEND, lambda: "Not once" if resend("told") == 0 else resend("told")),
+    Claim(POST, r"(\d+) times it asked for another die", RESEND, lambda: resend("tools_called").get("roll_dice", 0)),
+    Claim(POST, r"(once) for a hit point change", RESEND,
+          lambda: {1: "once"}.get(resend("tools_called").get("change_hp", 0), resend("tools_called").get("change_hp", 0))),
+    Claim(POST, r"and (\d+) times it reasoned until it hit", RESEND, lambda: resend("empty")),
+    Claim(POST, r"(\d+) times it asked for another die, once", RESEND,   # the three kinds are every answer
+          lambda: resend("sent") - resend("empty") - resend("tools_called").get("change_hp", 0)),
+    Claim(POST, r"it hit the ([\d,]+)-token limit", RESEND, lambda: resend("max_tokens")),
+    Claim(POST, r"it hit the ([\d,]+)-token limit", GM_AGENT, v1_max_tokens),
+    Claim(POST, r"sent nothing, with finish reason `(length)`", RESEND,
+          lambda: "length" if set(resend("empty_finish_reasons")) == {"length"} else resend("empty_finish_reasons")),
+    Claim(POST, r"(None) came back as a \d+-token blank", RESEND,
+          lambda: "None" if resend("output_tokens_range")[0] > last_chat("gen_ai.usage.output_tokens") else resend("output_tokens_range")),
+    Claim(POST, r"None came back as a (\d+)-token blank", V1_T7_WATERFALL, lambda: last_chat("gen_ai.usage.output_tokens")),
+    Claim(POST, r"sent a reasoning token count in (none) of my \d+ resends", RESEND,
+          lambda: "none" if resend("reasoning_tokens_reported") == 0 else resend("reasoning_tokens_reported")),
+    Claim(POST, r"in none of my (\d+) resends", RESEND, lambda: resend("sent")),
+    Claim(POST, r"The blank resends (all) said `length`", RESEND,
+          lambda: "all" if set(resend("empty_finish_reasons")) == {"length"} else resend("empty_finish_reasons")),
+    Claim(POST, r"Turn 7's, at (\d+) tokens, wasn't a length cutoff", V1_T7_WATERFALL,
+          lambda: last_chat("gen_ai.usage.output_tokens") if last_chat("gen_ai.usage.output_tokens") < v1_max_tokens() else "a length cutoff"),
+    # the told turn's picture: the one damage roll nothing was paid with, which the scribe's hit points leave out
+    Claim(POST, r"(r\d+)'s \d+ damage was rolled but never dealt", "public/replay.json",
+          lambda: " ".join(r["roll_id"] for r in told_unpaid())),
+    Claim(POST, r"r\d+'s (\d+) damage was rolled but never dealt", "public/replay.json",
+          lambda: " ".join(str(r["total"]) for r in told_unpaid())),
+    # the scorecard's two held rows that count the same turns against two bars
+    Claim(POST, r"Two rows that held count the same (\d+) turns", EXPECTED,
+          lambda: outcome("v2-skipped", "found") if outcome("v2-skipped", "found") == outcome("skipped-v2-vs-v1", "found")
+          and outcome("v2-skipped", "verdict") == outcome("skipped-v2-vs-v1", "verdict") == "PASS" else "not the same held count"),
+    Claim(POST, r"one against a bar of (\d+)", EXPECTED, lambda: outcome("v2-skipped", "target")),
+    Claim(POST, r"one against v1's (\d+)", EXPECTED, lambda: outcome("skipped-v2-vs-v1", "target")),
+    Claim(POST, r"one against v1's (\d+)", TRACED["v1"], lambda: traced("v1")["skipped_roll_turns"]),
 ]
 
 

@@ -333,6 +333,43 @@ def capture_live() -> None:
         b.close()
 
 
+def capture_told(base: str | None = None) -> None:
+    """The post's picture of the fix working, from the live site: release v2's turn 21 on the replay (#told),
+    the headline and the table with its dice, then the player's line and the scribe's telling under it.
+    Two pieces of the one page, each cut whole and never scaled, stacked like the Sentry captures."""
+    from PIL import Image
+    CAPS.mkdir(exist_ok=True)
+    url = (base or f"https://{S.SITE}/") + "replay.html#told"
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        ctx = b.new_context(viewport={"width": 1100, "height": 1000}, device_scale_factor=1)   # 1:1, so the page's own type size reaches DEV's column
+        ctx.add_init_script("localStorage.setItem('glasscreen.theme','night');")
+        pg = ctx.new_page()
+        pg.goto(url); pg.wait_for_timeout(2500)
+        if "scribe told every one" not in pg.locator("#headline").inner_text():
+            raise SystemExit(f"{url} did not open the told turn: {pg.locator('#headline').inner_text()!r}")
+        h = pg.locator("#headline").bounding_box()
+        st = pg.locator(".stage").bounding_box()
+        tn = pg.locator("#turns .tn").bounding_box()
+        you = pg.locator("#turns .you").bounding_box()
+        told = pg.locator("#turns .told").bounding_box()
+        full = CAPS / ".told_full.png"
+        pg.screenshot(path=str(full), full_page=True)
+        b.close()
+    im = Image.open(full).convert("RGB")
+    bg = im.getpixel((5, 5))
+    x0 = max(0, int(min(st["x"], tn["x"])) - 16)   # one left edge for both pieces, the turn number inside it
+    top = im.crop((x0, int(h["y"]) - 12, int(st["x"] + st["width"]) + 12, int(st["y"] + st["height"]) + 6))
+    low = im.crop((x0, int(you["y"]) - 6, int(max(you["x"] + you["width"], told["x"] + told["width"])) + 12,
+                   int(told["y"] + told["height"]) + 12))
+    gap = 18
+    out = Image.new("RGB", (max(top.width, low.width), top.height + gap + low.height), bg)
+    out.paste(top, (0, 0)); out.paste(low, (0, top.height + gap))
+    out.save(CAPS / "live_told.png", optimize=True)
+    full.unlink()
+    print(f"live_told.png: {out.width}x{out.height} from {url}")
+
+
 CHECK = """() => {
   const s = document.querySelector('.slide') || document.querySelector('.devcover');
   const box = s.getBoundingClientRect(); const bad = [];
@@ -402,8 +439,13 @@ def render(only: str | None = None) -> int:
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if "--capture-told" in args:   # the post's picture of turn 21; pass a base URL to capture a local server instead
+        i = args.index("--capture-told")
+        capture_told(args[i + 1] if i + 1 < len(args) and not args[i + 1].startswith("--") else None)
+        sys.exit(0)
     if "--capture-live" in args:
         capture_live()
+        capture_told()
         args.remove("--capture-live")
         importlib.reload(S)   # the slide list was built at import, from the capture this run replaced
     if "--capture" in args:

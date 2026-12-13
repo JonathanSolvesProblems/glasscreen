@@ -1,5 +1,6 @@
 {
  "by": "Jonathan Andrei, reading each disagreement in score.json against the table in packet.json, 10 Dec 2026",
+ "labeller": "Claude Opus 5.5 (claude-opus-5-5), run as a separate Claude Code agent told to read only packet.json and write only labels.json, 10 Dec 2026",
  "verdicts": {
   "real": "the narration states it and the table contradicts it",
   "implied": "the narration only implies it (searching 'the bodies' while one lives); not counted against the check",

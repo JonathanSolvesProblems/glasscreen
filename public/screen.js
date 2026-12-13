@@ -244,8 +244,13 @@ export function lead(stage, leader, button) {
   const s = stage.getBoundingClientRect();
   const b = button.getBoundingClientRect();
   const receipt = stage.parentElement.closest(".screen")?.querySelector(".receipt");
-  const head = receipt?.querySelector("#receipt:not([hidden]) .entry-head");
+  let head = receipt?.querySelector("#receipt:not([hidden]) .entry-head");
   const x = b.left + b.width / 2;
+  // with the record's two columns side by side, a die over the second points at Sentry's record of it,
+  // so the leader's run along a heading never crosses the other heading
+  const second = receipt?.querySelector("#receipt:not([hidden]) .entry-head.second");
+  if (head && second && second.getBoundingClientRect().top < head.getBoundingClientRect().bottom
+      && x >= second.parentElement.getBoundingClientRect().left - 16) head = second;
   leader.classList.remove("west", "east", "drop");
   if (head && head.getBoundingClientRect().top > b.bottom) {
     // the leader starts under the pane's nearest die, so it never runs through another die, and ends

@@ -66,13 +66,19 @@ STACKS = {
         (298, 380, 1082, 424),
         (1108, 616, 1882, 716),
     ]),
+    # Explore, captured at 1545x767: the environment, the query and the group-by, then the table's three
+    # columns with the empty width between them cut away (each column whole, its rows still in line)
+    "explore-recovered": ("explore-recovered", [
+        [(168, 10, 262, 54), (395, 10, 662, 58), (50, 62, 358, 102)],   # eval | span.op is game.turn | game.recovered
+        [(438, 284, 1000, 762), (1365, 284, 1530, 762)],                # release and game.recovered | count(spans)
+    ], [], (1545, 767)),
 }
 
 
-def stack(src: str, rows: list, rings: list) -> Image.Image:
+def stack(src: str, rows: list, rings: list, size: tuple = (1920, 916)) -> Image.Image:
     im = Image.open(SRC / f"{src}.png").convert("RGB")
-    if im.size != (1920, 916):
-        raise SystemExit(f"{src}.png is {im.size}, the boxes here are for 1920x916")
+    if im.size != size:
+        raise SystemExit(f"{src}.png is {im.size}, the boxes here are for {size[0]}x{size[1]}")
     draw = ImageDraw.Draw(im)
     for x0, y0, x1, y1 in rings:
         draw.rounded_rectangle((x0 - 3, y0 - 3, x1 + 3, y1 + 3), radius=8, outline=RING, width=4)
@@ -107,8 +113,8 @@ def main() -> None:
             draw.rounded_rectangle((x0 - 3, y0 - 3, x1 + 3, y1 + 3), radius=8, outline=RING, width=4)
         im.crop(box).save(OUT / f"{name}.png", optimize=True)
         print(f"{name}: {box[2] - box[0]}x{box[3] - box[1]}, {len(rings)} ring(s)")
-    for name, (src, rows, rings) in STACKS.items():
-        out = stack(src, rows, rings)
+    for name, (src, rows, rings, *size) in STACKS.items():
+        out = stack(src, rows, rings, *size)
         out.save(OUT / f"{name}.png", optimize=True)
         print(f"{name}: stacked {sum(len(r) for r in rows)} pieces into {out.width}x{out.height}, {len(rings)} ring(s)")
 
