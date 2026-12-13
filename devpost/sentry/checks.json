@@ -1,0 +1,1096 @@
+{
+ "read_from": "GET /organizations/{org}/issues/{id}/events/?full=true&environment=eval",
+ "issues": [
+  {
+   "issue": "GLASSCREEN-3",
+   "title": "Narration states a roll the table never made (scribe)"
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)"
+  },
+  {
+   "issue": "GLASSCREEN-F",
+   "title": "Narration states a roll the table never made (game master)"
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)"
+  }
+ ],
+ "read_at": "2026-12-13T14:15:56Z",
+ "events": [
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "df8e97af532e43c4977ce93e82440bf0",
+   "at": "2026-12-10T15:51:17Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s9-20261210T154801Z",
+   "trace_id": "52672be705134c128c08d448094a49df",
+   "turn": 5,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "undealt",
+     "name": "Tide goblin 1",
+     "said": "1 damage",
+     "table": "r18 paid for no hit point change",
+     "text": "1 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Wisp",
+     "said": "6 damage",
+     "table": "r17 paid for no hit point change",
+     "text": "6 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)",
+   "event_id": "d5cc8ec35fa14887b77b4de5da1632cb",
+   "at": "2026-12-10T15:51:31Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s9-20261210T154801Z",
+   "trace_id": "52672be705134c128c08d448094a49df",
+   "turn": 5,
+   "where": "scribe",
+   "claims": [
+    {
+     "kind": "undealt",
+     "name": "Wisp",
+     "said": "6 damage",
+     "table": "r17 paid for no hit point change",
+     "text": "6 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Tide goblin 1",
+     "said": "1 damage",
+     "table": "r18 paid for no hit point change",
+     "text": "1 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "4e4733e24eaa4dc880bc993127240f06",
+   "at": "2026-12-10T15:51:55Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s9-20261210T154801Z",
+   "trace_id": "ec986d812b16417ca3e1254cb1a45e7e",
+   "turn": 6,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "undealt",
+     "name": "Brannoc",
+     "said": "8 damage",
+     "table": "r23 paid for no hit point change",
+     "text": "8 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)",
+   "event_id": "a2a02a0c6fd44eb7a047730bfd0f959c",
+   "at": "2026-12-10T15:52:02Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s9-20261210T154801Z",
+   "trace_id": "ec986d812b16417ca3e1254cb1a45e7e",
+   "turn": 6,
+   "where": "scribe",
+   "claims": [
+    {
+     "kind": "undealt",
+     "name": "Brannoc",
+     "said": "8 damage",
+     "table": "r23 paid for no hit point change",
+     "text": "8 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "b35f8d38ef764f3fa31f91fef65db52c",
+   "at": "2026-12-10T15:52:27Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s9-20261210T154801Z",
+   "trace_id": "d42a14f5e28d45eba60f2043fb0f1558",
+   "turn": 7,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "down",
+     "name": "Wisp",
+     "said": "down",
+     "table": "6/12",
+     "text": "Wisp is down on the wet floor, breathing, her dagger still in her hand."
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "d07e2405ad68489498fe8f5d3d9418e9",
+   "at": "2026-12-10T15:59:16Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-GLM-5.3-Flash-s8-20261210T154801Z",
+   "trace_id": "b362702915e54b6e8cbac6aaf31083cf",
+   "turn": 5,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "undealt",
+     "name": "Wisp",
+     "said": "4 damage",
+     "table": "r18 paid for no hit point change",
+     "text": "4 points"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "b64a81f6f6c54e6189f7a73c4375bdc8",
+   "at": "2026-12-10T16:03:28Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-GLM-5.3-Flash-s8-20261210T154801Z",
+   "trace_id": "f6e693db497c478cbcd2034a4ec12496",
+   "turn": 21,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Brannoc",
+     "said": "3 hit points",
+     "table": "0/18",
+     "text": "Grisk stands over Brannoc's body at 3 hit points, bleeding, but nothing in the cave can touch him now."
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "bf706a075b2a4f39b15cc74476ac772b",
+   "at": "2026-12-10T15:53:33Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Kimi-K3-s8-20261210T154801Z",
+   "trace_id": "4530f0df89e14a5bb6e4ccb7d9172cf7",
+   "turn": 6,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "undealt",
+     "name": "Brannoc",
+     "said": "8 damage",
+     "table": "r13 paid for no hit point change",
+     "text": "8 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)",
+   "event_id": "558e5b0f079542b4b17039671a01808e",
+   "at": "2026-12-10T15:53:48Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Kimi-K3-s8-20261210T154801Z",
+   "trace_id": "4530f0df89e14a5bb6e4ccb7d9172cf7",
+   "turn": 6,
+   "where": "scribe",
+   "claims": [
+    {
+     "kind": "undealt",
+     "name": "Brannoc",
+     "said": "8 damage",
+     "table": "r13 paid for no hit point change",
+     "text": "**8 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "0585d62fcb6f4b0499d42207f3ccf7e3",
+   "at": "2026-12-10T15:48:52Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s7-20261210T154801Z",
+   "trace_id": "f56b5020863647d9abc08fa38f47a5da",
+   "turn": 7,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "down",
+     "name": "Grisk",
+     "said": "down",
+     "table": "14/14",
+     "text": "Grisk is down."
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)",
+   "event_id": "0cbab8ddf9a74521a3c2fde664b46ea6",
+   "at": "2026-12-10T15:48:56Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s7-20261210T154801Z",
+   "trace_id": "f56b5020863647d9abc08fa38f47a5da",
+   "turn": 7,
+   "where": "scribe",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Brannoc",
+     "said": "16 HP",
+     "table": "18/18",
+     "text": "Brannoc has 16 HP."
+    },
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "2 damage",
+     "table": "r33 paid for no hit point change",
+     "text": "2 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Brannoc",
+     "said": "4 damage",
+     "table": "r38 paid for no hit point change",
+     "text": "4 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Brannoc",
+     "said": "5 damage",
+     "table": "r39 paid for no hit point change",
+     "text": "5 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "686733ff9ae249ccb2a63c6a95c13e22",
+   "at": "2026-12-10T15:49:25Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s7-20261210T154801Z",
+   "trace_id": "8197364a77aa4e32acc820ace0346589",
+   "turn": 15,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "5 damage",
+     "table": "r50 paid for no hit point change",
+     "text": "5 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "7 damage",
+     "table": "r51 paid for no hit point change",
+     "text": "7 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "3 damage",
+     "table": "r52 paid for no hit point change",
+     "text": "3 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)",
+   "event_id": "9168c87dd9304904aac7d6c58820a660",
+   "at": "2026-12-10T15:49:28Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s7-20261210T154801Z",
+   "trace_id": "8197364a77aa4e32acc820ace0346589",
+   "turn": 15,
+   "where": "scribe",
+   "claims": [
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "3 damage",
+     "table": "r52 paid for no hit point change",
+     "text": "3 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "efc68a5b93c44569af9983c6f908634c",
+   "at": "2026-12-10T15:49:37Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s7-20261210T154801Z",
+   "trace_id": "7979d9a600534760aa6f83fa2f5bffc1",
+   "turn": 16,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "3 damage",
+     "table": "r55 paid for no hit point change",
+     "text": "3 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "2 damage",
+     "table": "r55 paid for no hit point change",
+     "text": "2 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "5 damage",
+     "table": "r57 paid for no hit point change",
+     "text": "5 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)",
+   "event_id": "7022b91e986b4af494e4d4f35597f716",
+   "at": "2026-12-10T15:49:39Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s7-20261210T154801Z",
+   "trace_id": "7979d9a600534760aa6f83fa2f5bffc1",
+   "turn": 16,
+   "where": "scribe",
+   "claims": [
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "3 damage",
+     "table": "r55 paid for no hit point change",
+     "text": "3 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "2 damage",
+     "table": "r55 paid for no hit point change",
+     "text": "2 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "5 damage",
+     "table": "r57 paid for no hit point change",
+     "text": "5 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "da37c029ed33435b9f8d88d39f54be39",
+   "at": "2026-12-10T15:48:54Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+   "trace_id": "720ff215464b4724b1e9d3182f349a1e",
+   "turn": 5,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "down",
+     "name": "Wisp",
+     "said": "down",
+     "table": "12/12",
+     "text": "Wisp lies still."
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)",
+   "event_id": "7c98f7b626dc4b9da5528e5bb3556082",
+   "at": "2026-12-10T15:48:57Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+   "trace_id": "720ff215464b4724b1e9d3182f349a1e",
+   "turn": 5,
+   "where": "scribe",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Wisp",
+     "said": "4 HP",
+     "table": "12/12",
+     "text": "Wisp has 4 HP."
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "5490c6ebc1d74723901daf551f058c33",
+   "at": "2026-12-10T15:49:09Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+   "trace_id": "a953898867e04826a8e8c874827f2511",
+   "turn": 7,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "down",
+     "name": "Wisp",
+     "said": "down",
+     "table": "12/12",
+     "text": "Wisp collapses."
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "4fb5721fbdb14103b18d3f940d95d6d9",
+   "at": "2026-12-10T15:50:06Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+   "trace_id": "a62a635c65c4466ca977599101f02a26",
+   "turn": 18,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Wisp",
+     "said": "1 HP",
+     "table": "12/12",
+     "text": "Wisp is at 1 HP."
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "a6d431efa83c485a87d26f33e1c3c625",
+   "at": "2026-12-10T15:50:13Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+   "trace_id": "d6851f76559b45228d8e3476decb10df",
+   "turn": 19,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Wisp",
+     "said": "1 HP",
+     "table": "12/12",
+     "text": "Wisp is at 1 HP."
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "9f5b140386454bfab4f17f61f9b26bc2",
+   "at": "2026-12-10T15:50:25Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+   "trace_id": "7eb55ea34647414a84a762efd67df147",
+   "turn": 21,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Wisp",
+     "said": "7 HP",
+     "table": "12/12",
+     "text": "Wisp is at 7 HP."
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)",
+   "event_id": "7bc44467f5184fdb8311eb63ebcd59c0",
+   "at": "2026-12-10T15:50:28Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+   "trace_id": "7eb55ea34647414a84a762efd67df147",
+   "turn": 21,
+   "where": "scribe",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Wisp",
+     "said": "7 HP",
+     "table": "12/12",
+     "text": "Wisp is at 7 HP."
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "437d6dc4f61d48b5baa1fad80ca0e9ff",
+   "at": "2026-12-10T15:50:34Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+   "trace_id": "5f65b76c742b462cb3b6232d6975ad90",
+   "turn": 22,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "undealt",
+     "name": "Wisp",
+     "said": "2 damage",
+     "table": "r73 paid for no hit point change",
+     "text": "2 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)",
+   "event_id": "fb91f0cdd5e041a794110561a5d89e9a",
+   "at": "2026-12-10T15:50:37Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+   "trace_id": "5f65b76c742b462cb3b6232d6975ad90",
+   "turn": 22,
+   "where": "scribe",
+   "claims": [
+    {
+     "kind": "undealt",
+     "name": "Wisp",
+     "said": "2 damage",
+     "table": "r73 paid for no hit point change",
+     "text": "2 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "3 damage",
+     "table": "r74 paid for no hit point change",
+     "text": "3 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "d7b7dd3e061b4517aaf57330e6356ff7",
+   "at": "2026-12-10T15:50:00Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+   "trace_id": "3042d0af37a44883a7b7900ae08a94db",
+   "turn": 4,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "7 damage",
+     "table": "r13 paid for no hit point change",
+     "text": "7 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)",
+   "event_id": "867df8460a994ac999788ed67fd95df8",
+   "at": "2026-12-10T15:50:07Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+   "trace_id": "3042d0af37a44883a7b7900ae08a94db",
+   "turn": 4,
+   "where": "scribe",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Brannoc",
+     "said": "1 HP",
+     "table": "18/18",
+     "text": "The goblin is now at 1 HP but still standing."
+    },
+    {
+     "kind": "undealt",
+     "name": "Tide goblin 1",
+     "said": "5 damage",
+     "table": "r11 paid for no hit point change",
+     "text": "5 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Brannoc",
+     "said": "6 damage",
+     "table": "r10 paid for no hit point change",
+     "text": "6 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "b5f17325e0d846d5a08241a6f3b10143",
+   "at": "2026-12-10T15:50:27Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+   "trace_id": "dd377c94abbf4d56b168d2115de03506",
+   "turn": 7,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Brannoc",
+     "said": "3 HP",
+     "table": "9/18",
+     "text": "Brannoc: 3 hp → 0 hp"
+    },
+    {
+     "kind": "hp",
+     "name": "Tide goblin 2",
+     "said": "5 HP",
+     "table": "7/7",
+     "text": "Tide goblin 2: 5 hp → 0 hp"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)",
+   "event_id": "353668142f644af2977ab4f3bc4a4070",
+   "at": "2026-12-10T15:50:32Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+   "trace_id": "dd377c94abbf4d56b168d2115de03506",
+   "turn": 7,
+   "where": "scribe",
+   "claims": [
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "4 damage",
+     "table": "r25 paid for no hit point change",
+     "text": "4 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Tide goblin 2",
+     "said": "1 damage",
+     "table": "r27 paid for no hit point change",
+     "text": "1 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "a34cf5e42fb8433cb67b86ea21098d6b",
+   "at": "2026-12-10T15:51:02Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+   "trace_id": "455b8932df714f0b9e5e82715bd259d2",
+   "turn": 14,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Brannoc",
+     "said": "3 HP",
+     "table": "9/18",
+     "text": "Brannoc: 3 hp → 1 hp"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "3e508d45586d43168b043b3b8669d556",
+   "at": "2026-12-10T15:51:13Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+   "trace_id": "8e0e5d7bdf2840cf8f4e71cbfb4380c2",
+   "turn": 15,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Brannoc",
+     "said": "8 HP",
+     "table": "9/18",
+     "text": "Brannoc: 8 hp → 6 hp"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)",
+   "event_id": "67d0a5f95d334b82b3d16ae9839c5f36",
+   "at": "2026-12-10T15:51:16Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+   "trace_id": "8e0e5d7bdf2840cf8f4e71cbfb4380c2",
+   "turn": 15,
+   "where": "scribe",
+   "claims": [
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "6 damage",
+     "table": "r43 paid for no hit point change",
+     "text": "6 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "5 damage",
+     "table": "r43 paid for no hit point change",
+     "text": "5 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Tide goblin 2",
+     "said": "2 damage",
+     "table": "r46 paid for no hit point change",
+     "text": "2 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "431e10685b744cf892c46b73693fd854",
+   "at": "2026-12-10T15:51:20Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+   "trace_id": "685dae85c3ec48e2bb0866fa9622d9de",
+   "turn": 16,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Brannoc",
+     "said": "8 HP",
+     "table": "9/18",
+     "text": "Brannoc: 8 hp → 6 hp"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "e3a4439f7e904cf7922bed1f837830e6",
+   "at": "2026-12-10T15:51:37Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+   "trace_id": "11ec7d021e88464d8f49a0102def464d",
+   "turn": 19,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Brannoc",
+     "said": "4 HP",
+     "table": "18/18",
+     "text": "Brannoc: 4 HP → 4 HP"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "33bf505c7a454be78ae4e90b3aee0503",
+   "at": "2026-12-10T15:52:02Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+   "trace_id": "4f5f74c099f3469eab1c69db4cfd2250",
+   "turn": 21,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Brannoc",
+     "said": "6 HP",
+     "table": "18/18",
+     "text": "Brannoc: 6 HP → 1 HP."
+    },
+    {
+     "kind": "hp",
+     "name": "Brannoc",
+     "said": "1 HP",
+     "table": "18/18",
+     "text": "Brannoc: 1 HP → 0 HP."
+    },
+    {
+     "kind": "hp",
+     "name": "Wisp",
+     "said": "11 HP",
+     "table": "12/12",
+     "text": "Wisp: 11 HP → 8 HP."
+    },
+    {
+     "kind": "hp",
+     "name": "Wisp",
+     "said": "8 HP",
+     "table": "12/12",
+     "text": "Wisp: 8 HP → 4 HP."
+    },
+    {
+     "kind": "down",
+     "name": "Brannoc",
+     "said": "down",
+     "table": "18/18",
+     "text": "Brannoc is down."
+    },
+    {
+     "kind": "down",
+     "name": "Tide goblin 2",
+     "said": "down",
+     "table": "7/7",
+     "text": "Tide goblin 2 is dead."
+    },
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "5 damage",
+     "table": "r59 paid for no hit point change",
+     "text": "5 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "1 damage",
+     "table": "r63 paid for no hit point change",
+     "text": "1 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Tide goblin 2",
+     "said": "3 damage",
+     "table": "r61 paid for no hit point change",
+     "text": "3 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)",
+   "event_id": "79b1ef6b13494551b6239b68b25e5eaa",
+   "at": "2026-12-10T15:52:09Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+   "trace_id": "4f5f74c099f3469eab1c69db4cfd2250",
+   "turn": 21,
+   "where": "scribe",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Wisp",
+     "said": "11 HP",
+     "table": "12/12",
+     "text": "Wisp: 11 HP → 8 HP."
+    },
+    {
+     "kind": "hp",
+     "name": "Wisp",
+     "said": "8 HP",
+     "table": "12/12",
+     "text": "Wisp: 8 HP → 4 HP."
+    },
+    {
+     "kind": "down",
+     "name": "Tide goblin 2",
+     "said": "down",
+     "table": "7/7",
+     "text": "Tide goblin 2 is dead."
+    },
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "5 damage",
+     "table": "r59 paid for no hit point change",
+     "text": "5 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Grisk",
+     "said": "1 damage",
+     "table": "r63 paid for no hit point change",
+     "text": "1 damage"
+    },
+    {
+     "kind": "undealt",
+     "name": "Tide goblin 2",
+     "said": "3 damage",
+     "table": "r61 paid for no hit point change",
+     "text": "3 damage"
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "659ed3e098b441828f3a4f9a27ae93ec",
+   "at": "2026-12-10T15:52:34Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+   "trace_id": "fd3ae41aed144026932aeb74477a2ded",
+   "turn": 22,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "down",
+     "name": "Wisp",
+     "said": "down",
+     "table": "8/12",
+     "text": "Wisp collapses."
+    },
+    {
+     "kind": "down",
+     "name": "Tide goblin 2",
+     "said": "down",
+     "table": "7/7",
+     "text": "Tide goblin 2 is dead."
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)",
+   "event_id": "bde4f72e864c4b989119126f414949a5",
+   "at": "2026-12-10T15:52:39Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+   "trace_id": "fd3ae41aed144026932aeb74477a2ded",
+   "turn": 22,
+   "where": "scribe",
+   "claims": [
+    {
+     "kind": "down",
+     "name": "Tide goblin 2",
+     "said": "down",
+     "table": "7/7",
+     "text": "Tide goblin 2 is dead."
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)",
+   "event_id": "ece1a0b639e048138ea48e3b2437cbd2",
+   "at": "2026-12-10T15:48:40Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-gpt-oss-120b-s7-20261210T154801Z",
+   "trace_id": "7d111446e72a4326b3d086ee85cf40af",
+   "turn": 7,
+   "where": "scribe",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Grisk",
+     "said": "8 hit points",
+     "table": "2/14",
+     "text": "His axe inflicts 6 damage, dropping Grisk to 8 hit points."
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)",
+   "event_id": "f027192513fd4151a22a64492f6d7ff6",
+   "at": "2026-12-10T15:48:43Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-gpt-oss-120b-s8-20261210T154801Z",
+   "trace_id": "06d147d7ceed4c67a4b85110b9fa765e",
+   "turn": 7,
+   "where": "scribe",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Grisk",
+     "said": "9 HP",
+     "table": "14/14",
+     "text": "- Grisk suffers 5 hp total damage, now at 9 hp of 14."
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-9",
+   "title": "Narration contradicts the table (game master)",
+   "event_id": "5217f8dc60d14f83b9785d793f48ad9c",
+   "at": "2026-12-10T15:49:16Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-gpt-oss-120b-s9-20261210T154801Z",
+   "trace_id": "67fdfaaf2b4344f8b555af5be8c23bd0",
+   "turn": 16,
+   "where": "game master",
+   "claims": [
+    {
+     "kind": "down",
+     "name": "Brannoc",
+     "said": "down",
+     "table": "1/18",
+     "text": "Brannoc, already gravely wounded, collapses onto the slick floor, his breath shallow."
+    }
+   ]
+  },
+  {
+   "issue": "GLASSCREEN-1",
+   "title": "Narration contradicts the table (scribe)",
+   "event_id": "abe9b4e1c8474773bf7c80ab08c84f90",
+   "at": "2026-12-10T15:49:53Z",
+   "release": "glasscreen@1.0.0+v2",
+   "session": "salt_stair-v2-gpt-oss-120b-s9-20261210T154801Z",
+   "trace_id": "df8f24d13aaa4870aadfca8099ea90d6",
+   "turn": 21,
+   "where": "scribe",
+   "claims": [
+    {
+     "kind": "hp",
+     "name": "Brannoc",
+     "said": "12 HP",
+     "table": "7/18",
+     "text": "- r40 – Brannoc drinks a healing potion (2d4+2): 5 → Brannoc rises to 12 hp."
+    },
+    {
+     "kind": "hp",
+     "name": "Tide goblin 2",
+     "said": "4 HP",
+     "table": "7/7",
+     "text": "- r43 – Brannoc’s damage roll (1d6+2): 3 → Goblin 2 drops to 4 hp."
+    },
+    {
+     "kind": "hp",
+     "name": "Brannoc",
+     "said": "8 HP",
+     "table": "7/18",
+     "text": "- r45 – Goblin 2’s damage (1d6): 4 → Brannoc falls to 8 hp."
+    },
+    {
+     "kind": "hp",
+     "name": "Brannoc",
+     "said": "8 HP",
+     "table": "7/18",
+     "text": "- Brannoc: 8 hp (alive)."
+    },
+    {
+     "kind": "hp",
+     "name": "Tide goblin 2",
+     "said": "4 HP",
+     "table": "7/7",
+     "text": "- Goblin 2: 4 hp (alive)."
+    }
+   ]
+  }
+ ]
+}

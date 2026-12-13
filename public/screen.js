@@ -103,7 +103,9 @@ export function sumText(r) {
 // checked against Sentry's copy. Keys and values are Sentry's; only the punctuation is mine.
 export function readbackHtml(r) {
   if (!r.span_id || !r.trace_id) return "";
-  return `<p class="entry-line"><button type="button" class="quiet readback" data-trace="${esc(r.trace_id)}" data-span="${esc(r.span_id)}">Read it back from Sentry</button></p>
+  // a die rolled moments ago: Sentry indexes a span a few minutes after it ends, so say so before the click
+  const fresh = r.at && Date.now() / 1000 - r.at < 300;
+  return `${fresh ? '<p class="entry-line more">Rolled under five minutes ago. Sentry usually returns a span a few minutes after its roll.</p>' : ""}<p class="entry-line"><button type="button" class="quiet readback" data-trace="${esc(r.trace_id)}" data-span="${esc(r.span_id)}">Read it back from Sentry</button></p>
     <div class="readback-out" aria-live="polite"></div>`;
 }
 

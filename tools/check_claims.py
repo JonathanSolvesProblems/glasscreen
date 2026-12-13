@@ -469,6 +469,37 @@ CLAIMS += [
     Claim("public/table.js", r"The table takes at most (\d+) moves a minute", FIREWALL, lambda: turn_limit("limit")),
 ]
 
+# the word checks' failures, as Sentry keeps them (devpost/sentry/checks.json, saved by tools/sentry_checks.py)
+CHECKS = "devpost/sentry/checks.json"
+
+
+def check_events(where: str | None = None) -> list[dict]:
+    return [e for e in load(CHECKS)["events"] if where is None or e["where"] == where]
+
+
+def true_midturn() -> int:
+    """Failed hit point claims whose figure the creature held at some moment of that turn: the check
+    reads every figure against the end of the turn, so these are true sentences it turned down."""
+    runs = {}
+    for f in (ROOT / "results" / "runs" / TRACED["v2"].split("runs/")[-1]).glob("*__s*.json"):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        runs[d["session_id"]] = d
+    n = 0
+    for e in check_events():
+        d = runs[e["session"]]
+        for c in e["claims"]:
+            if c["kind"] != "hp" or not re.search(r"\d+", c["said"]):
+                continue
+            hp = [h for h in d["hp_events"] if h["turn"] == e["turn"] and h["name"] == c["name"]]
+            n += int(re.search(r"\d+", c["said"]).group()) in {h["before"] for h in hp} | {h["after"] for h in hp}
+    return n
+
+
+CLAIMS += [
+    Claim("public/replay.js", r"In this record run that happened (once)", CHECKS,
+          lambda: {1: "once"}.get(true_midturn(), true_midturn())),
+]
+
 RETIRED = [
     ("public/index.html", r"engraving|photograph", IMAGE_MODEL),
     ("public/replay.html", r"engraving|photograph", IMAGE_MODEL),

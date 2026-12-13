@@ -1,0 +1,78 @@
+{
+ "read_from": "GET /organizations/{org}/events/ (dataset=spans)",
+ "query": "span.op:gen_ai.chat environment:eval",
+ "fields": [
+  "release",
+  "count()",
+  "sum(tags[gen_ai.usage.input_tokens,number])",
+  "sum(tags[gen_ai.usage.input_tokens.cached,number])",
+  "sum(tags[gen_ai.usage.output_tokens,number])",
+  "sum(tags[gen_ai.cost.total_tokens,number])"
+ ],
+ "read_at": "2026-12-13T14:10:23Z",
+ "data": [
+  {
+   "release": "glasscreen@1.0.0+v1",
+   "count()": 1082.0,
+   "sum(tags[gen_ai.usage.input_tokens,number])": 8471408.0,
+   "sum(tags[gen_ai.usage.input_tokens.cached,number])": 6347280.0,
+   "sum(tags[gen_ai.usage.output_tokens,number])": 174079.0,
+   "sum(tags[gen_ai.cost.total_tokens,number])": 2.941143097999999
+  },
+  {
+   "release": "glasscreen@1.0.0+v2",
+   "count()": 1108.0,
+   "sum(tags[gen_ai.usage.input_tokens,number])": 3299910.0,
+   "sum(tags[gen_ai.usage.input_tokens.cached,number])": 1748080.0,
+   "sum(tags[gen_ai.usage.output_tokens,number])": 300089.0,
+   "sum(tags[gen_ai.cost.total_tokens,number])": 2.641812624
+  }
+ ],
+ "by_agent": [
+  {
+   "gen_ai.agent.name": "NPC Voice",
+   "release": "glasscreen@1.0.0+v1",
+   "count()": 27.0,
+   "sum(tags[gen_ai.usage.input_tokens,number])": 1571.0,
+   "sum(tags[gen_ai.usage.input_tokens.cached,number])": 64.0,
+   "sum(tags[gen_ai.usage.output_tokens,number])": 1419.0,
+   "sum(tags[gen_ai.cost.total_tokens,number])": 0.0020578
+  },
+  {
+   "gen_ai.agent.name": "Scribe",
+   "release": "glasscreen@1.0.0+v2",
+   "count()": 44.0,
+   "sum(tags[gen_ai.usage.input_tokens,number])": 43421.0,
+   "sum(tags[gen_ai.usage.input_tokens.cached,number])": 4576.0,
+   "sum(tags[gen_ai.usage.output_tokens,number])": 22674.0,
+   "sum(tags[gen_ai.cost.total_tokens,number])": 0.1158077
+  },
+  {
+   "gen_ai.agent.name": "Game Master",
+   "release": "glasscreen@1.0.0+v2",
+   "count()": 1051.0,
+   "sum(tags[gen_ai.usage.input_tokens,number])": 3255846.0,
+   "sum(tags[gen_ai.usage.input_tokens.cached,number])": 1743424.0,
+   "sum(tags[gen_ai.usage.output_tokens,number])": 277043.0,
+   "sum(tags[gen_ai.cost.total_tokens,number])": 2.525598674
+  },
+  {
+   "gen_ai.agent.name": "Game Master",
+   "release": "glasscreen@1.0.0+v1",
+   "count()": 1055.0,
+   "sum(tags[gen_ai.usage.input_tokens,number])": 8469837.0,
+   "sum(tags[gen_ai.usage.input_tokens.cached,number])": 6347216.0,
+   "sum(tags[gen_ai.usage.output_tokens,number])": 172660.0,
+   "sum(tags[gen_ai.cost.total_tokens,number])": 2.939085298
+  },
+  {
+   "gen_ai.agent.name": "NPC Voice",
+   "release": "glasscreen@1.0.0+v2",
+   "count()": 13.0,
+   "sum(tags[gen_ai.usage.input_tokens,number])": 643.0,
+   "sum(tags[gen_ai.usage.input_tokens.cached,number])": 80.0,
+   "sum(tags[gen_ai.usage.output_tokens,number])": 372.0,
+   "sum(tags[gen_ai.cost.total_tokens,number])": 0.00040625
+  }
+ ]
+}

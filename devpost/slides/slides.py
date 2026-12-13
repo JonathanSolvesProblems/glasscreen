@@ -376,9 +376,11 @@ def _wf_label(s: dict) -> tuple[str, str, bool]:
         return tool, f"\x00{res.get('roll_id')}\x00 {pane(args.get('roller'))} {res.get('dice')} = {res.get('total')}", False
     if tool == "deal_damage":
         return tool, f"to {pane(res.get('name'))}, {res.get('damage')} from {res.get('roll_id')}, {res.get('hp')} left", False
-    if tool == "change_hp":  # release v1: any amount, on the model's word, no roll named
+    if tool == "change_hp":  # release v1: any amount, on the model's word; a roll its reason names is never checked
         amount = int(args.get("amount") or 0)
-        return tool, f"{pane(args.get('name'))} {'−' if amount < 0 else '+'}{abs(amount)}, no roll named, {res.get('hp')} hit points left", False
+        named = re.findall(r"\br\d+\b", args.get("reason") or "")
+        said = f"it cites {' and '.join(named)}" if named else "no roll named"
+        return tool, f"{pane(args.get('name'))} {'−' if amount < 0 else '+'}{abs(amount)} on the model’s word ({said})", False
     return tool, "", False
 
 

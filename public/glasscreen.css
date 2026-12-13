@@ -447,17 +447,23 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 }
 
 /* ---------- the replay: the same screen, the record of one session under it ---------- */
-/* the turns are numerals inside a sentence; a silent turn is underlined in red */
+/* the turns are words in a row, underlined like the table's other links; a silent turn's underline is
+   the sector red; release v2's turn stands apart after a gap, since it is the same turn played again */
+.step-list { list-style: none; margin: 0 0 calc(var(--u) * 2); padding: 0; display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1) calc(var(--u) * 5); }
+.step-list .then { margin-left: calc(var(--u) * 4); }
+@media (max-width: 599.98px) { .step-list .then { margin-left: 0; flex-basis: 100%; } }
 .steps p { margin: 0; color: var(--lamp-dim); font-size: var(--s0); max-width: 30em; text-wrap: pretty; }
 .step {
   font: inherit; font-variant-numeric: lining-nums; color: var(--lamp); background: none; border: 0; cursor: pointer;
-  padding: 10px 7px; margin: -10px -7px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
-  text-decoration-color: var(--lamp-low);
+  padding: 10px 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
+  text-decoration-color: var(--lamp-low); min-height: 44px;
 }
 .step[aria-current="step"] { text-decoration-thickness: 2px; text-decoration-color: currentColor; }
 .step:hover { text-decoration-color: var(--lamp); }
-/* a silent turn is a ghost turn: its numeral stays in the light, its underline is the sector */
+/* a silent turn is a ghost turn: its words stay in the light, its underline is the sector */
 .step.silent, .step.silent:hover, .step.silent[aria-current="step"] { text-decoration-color: var(--sector); }
+/* why the table printed its ledger: said under what the player got, in the dimmer lamp */
+.why { color: var(--lamp-dim); margin: .8em 0 0; max-width: var(--measure); text-wrap: pretty; }
 .nothing { color: var(--lamp-low); font-style: italic; }
 /* the 404: two ways back, said as sentences */
 .lost { padding-top: calc(var(--u) * 6); }
