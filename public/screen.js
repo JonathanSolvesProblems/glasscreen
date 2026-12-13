@@ -174,8 +174,14 @@ export function wireReadback(host) {
 // Draw the panes. `byPane` is a list of five lists of rolls; `stray` holds rolls for no one at the table.
 // `refusedIds`: rolls the table refused (drawn red, a size larger). `untoldIds`: rolls the player was
 // never told (drawn red, the same size: on the replay every die of a silent turn is one).
-const ROW = 3.8;   // die widths a pane's row holds before its dice overlap
+// A pane's dice stand in its dice box (glasscreen.css: .pane .dice, 6% past each side of the pane), sized
+// in cqi of the stage like the pane's own width p.w. Two neighbouring boxes never meet, so a row kept
+// inside its box never stands in front of a neighbour's dice.
+const DIE = 5.3;   // a die's width in cqi (--die)
+const GAP = 0.45;  // the widest gap between two dice in a row, in cqi
+const BOX = 1.12;  // the dice box's width, in pane widths
 const LAP = 0.22;  // the most of a die its neighbour in front may cover: a two-digit face stays whole
+const SHOWN = 6;   // rollHtml draws at most six dice of one roll
 
 export function renderPanes(host, creatures, byPane, stray, opts = {}) {
   let seq = 0; // the dice land one after another across the whole screen, not pane by pane
@@ -184,13 +190,15 @@ export function renderPanes(host, creatures, byPane, stray, opts = {}) {
     const c = creatures[i];
     if (!c) return "";
     const rolls = byPane[i] || [];
-    // the dice stand in one row at the pane's foot, in ROW die widths: past that they stand closer, and
-    // once they would cover more than LAP of a neighbour they step down in size together, so no face
-    // and no click target is hidden behind the die in front (a crowded pane read r16's 14 as 4)
-    const n = rolls.reduce((a, r) => a + Math.max(1, (r.faces || []).length), 0);
-    const size = n > 1 ? Math.min(1, ROW / (n - (n - 1) * LAP)) : 1;
-    const lap = n > ROW / size ? Math.max(-LAP, (ROW / size - n) / (n - 1)).toFixed(3) : 0;
-    return `<li class="pane${p.lamp ? " lamp" : ""}" style="left:${p.l}%;width:${p.w}%;top:${p.t}%;height:${p.b - p.t}%;--side:${p.side};--lap:${lap};--crowd:${size.toFixed(3)}"
+    // the dice stand in one row at the pane's foot, inside the pane's dice box: past that they stand closer,
+    // and once they would cover more than LAP of a neighbour they step down in size together, so no face
+    // and no click target is hidden behind the die in front (a crowded pane read r16's 14 as 4), and no
+    // die reaches the next pane's dice (r25 of Brannoc's once ran into Wisp's r13)
+    const n = rolls.reduce((a, r) => a + Math.min(SHOWN, Math.max(1, (r.faces || []).length)), 0);
+    const row = Math.max(1, (BOX * p.w - (n - 1) * GAP) / DIE); // die widths the box holds at full size
+    const size = n > 1 ? Math.min(1, row / (n - (n - 1) * LAP)) : 1;
+    const lap = n > row / size ? Math.max(-LAP, (row / size - n) / (n - 1)).toFixed(3) : 0;
+    return `<li class="pane${p.lamp ? " lamp" : ""}" style="left:${p.l}%;width:${p.w}%;top:${p.t}%;height:${p.b - p.t}%;--side:${p.side};--lap:${lap};--crowd:${size.toFixed(3)};--step:${size < 1 ? 0 : 0.06}"
       aria-label="${esc(c.name)}${c.hp == null ? "" : c.hp <= 0 ? ", down" : `, ${c.hp} of ${c.max_hp} hit points`}${rolls.length ? `, ${rolls.length} ${rolls.length === 1 ? "roll" : "rolls"} this turn` : ""}">
       ${whoHtml(c)}
       <ol class="dice">${rolls.map((r, k) => rollHtml(r, { ...each(r), k })).join("")}</ol></li>`;
