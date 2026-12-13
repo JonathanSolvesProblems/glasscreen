@@ -64,6 +64,61 @@ def test_a_turn_that_runs_too_long_is_stopped_with_a_reason(monkeypatch):
     assert "stopped the turn before any die was rolled" in r.json()["detail"]
 
 
+def _sentry_answers(monkeypatch, answer):
+    """Point the spend check at a fake Sentry API that returns `answer` (a number, or an exception)."""
+    import httpx
+
+    calls = []
+
+    def fake_get(url, headers=None, timeout=None, params=None):
+        calls.append(dict(params))
+        if isinstance(answer, Exception):
+            raise answer
+        return httpx.Response(200, json={"data": [{"sum(tags[gen_ai.cost.total_tokens,number])": answer}]},
+                              request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+    monkeypatch.setattr(web, "TRACING", "sentry")
+    monkeypatch.setenv("SENTRY_ORG", "org")
+    monkeypatch.setenv("SENTRY_AUTH_TOKEN", "token")
+    monkeypatch.setenv("GLASSCREEN_DAILY_USD", "3")
+    monkeypatch.setitem(web._sentry_spend, "day", "")
+    monkeypatch.setitem(web._spent, "day", web._today())
+    monkeypatch.setitem(web._spent, "usd", 0.5)
+    return calls
+
+
+def test_spend_cap_reads_what_every_instance_spent_from_sentry(monkeypatch):
+    """This instance spent $0.50, but Sentry holds $3.20 for the environment today: the table closes."""
+    calls = _sentry_answers(monkeypatch, 3.2)
+    ok, spent, cap = web.spend_ok()
+    assert (ok, spent, cap) == (False, 3.2, 3.0)
+    assert calls[0]["query"] == f"environment:{web.ENVIRONMENT} span.op:gen_ai.chat"
+    assert calls[0]["start"] == f"{web._today()}T00:00:00Z"
+    web.spend_ok()
+    assert len(calls) == 1  # cached, not one Sentry call per turn
+    state = client.post("/api/table").json()["state"]
+    r = client.post("/api/turn", json={"state": state, "text": "Brannoc attacks."})
+    assert r.status_code == 503 and "budget" in r.json()["detail"]
+
+
+def test_spend_cap_keeps_its_own_count_when_sentry_cannot_be_read(monkeypatch):
+    import httpx
+
+    _sentry_answers(monkeypatch, httpx.ConnectTimeout("no route"))
+    ok, spent, _ = web.spend_ok()
+    assert ok and spent == 0.5
+    assert client.get("/api/health").json()["spend_read_from_sentry"] is False
+
+
+def test_one_turn_in_flight_per_visitor(monkeypatch):
+    monkeypatch.setattr(web, "spend_ok", lambda: (True, 0.0, 3.0))
+    monkeypatch.setattr(web, "_in_flight", {"203.0.113.9"})
+    state = client.post("/api/table").json()["state"]
+    r = client.post("/api/turn", json={"state": state, "text": "Wisp listens."}, headers={"x-forwarded-for": "203.0.113.9"})
+    assert r.status_code == 429 and "still being played" in r.json()["detail"]
+
+
 def test_dice_rolled_before_the_time_limit_stand(monkeypatch):
     """A turn stopped at TURN_SECONDS after it rolled is told from the ledger and the state moves on,
     so sending the move again cannot roll the same action twice."""

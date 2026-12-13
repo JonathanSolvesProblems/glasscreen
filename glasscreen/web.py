@@ -7,8 +7,9 @@ of roll n are fixed by a key derived from the server secret and the session, so 
 state back replays the same dice. Refreshing is not rerolling.
 
 Caps, because the model calls cost money (rule: patched, capped, watched):
-  280 characters per player message, 40 turns per table, and a daily model-spend cap
-  (GLASSCREEN_DAILY_USD) checked before every turn against the cost Sentry recorded.
+  280 characters per player message, 40 turns per table, one turn in flight per visitor, and a
+  daily model-spend cap (GLASSCREEN_DAILY_USD) checked before every turn against the cost Sentry
+  recorded for this environment today.
 
     uvicorn glasscreen.web:app --reload        # local; static page at http://127.0.0.1:8000/
 """
@@ -27,7 +28,7 @@ from pathlib import Path
 
 import sentry_sdk
 from agents import set_tracing_disabled
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
@@ -47,7 +48,8 @@ SCENARIO = json.loads((ROOT / "scenarios" / "salt_stair.json").read_text(encodin
 PUBLIC = ROOT / "public"
 
 set_tracing_disabled(True)  # OpenAI's own trace exporter; Sentry's integration does not use it
-TRACING = init_sentry(RELEASE, environment=os.environ.get("GLASSCREEN_ENV", "live"))
+ENVIRONMENT = os.environ.get("GLASSCREEN_ENV", "live")
+TRACING = init_sentry(RELEASE, environment=ENVIRONMENT)
 app = FastAPI(title="Glasscreen", docs_url=None, redoc_url=None)
 
 
@@ -83,24 +85,72 @@ def dice_key(session_id: str) -> bytes:
 
 
 # ---------- spend cap ----------
+# Each server instance counts what its own turns cost, and that count is only one instance's.
+# A serverless host runs several, so before a turn the server also asks Sentry what every chat
+# span of this environment cost today (the cost attributes telemetry.py writes from Nebius's
+# prices) and takes the larger of the two. Sentry's answer lags ingestion by minutes and is
+# cached for SENTRY_SPEND_TTL seconds; if Sentry cannot be read, the instance's own count stands.
 
 _spent = {"day": "", "usd": 0.0}
+_sentry_spend = {"day": "", "usd": 0.0, "at": 0.0, "error": None}
+SENTRY_SPEND_TTL = 60
 
 
 def _today() -> str:
     return time.strftime("%Y-%m-%d", time.gmtime())
 
 
+def sentry_spend_today() -> float:
+    """Today's model cost for this environment, as Sentry recorded it (UTC day), cached."""
+    day, now = _today(), time.time()
+    if _sentry_spend["day"] == day and now - _sentry_spend["at"] < SENTRY_SPEND_TTL:
+        return _sentry_spend["usd"]
+    org, token = os.environ.get("SENTRY_ORG"), os.environ.get("SENTRY_AUTH_TOKEN")
+    if not (TRACING == "sentry" and org and token):
+        return 0.0
+    import httpx
+    field = "sum(tags[gen_ai.cost.total_tokens,number])"
+    try:
+        r = httpx.get(f"{os.environ.get('SENTRY_API', 'https://sentry.io/api/0')}/organizations/{org}/events/",
+                      headers={"Authorization": f"Bearer {token}"}, timeout=5,
+                      params=[("dataset", "spans"), ("field", field),
+                              ("query", f"environment:{ENVIRONMENT} span.op:gen_ai.chat"),
+                              ("start", f"{day}T00:00:00Z"), ("end", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))])
+        r.raise_for_status()
+        usd = float((r.json().get("data") or [{}])[0].get(field) or 0.0)
+        _sentry_spend.update(day=day, usd=usd, at=now, error=None)
+    except Exception as e:  # noqa: BLE001  a failed read keeps the last answer, and says so in /api/health
+        _sentry_spend.update(at=now, error=f"{type(e).__name__}: {str(e)[:120]}")
+        if _sentry_spend["day"] != day:
+            _sentry_spend.update(day=day, usd=0.0)
+    return _sentry_spend["usd"]
+
+
 def spend_ok() -> tuple[bool, float, float]:
     cap = float(os.environ.get("GLASSCREEN_DAILY_USD", "3"))
     if _spent["day"] != _today():
         _spent.update(day=_today(), usd=0.0)
-    return _spent["usd"] < cap, _spent["usd"], cap
+    spent = max(_spent["usd"], sentry_spend_today())
+    return spent < cap, spent, cap
 
 
 def add_spend(usd: float) -> None:
-    spend_ok()
+    if _spent["day"] != _today():
+        _spent.update(day=_today(), usd=0.0)
     _spent["usd"] += usd
+
+
+# ---------- one turn at a time per visitor ----------
+# A turn takes seconds of model time. One address gets one turn in flight on an instance, so a
+# script cannot fan a hundred turns out at once. The address is held in memory only, never logged.
+
+_in_flight: set[str] = set()
+
+
+def visitor(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for", "")
+    return (fwd.split(",")[0].strip() or request.headers.get("x-real-ip")
+            or (request.client.host if request.client else "unknown"))
 
 
 # ---------- views ----------
@@ -160,7 +210,8 @@ class TurnIn(BaseModel):
 @app.get("/api/health")
 def health() -> dict:
     ok, spent, cap = spend_ok()
-    return {"ok": True, "release": RELEASE, "model": MODEL, "tracing": TRACING, "spend_ok": ok, "max_turns": MAX_TURNS}
+    return {"ok": True, "release": RELEASE, "model": MODEL, "tracing": TRACING, "spend_ok": ok, "max_turns": MAX_TURNS,
+            "spend_read_from_sentry": _sentry_spend["error"] is None and _sentry_spend["day"] == _today()}
 
 
 @app.post("/api/table")
@@ -172,26 +223,37 @@ def new_table() -> dict:
 
 
 @app.post("/api/turn")
-async def turn(body: TurnIn) -> JSONResponse:
+async def turn(body: TurnIn, request: Request) -> JSONResponse:
     st = unseal(body.state)
     t = Table.from_dict(st["table"], key=dice_key(st["table"]["session_id"]))
     if t.turn >= MAX_TURNS:
         raise HTTPException(429, f"This table has played its {MAX_TURNS} turns. Start a new one.")
-    ok, spent, cap = spend_ok()
+    ok, spent, cap = await asyncio.to_thread(spend_ok)
     if not ok:
         raise HTTPException(503, f"Today's model budget (${cap:.2f}) is spent. The table opens again at 00:00 UTC.")
+    who = visitor(request)
+    if who in _in_flight:
+        raise HTTPException(429, "Your last move is still being played. Wait for it, then send the next one.")
+    _in_flight.add(who)
+    try:
+        return await _play(t, st, body.text.strip())
+    finally:
+        _in_flight.discard(who)
+
+
+async def _play(t: Table, st: dict, text: str) -> JSONResponse:
     gm = build_game_master(MODEL, RELEASE)
     before = t.turn
     try:
         rec, history = await asyncio.wait_for(
-            play_turn(t, gm, st.get("history", []), body.text.strip(), MODEL,
+            play_turn(t, gm, st.get("history", []), text, MODEL,
                       extra_attrs={"game.scenario": SCENARIO["id"], "game.live": True}),
             TURN_SECONDS)
     except TimeoutError:
         if t.turn == before:  # the turn never started, so nothing was rolled
             raise HTTPException(504, f"The game master took longer than {TURN_SECONDS} seconds to start, so the table "
                                      "stopped the turn before any die was rolled. Send your move again.")
-        rec, history = stopped_turn(t, body.text.strip(), st.get("history", []))
+        rec, history = stopped_turn(t, text, st.get("history", []))
     from .config import load_prices
     p = load_prices().get(MODEL, {"input": 0, "cache_read": 0, "output": 0})
     add_spend((rec.input_tokens - rec.cached_tokens) * p["input"] + rec.cached_tokens * p["cache_read"]

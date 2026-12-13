@@ -1,0 +1,16 @@
+# Only what the live table runs on goes up. tools/deploy.sh deploys from a git export, so
+# untracked files (.env, notes) never reach Vercel; this list also keeps the build small.
+.env
+.env.*
+results/
+devpost/
+eval/
+tests/
+tools/
+tmp/
+.design/
+.github/
+.claude/
+# root notes only: the game master's prompts in glasscreen/prompts/ are .md and must go up
+/*.md
+!/README.md
