@@ -285,7 +285,7 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 .tally line.on { stroke: var(--line); }
 .who.down .tally line { stroke: var(--iron); }
 /* dice for no one at the table stand on the table's front edge, under every pane's dice, a size smaller */
-.stray { left: 1%; top: 81.5%; width: 60%; height: auto; display: flex; align-items: center; gap: .9cqi; }
+.stray { left: 1%; top: 81.5%; width: 98%; height: auto; display: flex; align-items: center; gap: .9cqi; }
 .stray .who { position: static; justify-content: start; white-space: nowrap; }
 /* the lamp burns behind the middle pane: its tally is written beside its name, clear of the flame */
 .pane.lamp .who { align-items: center; }
@@ -297,7 +297,7 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 .dice { list-style: none; margin: 0; padding: 0; }
 .pane .dice { position: absolute; left: -6%; right: -6%; bottom: -50%; display: flex; flex-wrap: nowrap; justify-content: center; align-items: flex-end; gap: 0 calc(.45cqi * var(--crowd, 1)); --die: calc(5.3cqi * var(--crowd, 1)); }
 .pane .roll + .roll, .pane .die + .die { margin-left: calc(var(--die, 5.3cqi) * var(--lap, 0)); }
-/* dice for no one at the table wrap under their label, inside their own box (.pane .dice would hang them below it) */
+/* dice for no one at the table stand in one row after their label (.pane .dice would hang them below the box) */
 .pane.stray .dice { position: static; flex-wrap: nowrap; justify-content: start; gap: .35cqi; --die: 3.6cqi; }
 .roll { position: relative; z-index: max(1, calc(20 - var(--k, 0))); display: flex; flex-wrap: nowrap; justify-content: center; gap: calc(.3cqi * var(--crowd, 1)); transform-origin: 50% 100%; }
 .pane .roll { translate: 0 calc(min(var(--k, 0), 4) * -.5cqi); scale: calc(1 - min(var(--k, 0), 4) * var(--step, .06)); }

@@ -647,6 +647,8 @@ CLAIMS += [
     Claim(POST, r"(None) of the [\d,]+ `gen_ai\.chat` spans in my record runs has", FINISH, lambda: "None" if load(FINISH)["with_finish_reasons"] == 0 else load(FINISH)["with_finish_reasons"]),
     Claim(POST, r"In turn (\d+) of another gpt-oss-120b game", TRACED["v2"], lambda: V2_RECAP[3] if record_turn(*V2_RECAP)["recovered"] == "recap" else "not a recap"),
     Claim(POST, r"the game master rolled (\d+) dice before it ran out of calls", TRACED["v2"], lambda: record_turn(*V2_RECAP)["rolls"]),
+    Claim(POST, r"rolled \d+ dice before it (ran out of calls)", TRACED["v2"],
+          lambda: "ran out of calls" if str(record_turn(*V2_RECAP)["error"] or "").startswith("MaxTurnsExceeded") else record_turn(*V2_RECAP)["error"]),
     Claim(POST, r"and the scribe told the player all (\d+)", TRACED["v2"], lambda: record_turn(*V2_RECAP)["rolls"]),
     Claim(POST, r"In turn (\d+) of another gpt-oss-120b game", "public/replay.json", lambda: load("public/replay.json")["told"]["turn"]),
     Claim(POST, r"and the scribe told the player all (\d+)", "public/replay.json", lambda: len(load("public/replay.json")["told"]["rolls"])),

@@ -99,8 +99,9 @@ function show(i, flash = true) {
     show(j);
     $("steps").querySelectorAll("button")[j].focus();
   }));
-  $("after-link").textContent = fixed ? "See the same turn in release v1" : scribed ? `See turn ${data.fix.turn}, which release v1 never told` : `See turn ${data.fix?.turn ?? 7} played in release v2`;
-  $("after-link").href = fixed ? `#turn-${t.turn}` : scribed ? `#turn-${data.fix.turn}` : "#v2";
+  const base = data.fix?.turn ?? 7;   // the turn release v1 left silent and v2 played again
+  $("after-link").textContent = fixed ? "See the same turn in release v1" : scribed ? `See turn ${base}, which release v1 never told` : `See turn ${base} played in release v2`;
+  $("after-link").href = fixed ? `#turn-${t.turn}` : scribed ? `#turn-${base}` : "#v2";
   $("after-link").parentElement.hidden = !data.fix;
 
   $("turns").innerHTML = `<li class="turn age-0">
@@ -146,7 +147,8 @@ function receipt(rollId) {
   const how = silent ? "Never told to the player." : t.recovered === "ledger" ? "Told in the ledger the table printed."
     : t.recovered === "recap" ? "Told in the scribe&#39;s retelling." : "Told in the narration.";
   // release v2 moves hit points only with a roll id: a damage roll nothing was paid with never moved them
-  const unpaid = !paid.length && t.release === "v2" && /damage/i.test(why);
+  // (a d20 decides whether a hit lands and never pays damage; a heal roll is not damage)
+  const unpaid = !paid.length && t.release === "v2" && /damage/i.test(why) && !/heal/i.test(why) && !/d20/i.test(r.dice || "");
   $("receipt").innerHTML = receiptParts(`<h2 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h2>
     <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}</span>: ${sumText(r)}.</p>
     <p class="entry-line${silent ? " refused" : ""}">${how}</p>

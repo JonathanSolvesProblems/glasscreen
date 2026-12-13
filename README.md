@@ -14,8 +14,8 @@ Python 3.12 and [uv](https://docs.astral.sh/uv/). The tests, the claims check an
 [Nebius](https://tokenfactory.nebius.com/) key plays the models; a Sentry DSN is optional.
 
 The commands are written for macOS and Linux. On Windows, put `.venv/Scripts/python.exe` where they say
-`.venv/bin/python` (that form works in Git Bash, PowerShell and cmd alike), and `.venv/Scripts/pip-audit.exe`
-for `.venv/bin/pip-audit`.
+`.venv/bin/python` (that form works in Git Bash and PowerShell; cmd needs `.venv\Scripts\python.exe`), and
+`.venv/Scripts/pip-audit.exe` for `.venv/bin/pip-audit`.
 
 ```bash
 git clone https://github.com/JonathanSolvesProblems/glasscreen
