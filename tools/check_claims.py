@@ -440,6 +440,18 @@ CLAIMS += [
     Claim(POST, r"v1 has (\d+) because its narration rarely states", TRACED["v1"], lambda: traced("v1")["contradicts_table"]),
 ]
 
+# the narration he reads in the video: every figure it says
+DEMO = "devpost/demo-script.md"
+CLAIMS += [
+    Claim(DEMO, r"rolled (\d+) dice in one turn and told the player nothing", TRACED["v1"], lambda: record_turn(*T7)["rolls"]),
+    Claim(DEMO, r"(\d+) model calls, a roll_dice span for each die", TRACED["v1"], lambda: record_turn(*T7)["chat_spans"]),
+    Claim(DEMO, r"(\w+) open-weight models, \d+ turns", f"{TRACED['v1']} + {TRACED['v2']}",
+          lambda: len({s["model"] for s in all_sessions()})),
+    Claim(DEMO, r"open-weight models, (\d+) turns, graded only from Sentry", EXPECTED, lambda: traced("v1")["turns"] + traced("v2")["turns"]),
+    Claim(DEMO, r"Release v1 took (\d+) hit points no die paid for", TRACED["v1"], lambda: traced("v1")["unbacked_hp"]),
+    Claim(DEMO, r"Release v2 took (\d+)\.", TRACED["v2"], lambda: traced("v2")["unbacked_hp"]),
+]
+
 RETIRED = [
     ("public/index.html", r"engraving|photograph", IMAGE_MODEL),
     ("public/replay.html", r"engraving|photograph", IMAGE_MODEL),

@@ -82,6 +82,9 @@ From the Sentry project, environment `eval`, holding the two record runs.
 ![Sentry's Agents page for the record runs: estimated cost, agent runs, tool calls and the list of games](devpost/sentry/agents.png)
 *The Agents page. The game master ran 720 times, once per turn, and NPC Voice is the agent it hands a character's lines to. The $5.58 comes from the cost attributes my hook writes from Nebius's prices, and it is the same total my grade sums from the spans through Sentry's API.*
 
+![Sentry's Explore page: every turn span of the record runs, grouped by release and game.recovered](devpost/sentry/explore-recovered.png)
+*Explore, with every `game.turn` span grouped by release and my `game.recovered` attribute. This is where the split under "My own span" comes from. "(no value)" is a turn whose code raised before the attribute was set.*
+
 ![Turn 7 in Sentry's Agent Activity: the dice the model rolled, then a last model call with no output](devpost/sentry/empty-output-t7.png)
 *Turn 7, Agent Activity. Each die is listed with the reason the model gave for it. The last model call read 5.7K tokens and Sentry has no output for it: that call is the empty reply the player got.*
 
