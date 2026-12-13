@@ -472,7 +472,7 @@ CLAIMS += [
     Claim(DEMO, r"Release v1 took (\d+) hit points no die paid for", TRACED["v1"], lambda: traced("v1")["unbacked_hp"]),
     Claim(DEMO, r"Release v2 took (\d+)\.", TRACED["v2"], lambda: traced("v2")["unbacked_hp"]),
     Claim(DEMO, r"Nothing raised, so the trace shows (zero) issues", TRACED["v1"], lambda: "zero" if not record_turn(*T7)["error"] else record_turn(*T7)["error"]),
-    Claim(DEMO, r"so I sent them again, (\d+) times", "results/turn7_last_call.json", lambda: load("results/turn7_last_call.json")["sent"]),
+    Claim(DEMO, r"so I sent it again, (\d+) times", "results/turn7_last_call.json", lambda: load("results/turn7_last_call.json")["sent"]),
     Claim(DEMO, r"The model (never) wrote a reply", "results/turn7_last_call.json",
           lambda: "never" if load("results/turn7_last_call.json")["told"] == 0 else load("results/turn7_last_call.json")["told"]),
     Claim(DEMO, r"Here the player got all (\d+)", "public/replay.json", lambda: len(load("public/replay.json")["told"]["rolls"])),
@@ -576,6 +576,10 @@ RETIRED = [
     # the cap did not cause turn 7's empty reply: v1's other quiet turns came after 3, 8, 8 and 12 calls (code review, 13 Dec 2026)
     *[(doc, r"the last a turn allows|ran out of calls and (?:said|sent) nothing", "the 15-call cap did not cause the empty reply")
       for doc in ("devpost/post.md", "devpost/demo-script.md")],
+    # Sentry's copy of turn 7's last call is 841 tokens short of what Nebius counted (results/turn7_last_call.json);
+    # the recorded narration said "full request" and the word was cut from the video (13 Dec 2026)
+    *[(doc, r"full request|whole request", "Sentry's copy of the last call left out the model's reasoning")
+      for doc in ("devpost/post.md", "devpost/demo-script.md", "README.md", "results/README.md")],
     # only two of v2's six refusals were a d20 used as damage
     ("devpost/post.md", r"refused \w+ changes like that", "v2's six refusals were of four kinds; two were a d20 used as damage"),
 ]
