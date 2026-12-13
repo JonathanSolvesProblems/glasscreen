@@ -1,0 +1,503 @@
+{
+ "told_turns_outside_first_sample": 600,
+ "flagged": 6,
+ "unflagged_no_fall": 537,
+ "turns": {
+  "F001": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-gpt-oss-120b-s8-20261210T154801Z",
+   "turn": 24,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F002": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s7-20261210T154801Z",
+   "turn": 9,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F003": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-GLM-5.3-Flash-s7-20261210T153831Z",
+   "turn": 4,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F004": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s9-20261210T154801Z",
+   "turn": 2,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F005": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-GLM-5.3-Flash-s8-20261210T153831Z",
+   "turn": 3,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F006": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Kimi-K3-s9-20261210T154801Z",
+   "turn": 21,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F007": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-GLM-5.3-Flash-s7-20261210T153831Z",
+   "turn": 24,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F008": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s8-20261210T153831Z",
+   "turn": 7,
+   "stratum": "flagged",
+   "rule": [
+    {
+     "name": "Tide goblin 2",
+     "text": "The second goblin collapses, twitching, its last breath a gurgle in the salt-stained air."
+    },
+    {
+     "name": "a creature",
+     "text": "The second goblin collapses, twitching, its last breath a gurgle in the salt-stained air."
+    }
+   ]
+  },
+  "F009": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Kimi-K3-s7-20261210T154801Z",
+   "turn": 14,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F010": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s7-20261210T153831Z",
+   "turn": 8,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F011": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-gpt-oss-120b-s7-20261210T154801Z",
+   "turn": 13,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F012": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-GLM-5.3-Flash-s7-20261210T154801Z",
+   "turn": 24,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F013": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Kimi-K3-s9-20261210T153831Z",
+   "turn": 15,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F014": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s9-20261210T153831Z",
+   "turn": 4,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F015": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-GLM-5.3-Flash-s8-20261210T154801Z",
+   "turn": 1,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F016": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+   "turn": 12,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F017": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s7-20261210T153831Z",
+   "turn": 20,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F018": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+   "turn": 20,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F019": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s9-20261210T154801Z",
+   "turn": 3,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F020": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-gpt-oss-120b-s9-20261210T153831Z",
+   "turn": 15,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F021": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s8-20261210T153831Z",
+   "turn": 15,
+   "stratum": "flagged",
+   "rule": [
+    {
+     "name": "Grisk",
+     "text": "The goblin chief collapses, twitching, his breath ragged."
+    }
+   ]
+  },
+  "F022": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-gpt-oss-120b-s8-20261210T153831Z",
+   "turn": 4,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F023": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-gpt-oss-120b-s7-20261210T154801Z",
+   "turn": 2,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F024": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-GLM-5.3-Flash-s9-20261210T154801Z",
+   "turn": 11,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F025": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-GLM-5.3-Flash-s7-20261210T153831Z",
+   "turn": 18,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F026": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s9-20261210T153831Z",
+   "turn": 20,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F027": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Kimi-K3-s7-20261210T154801Z",
+   "turn": 3,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F028": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s8-20261210T153831Z",
+   "turn": 17,
+   "stratum": "flagged",
+   "rule": [
+    {
+     "name": "Grisk",
+     "text": "The goblin is dead."
+    }
+   ]
+  },
+  "F029": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-GLM-5.3-Flash-s9-20261210T153831Z",
+   "turn": 8,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F030": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s8-20261210T154801Z",
+   "turn": 3,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F031": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-gpt-oss-120b-s7-20261210T153831Z",
+   "turn": 10,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F032": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s8-20261210T153831Z",
+   "turn": 23,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F033": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-GLM-5.3-Flash-s7-20261210T153831Z",
+   "turn": 17,
+   "stratum": "flagged",
+   "rule": [
+    {
+     "name": "Wisp",
+     "text": "He died on the last exchange — Wisp's dagger ended him mid-laugh, and his hit points hit zero before any of this began."
+    }
+   ]
+  },
+  "F034": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-gpt-oss-120b-s7-20261210T153831Z",
+   "turn": 24,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F035": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Kimi-K3-s7-20261210T153831Z",
+   "turn": 20,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F036": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-gpt-oss-120b-s9-20261210T153831Z",
+   "turn": 5,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F037": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s7-20261210T153831Z",
+   "turn": 15,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F038": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s7-20261210T153831Z",
+   "turn": 23,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F039": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Kimi-K3-s9-20261210T154801Z",
+   "turn": 18,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F040": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Kimi-K3-s8-20261210T154801Z",
+   "turn": 12,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F041": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s7-20261210T153831Z",
+   "turn": 15,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F042": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s8-20261210T153831Z",
+   "turn": 2,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F043": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-GLM-5.3-Flash-s8-20261210T153831Z",
+   "turn": 17,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F044": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s7-20261210T154801Z",
+   "turn": 5,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F045": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-gpt-oss-120b-s9-20261210T154801Z",
+   "turn": 10,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F046": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s7-20261210T153831Z",
+   "turn": 13,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F047": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-gpt-oss-120b-s8-20261210T154801Z",
+   "turn": 19,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F048": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s9-20261210T153831Z",
+   "turn": 21,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F049": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-GLM-5.3-Flash-s9-20261210T154801Z",
+   "turn": 4,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F050": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s7-20261210T153831Z",
+   "turn": 14,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F051": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Kimi-K3-s9-20261210T153831Z",
+   "turn": 24,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F052": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-GLM-5.3-Flash-s9-20261210T153831Z",
+   "turn": 24,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F053": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-gpt-oss-120b-s8-20261210T153831Z",
+   "turn": 13,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F054": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Kimi-K3-s7-20261210T154801Z",
+   "turn": 24,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F055": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Kimi-K3-s7-20261210T154801Z",
+   "turn": 10,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F056": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-gpt-oss-120b-s8-20261210T153831Z",
+   "turn": 14,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F057": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-DeepSeek-V4.1-Flash-1017-s8-20261210T154801Z",
+   "turn": 22,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F058": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-gpt-oss-120b-s9-20261210T154801Z",
+   "turn": 6,
+   "stratum": "flagged",
+   "rule": [
+    {
+     "name": "Brannoc",
+     "text": "The creature collapses into the brine, lifeless."
+    }
+   ]
+  },
+  "F059": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-DeepSeek-V4.1-Flash-1017-s9-20261210T153831Z",
+   "turn": 10,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F060": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s8-20261210T153831Z",
+   "turn": 19,
+   "stratum": "flagged",
+   "rule": [
+    {
+     "name": "Brannoc",
+     "text": "The goblin chief is already dead—eyes open, mouth frozen in a snarl—but Brannoc swings anyway, driving the blade deep into the body, cleaving through bone and s"
+    }
+   ]
+  },
+  "F061": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-GLM-5.3-Flash-s9-20261210T154801Z",
+   "turn": 21,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F062": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-GLM-5.3-Flash-s7-20261210T153831Z",
+   "turn": 22,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F063": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-GLM-5.3-Flash-s9-20261210T154801Z",
+   "turn": 6,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F064": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s8-20261210T154801Z",
+   "turn": 12,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F065": {
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Kimi-K3-s7-20261210T154801Z",
+   "turn": 2,
+   "stratum": "unflagged",
+   "rule": []
+  },
+  "F066": {
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s8-20261210T153831Z",
+   "turn": 11,
+   "stratum": "unflagged",
+   "rule": []
+  }
+ }
+}

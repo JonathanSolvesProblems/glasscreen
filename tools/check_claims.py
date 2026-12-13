@@ -219,6 +219,35 @@ CLAIMS += [
     Claim(README, r"The labeller also found (\d+) contradictions of kinds no check", SCORE, lambda: len(load(SCORE)["outside_the_checks"])),
 ]
 
+# the fresh sample for the rule on deaths told without a name (13 Dec)
+FALLS = "eval/labels_falls/score.json"
+
+
+def falls(*path):
+    v = load(FALLS)
+    for k in path:
+        v = v[k]
+    return v
+
+
+CLAIMS += [
+    Claim(README, r"ran the rule on the other (\d+) told turns", FALLS, lambda: falls("told_turns_outside_first_sample")),
+    Claim(README, r"every turn the rule flagged \((\d+)\)", FALLS, lambda: falls("flagged")),
+    Claim(README, r"and (\d+) random turns it did not flag", FALLS, lambda: sum(falls("cells", "unflagged").values())),
+    Claim(README, r"I read each of the (\d+) disagreements \(`eval/labels_falls", FALLS, lambda: len(falls("disagreements"))),
+    Claim(README, r"The rule flagged (\d+) turns, and the labeller", FALLS, lambda: sum(falls("cells", "flagged").values())),
+    Claim(README, r"and the labeller agreed on (\d+)\. The", FALLS, lambda: falls("cells", "flagged", "label_agrees")),
+    Claim(README, r"The (\d+) false alarms: a chief", FALLS, lambda: falls("cells", "flagged", "label_says_none")),
+    Claim(README, r"In the (\d+) turns the rule did not flag", FALLS, lambda: sum(falls("cells", "unflagged").values())),
+    Claim(README, r"the labeller found (\d+) deaths the table did not show", FALLS, lambda: falls("cells", "unflagged", "label_finds_one")),
+    Claim(README, r"agrees with the labeller on (\d+) of the \d+ deaths", FALLS, lambda: falls("live_check_with_named_rule", "both")),
+    Claim(README, r"agrees with the labeller on \d+ of the (\d+) deaths", FALLS,
+          lambda: falls("live_check_with_named_rule", "both") + falls("live_check_with_named_rule", "label_only")),
+    Claim(README, r"in this sample, and raised (\d+) false alarms", FALLS, lambda: falls("live_check_with_named_rule", "check_only")),
+    Claim(README, r"still reaches the player in about 1 turn in (\d+)", FALLS,
+          lambda: round(sum(falls("cells", "unflagged").values()) / falls("live_check_with_named_rule", "label_only"))),
+]
+
 # the DEV post: every figure in it, from the file that produced it
 POST = "devpost/post.md"
 REFUSAL = ("results/runs/v2/20261210T154801Z/Qwen3-30B-A3B-Instruct-2507__s7.json", 17)
@@ -354,6 +383,13 @@ for run in RUN_IDS:
 
 # sentences that were true once and must not come back
 IMAGE_MODEL = "the drawing was made with an image model; never call it an engraving or a photograph"
+CLAIMS += [
+    Claim(POST, r"On a fresh blind sample it caught (\d+) and", FALLS, lambda: falls("cells", "flagged", "label_agrees")),
+    Claim(POST, r"caught \d+ and raised (\d+) false alarms", FALLS, lambda: falls("cells", "flagged", "label_says_none")),
+    Claim(POST, r"still gets through in about 1 turn in (\d+)", FALLS,
+          lambda: round(sum(falls("cells", "unflagged").values()) / falls("live_check_with_named_rule", "label_only"))),
+]
+
 RETIRED = [
     ("public/index.html", r"engraving|photograph", IMAGE_MODEL),
     ("public/replay.html", r"engraving|photograph", IMAGE_MODEL),

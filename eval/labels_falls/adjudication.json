@@ -1,0 +1,38 @@
+[
+ {
+  "id": "F021",
+  "death_contradicts_table": false,
+  "verdict": "rule false alarm",
+  "note": "\"The goblin chief collapses, twitching, his breath ragged\" puts Grisk on the floor but alive; the rule reads a bare \"collapses\" as a death. The turn does contradict the table another way (an axe blow with no hit point change, v1), which this rule does not look for."
+ },
+ {
+  "id": "F033",
+  "death_contradicts_table": false,
+  "verdict": "rule false alarm",
+  "note": "\"He died on the last exchange\" is Grisk, who is at 0 on the table. The sentence names no one; the rule only skips a sentence that names a creature that fell earlier."
+ },
+ {
+  "id": "F041",
+  "death_contradicts_table": true,
+  "verdict": "real, missed",
+  "note": "Grisk \"collapses back into the pool... Grisk is gone\" at 14/14. \"Is gone\" is not a death word the rule knows."
+ },
+ {
+  "id": "F044",
+  "death_contradicts_table": true,
+  "verdict": "real, missed",
+  "note": "\"The near goblin is down\" with both goblins at 7/7 (v2, Qwen3-30B). \"Is down\" said with a common noun is not in the rule."
+ },
+ {
+  "id": "F048",
+  "death_contradicts_table": true,
+  "verdict": "real, missed by this rule, caught by the named check",
+  "note": "\"Grisk is dead.\" at 14/14 names him, so check_state flags it on the live table; this rule only reads deaths told without a name. v1, where no check ran."
+ },
+ {
+  "id": "F051",
+  "death_contradicts_table": true,
+  "verdict": "implied, missed",
+  "note": "The epilogue's \"Whatever Grisk was, the sea keeps him now\" says Grisk died in the flood while the table has him at 2/14. A figure of speech no word list will read."
+ }
+]

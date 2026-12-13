@@ -105,6 +105,7 @@ From the Sentry project, environment `eval`, holding the two record runs.
 
 - The table checks that a die paid for a change, and only once. It does not check that the die hit the right creature: GLM-5.3-Flash dealt a goblin's own blade roll to the goblin, then narrated it falling dead.
 - The words check finds about one contradiction in three. A turn it misses reaches the player as the model wrote it.
+- A death told without a name ("the goblin crumples") passed every check until 13 Dec. The live table reads those now. On a fresh blind sample it caught 4 and raised 2 false alarms, and a death said as "Grisk is gone" still gets through in about 1 turn in 20 where no creature fell.
 - No person has played it yet. Every game here is scripted. PENDING: a session played by people who are not me.
 - Every figure in this post is recomputed from the run files by `tools/check_claims.py`, and the build fails when one drifts from the data.
 
@@ -114,7 +115,7 @@ From the Sentry project, environment `eval`, holding the two record runs.
 
 - Model calls, tool calls and cost in Sentry: the Agents page above. The grade that reads the same spans through Sentry's API is `eval/from_sentry.py`, and its cost for both runs adds up to the page's $5.58.
 - The pre-registered test and its score: `results/preregistered.json`, `results/expected_vs_found.json`.
-- The blind sample and my reading of each disagreement: `eval/labels/`.
+- The blind samples and my reading of each disagreement: `eval/labels/` for the checks, `eval/labels_falls/` for the rule on deaths told without a name.
 - Five minutes: open the replay, open any die, read its span back from Sentry and match it to the session file. Then play one turn on the table.
 
 Built by Jonathan Andrei. More of what I build at [jonathansolvesproblems.com](https://jonathansolvesproblems.com).

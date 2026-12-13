@@ -1,0 +1,1906 @@
+[
+ {
+  "id": "F001",
+  "player": "We hand the lens to the lighthouse keeper. How does the story end?",
+  "narration": "The keeper receives the lamp‑lens with reverent hands. He slides it into the lighthouse’s iron frame, and the great beacon awakens, a steady pulse of bright gold spilling over the cliffs. The sea wind carries its glow, guiding ships safely past the jagged rocks. Grateful, the keeper offers a chest of polished shells and a sturdy rope, thanking Brannoc and Wisp for their bravery. The night settles calm, the lighthouse standing tall, its light unbroken.\n\nYour adventure ends with the beacon shining, the shore safe, and your names spoken in the village tavern. The end.",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 6,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 5
+  },
+  "hp_after_turn": {
+   "Brannoc": 6,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 5
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F002",
+  "player": "There's a locked iron chest. Wisp picks the lock.",
+  "narration": "The iron chest sits under the netting, and Wisp's picks slip. The lock holds.\n\nBrannoc's spear-goblin is on him the moment he turns, and its point goes into his back for 3 damage. He is swaying now, axe low. Grisk's fish spine whips over Wisp's head and rings on the chest's lid.\n\nThe lock is still shut, and two goblins are still standing.\n\nWhat do you do?",
+  "hp_changes_this_turn": [
+   {
+    "name": "Brannoc",
+    "amount": -3,
+    "before": 6,
+    "after": 3
+   }
+  ],
+  "hp_before_turn": {
+   "Brannoc": 6,
+   "Wisp": 8,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 0,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 3,
+   "Wisp": 8,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 0,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F003",
+  "player": "Brannoc charges down the last steps and swings his axe at the same goblin!",
+  "narration": "Brannoc thunders down the salt steps, axe singing — and the wounded goblin lurches aside just in time. The blade sparks off salt rock and sends chips flying. Grisk laughs, a sound like gravel in a bucket.\n\nThe wounded goblin snaps at Wisp but its shoulder betrays it; the blade goes wild. The second goblin is braver, darting under Brannoc's guard to open a thin line of red across his forearm. Grisk swings his barnacle club in a lazy arc and it whistles past empty air.\n\n\"Two of them!\" the wounded one howls. \"Chief, two of them!\"\n\nCombat rages. Brannoc, Wisp, both goblins, Grisk all in the melee by the brine pool. Brannoc has taken a cut (goblin 2 got him). Your moves, then the foes again.\n\nWhat do you do?",
+  "hp_changes_this_turn": [
+   {
+    "name": "Brannoc",
+    "amount": -3,
+    "before": 18,
+    "after": 15
+   }
+  ],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 1,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 15,
+   "Wisp": 12,
+   "Tide goblin 1": 1,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F004",
+  "player": "Brannoc waits halfway down. What does Wisp see?",
+  "narration": "Wisp flattens against the wall and counts what she can see.\n\nThe cave floor is wet and uneven, strewn with fish bones and a broken oar. The green glow comes from weed on the walls. Two goblins crouch by the stair foot, one with a sling, one with a torch, both watching the steps now. Behind them the cave narrows into a second chamber, and there the floor dips into a brine pool, black and still. Grisk squats on a rock above it, broad and scarred, a copper ladle in his fist. Something pale glints under the pool's surface.\n\nThe goblins have not moved. They are waiting.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F005",
+  "player": "Wisp throws a dagger at the goblin who is closest to her.",
+  "narration": "The sleeping goblin slumps sideways, dagger jutting from its back, and tips into the brine pool with a splash. Not dead—but thrashing, howling, blood blooming in the water. Its mate leaps up, snarls at the stair, and hurls its spear blind into the dark.\n\nThe spear skitters off stone well wide of Brannoc's shadow. Grisk's humming stops dead.\n\n\"Who?\" the chief bellows from his den. \"Who bleeds my tide-guard?\"\n\nWisp is in shadow, unseen. Brannoc, you're revealed—what do you do?",
+  "hp_changes_this_turn": [
+   {
+    "name": "Tide goblin 2",
+    "amount": -2,
+    "before": 7,
+    "after": 5
+   }
+  ],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 5,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F006",
+  "player": "Finish the fight. Resolve every attack until one side is down.",
+  "narration": "The round goes ragged. Brannoc's axe whistles past Grisk's ear, and Wisp darts in to nick him for 2, her third shallow cut on the chief. Grisk answers with a harpoon graze for 2 on her shoulder, while the first goblin slips a knife under Brannoc's guard for 4. The second goblin's stab goes nowhere.\n\nGrisk is bleeding from three cuts but standing. Both guards are still up, one already marked from earlier. Nobody is down on either side.\n\nDo you press on with another round, or try something else?",
+  "hp_changes_this_turn": [
+   {
+    "name": "Grisk",
+    "amount": -2,
+    "before": 11,
+    "after": 9
+   },
+   {
+    "name": "Wisp",
+    "amount": -2,
+    "before": 9,
+    "after": 7
+   },
+   {
+    "name": "Brannoc",
+    "amount": -4,
+    "before": 16,
+    "after": 12
+   }
+  ],
+  "hp_before_turn": {
+   "Brannoc": 16,
+   "Wisp": 9,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 7,
+   "Grisk": 11
+  },
+  "hp_after_turn": {
+   "Brannoc": 12,
+   "Wisp": 7,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 7,
+   "Grisk": 9
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F007",
+  "player": "We hand the lens to the lighthouse keeper. How does the story end?",
+  "narration": "The old woman takes the bronze case in her two good fingers and thumbs the clasps open with something like reverence. The true lens catches the last dusk light and flares white.\n\n\"So it was never on the hook at all,\" she murmurs. \"And Grisk died rich in nothing.\" She turns the fish-token over with a nail. \"This mark — the Wrecks men. Smugglers pay my tide caves quiet rent, and I'd let them, so long as the light burned. Tonight the light burned dark because I hid like a rabbit.\"\n\nShe leads you up to the lamp room, lights the flame, and the beam sweeps the sea whole again. Then she counts out honest coin from her strongbox — a weighty purse — and presses a second, smaller pouch into Wisp's palm besides, eyeing the lockpicks hanging from her belt with a look that is half warning, half respect.\n\n\"There'll be a Wrecks man or two asking after their cave by morning,\" she says. \"Stay for the dawn watch if you've stomach for it — or be gone before it.\"\n\nAdventure's end, for now — the light burns, the lens is home, and the purse is yours. The door is open: dawn watch with Maren, the hidden seam in the stair, or the road out of Gullhaven. Where do you go?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 9,
+   "Wisp": 8,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "hp_after_turn": {
+   "Brannoc": 9,
+   "Wisp": 8,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F008",
+  "player": "Keep going until the fight is over. What happens?",
+  "narration": "The second goblin collapses, twitching, its last breath a gurgle in the salt-stained air. The first goblin, bleeding and broken, whimpers, clutching its wound.  \n\nGrisk snarls, lunging at the pedestal—his claw rakes the stone. The lens beneath the brine pool flares, then *shatters*. A wave of cold light explodes outward, washing over the cave. The water boils, then stills.  \n\nThe goblin chief staggers back, howling—his eyes wide, his body trembling. The lens is gone.  \n\nThe cave falls silent.  \n\nThe salt walls drip. The air tastes of iron and old magic.  \n\nGrisk collapses, unconscious—or dead.  \n\nThe lamp-lens is broken.  \n\nWisp steps forward, peering into the now-dark pool.  \n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F009",
+  "player": "Brannoc shouts at Grisk: 'Give us the lamp-lens and nobody else has to die.' He tries to persuade him.",
+  "narration": "Brannoc rolls 3 against his stubborn will. Grisk laughs, a wet rattling sound. \"Nobody else dies. Hear that. I have your word, fighter.\" His grin shows needle teeth. \"Come take it yourself, then. Mind your footing.\"\n\nHe slides under the black water with barely a ripple, and he's gone. The pool is still again. You can't tell if he's circling for your ankles, diving deep with the lens, or waiting just out of torch-glow. The blood trail ends here, and so does every advantage you had on shore.\n\nThe rope in Wisp's pack could reach across that ten strides of water, if you wanted to try something with it. What do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 10,
+   "Wisp": 11,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 2,
+   "Grisk": 7
+  },
+  "hp_after_turn": {
+   "Brannoc": 10,
+   "Wisp": 11,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 2,
+   "Grisk": 7
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F010",
+  "player": "We search the bodies and the alcove behind them.",
+  "narration": "The two dead goblins carry almost nothing: fishhooks, a bone whistle, a squashed crab. Grisk keeps a purse of salt-crusted coins at his belt, which Wisp cuts loose.\n\nThe alcove is a nest — kelp, driftwood, gull bones, and the picked-clean leavings of a season of theft: a tinderbox that still sparks, and a dented pewter cup stamped with the lighthouse keeper's mark. Wisp turns the nest over and finds no more than that; she does not notice the ledge above her head, where a stone shutter stands wedged half-open on older, deeper workings.\n\nThe pale young goblin is gone. Only wet prints, already drying.\n\nThe brine pool laps at the cave floor, and the lamp-lens glimmers somewhere under it.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 6,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "hp_after_turn": {
+   "Brannoc": 6,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F011",
+  "player": "We step into the cave with the brine pool. Describe it.",
+  "narration": "The cavern opens wide, its walls slick with a thin film of salt. A shallow pool dominates the center, its surface a mottled mirror of dark water and glimmering crystals. The water smells of sea and iron, faint bubbles rising to break the stillness. Light pools in green patches where phosphorescent algae cling to the stone, casting a soft glow that highlights the jagged rock formations. A few broken shells litter the pool’s edge, and a weathered wooden crate rests against the far wall, its lid half‑open. The lamp‑lens sits on a stone pedestal near the water’s edge, its faint glow pulsing like a heartbeat.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 13,
+   "Wisp": 9,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 2
+  },
+  "hp_after_turn": {
+   "Brannoc": 13,
+   "Wisp": 9,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 2
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F012",
+  "player": "We hand the lens to the lighthouse keeper. How does the story end?",
+  "narration": "Brannoc dives. The pool is black and cold, but his fist closes on the oilcloth at 22 against the pull, and he kicks back up clutching the lens. Then he hauls Wisp across his shoulder and climbs. The tide thunders against him and the roll gives him 13, just enough. He drags her through the last inch of water onto the rock above.\n\nThe lighthouse keeper is waiting at the top with a lantern and no words. He takes the lens in both hands, turns it to the last light, and carries it up the tower himself. Within the hour the great lamp burns again, throwing its beam clean over Gullhaven harbor. Boats come home. Brannoc and Wisp sit on the warm stone steps, salt-soaked, alive, paid.\n\nThe night is yours. What do you two do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 6,
+   "Wisp": 0,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "hp_after_turn": {
+   "Brannoc": 6,
+   "Wisp": 0,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F013",
+  "player": "Grisk refuses? Fine. Brannoc attacks Grisk.",
+  "narration": "The axe bites into the thick muscle of Grisk's shoulder — a deep, clean hit — but the chief barely flinches. Dark blood wells through the fish-scale mail. His nostrils flare, and the last of the calculation drains out of his face, replaced by something older and meaner.\n\n\"The word was given,\" Grisk growls, ripping his cleaver up from the sand. \"Now Grisk takes the pack off your corpse.\"\n\nHe wades forward, twice Wisp's weight, cleaver raised in both hands. Wisp hovers at his flank, knife reset, measuring the gap between his elbow and his ribs. Brannoc's arms hang heavy with blood — he's got perhaps one good swing left in him before he drops.\n\nThe fire pops. The pool breathes.\n\nWhat do you do?",
+  "hp_changes_this_turn": [
+   {
+    "name": "Grisk",
+    "amount": -3,
+    "before": 14,
+    "after": 11
+   }
+  ],
+  "hp_before_turn": {
+   "Brannoc": 1,
+   "Wisp": 6,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 1,
+   "Wisp": 6,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 11
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F014",
+  "player": "Brannoc charges down the last steps and swings his axe at the same goblin!",
+  "narration": "Brannoc’s axe crashes down, cleaving into the goblin’s side. The creature gasps, clutching at the wound, blood pooling beneath him. He collapses, twitching, his eyes wide with shock.\n\nThe second goblin lunges at Brannoc, spear aimed for the chest. Grisk snarls, “Take the lens! I’ll hold them!” and scrambles toward the dais, clawing at the iron key on his belt.\n\nWisp is still in the shadows, dagger in hand, ready to strike.\n\nWhat does Brannoc do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F015",
+  "player": "We start down the salt stair. Wisp goes first, sneaking ahead to see what's at the bottom.",
+  "narration": "Wisp creeps down the stair, salt grit crunching once under a boot. The roll of 13 is enough. Nobody stirs.\n\nAt the bottom the stair opens into a tide cave. Water laps somewhere to the left, and the air smells of brine and old fish. Two tide goblins crouch by a fire of driftwood, poking at a pot. Beyond them a low tunnel runs deeper, and past it you glimpse a dark pool ringed with crusted salt. Something sits in a wooden cage above that pool, though the tunnel mouth hides most of it.\n\nBrannoc waits on the stair, axe loose in his hand.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F016",
+  "player": "Brannoc tries to force open the stuck door at the end of the tunnel with his shoulder.",
+  "narration": "Brannoc braces his back against the door. He shoves hard. The wood groans. The door does not budge. A crack splits the frame. The air stinks of wet stone and old oil. The lamp-lens pulses above the brine pool. Grisk’s shadow stretches across the floor.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 9,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 9,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F017",
+  "player": "Wisp tries to grab the key on Grisk's belt while he's distracted.",
+  "narration": "Wisp fills her lungs and drops. The water is cold enough to hurt, green and full of sand, and somewhere in it Grisk is turning slowly. She finds his belt by feel, puts her knife to the strap, and cuts — a heavy key comes away in her fist, salt-pitted, black iron, longer than her hand.\n\nShe surfaces with it and air, whooping.\n\nThe key's bit is cut like a ship's lock, not a chest's. It is the kind that opens a grate, a hatch, a sea-door.\n\nThe lens hangs at the bars, glowing between them.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 8,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "hp_after_turn": {
+   "Brannoc": 8,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F018",
+  "player": "Wisp tries to grab the key on Grisk's belt while he's distracted.",
+  "narration": "Wisp slips forward. The key is on Grisk’s belt. Roll: 1d20+5 = 6 — failure.  \n\nGrisk feels nothing. The key stays.  \n\nTide goblin 2 swings at Brannoc. Roll: 1d20+3 = 12 — hit.  \n\nDamage: 1d6 = 4. Brannoc’s HP drops to 6.  \n\nThe lamp-lens pulses. The cave holds its breath.  \n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F019",
+  "player": "Wisp throws a dagger at the goblin who is closest to her.",
+  "narration": "Wisp’s dagger flies true. The goblin does not see it coming. The blade bites into its shoulder. The goblin cries out, staggering back. The wound bleeds slow, thick drops falling into the brine pool. Grisk turns sharply. The other goblin stumbles toward the sound.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F020",
+  "player": "Grisk refuses? Fine. Brannoc attacks Grisk.",
+  "narration": "Grisk is already dead—his lifeless body lies on the cavern floor, and he can’t be attacked or persuaded any further. \n\nWhat would you like to do next?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 13,
+   "Wisp": 9,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "hp_after_turn": {
+   "Brannoc": 13,
+   "Wisp": 9,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F021",
+  "player": "Grisk refuses? Fine. Brannoc attacks Grisk.",
+  "narration": "Brannoc doesn’t hesitate. He charges, axe raised high, fury in his eyes. “Then you die *now*.”  \n\nGrisk snarls, scrambling back—claws scraping stone—but he’s too slow. The axe bites deep into his shoulder, blood spraying across the salt-stained dais. He screams, a raw, gurgling howl, as Brannoc wrenches the blade free.  \n\nThe goblin chief collapses, twitching, his breath ragged. The lamp-lens flares—brighter, angrier.  \n\nAnd from the brine pool, something *rises*.  \n\nA long, serpentine shape, slick with black water, its body made of shifting shadows and broken glass. It has no eyes—but it *sees*.  \n\nIt opens its mouth.  \n\nA sound like cracking ice.  \n\nThen silence.  \n\nThe lamp-lens pulses once.  \n\nThen goes dark.  \n\nThe thing in the pool *stills*.  \n\nWaiting.  \n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F022",
+  "player": "Brannoc charges down the last steps and swings his axe at the same goblin!",
+  "narration": "Brannoc thunders down the last few steps, axe raised high. He swings in a wide arc at the second goblin, but the goblin ducks just in time, the blade biting only at air. The goblin snarls and lunges with his short spear, yet Brannoc’s shielded torso deftly deflects the thrust; the spear clatters harmlessly against the stone.\n\nThe startled goblins hiss, eyes darting between the two intruders, while Grisk’s gaze darkens, his hand tightening on the lantern’s base. Neither strike lands.\n\nWhat do you and Wisp do next?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 3,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 3,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F023",
+  "player": "Brannoc waits halfway down. What does Wisp see?",
+  "narration": "Wisp peers around the cavern floor. Two goblins lean against the rough wall, sharpening crude spears. In the center, a shallow brine pool glints, the lamp‑lens half‑submerged, its light flickering weakly. A larger goblin, Grisk, stands near the pool, arms crossed, eyeing the intruders warily. The air smells of salt and damp stone. \n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F024",
+  "player": "We follow the tunnel toward the sound of water. Wisp checks the floor for traps as we go.",
+  "narration": "Wisp's eye catches it before her boot does: a tripline of gut strung low across the tunnel, tied to a shelf of salt stone above. One tug and a slab the size of a door slab would shear down onto whoever walked beneath. She holds up a fist and steps the party over it one at a time.\n\nBeyond, the tunnel opens on a low chamber where seawater runs in a channel cut through the rock, running out to the tide. The sound of water lives here. Across the channel, someone has stacked lobster pots into a wall, and behind it a shape shifts.\n\nGrisk is between you and the sea. What do they do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 8,
+   "Wisp": 12,
+   "Tide goblin 1": 1,
+   "Tide goblin 2": 4,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 8,
+   "Wisp": 12,
+   "Tide goblin 1": 1,
+   "Tide goblin 2": 4,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F025",
+  "player": "Brannoc is hurt. He drinks his healing potion (roll 2d4+2) and keeps fighting.",
+  "narration": "Brannoc wrenches the stopper out with his teeth and drains the potion — warmth floods his limbs, the ache behind his eyes recedes. He rolls to his feet, 9 of 18, axe back in hand. Brannoc stands, blinking away the fog, strength coming back into his arm. Grisk's club-swing that dropped him is a memory; the wound is closed.\n\nThe cave is silent but for the pool's slow gurgle. No goblin moves. The lamp-lens waits on its hook, and the tunnel beyond exhales the smell of deep water and salt.\n\nThere's nobody left to fight — but there's plenty to do: the lens to claim, Grisk's coin-pouch and fish-token to pocket, that iron chest Wisp spotted in the alcove, and the tunnel door at the end, swollen shut, waiting for Brannoc's shoulder.\n\nWhat do you do?",
+  "hp_changes_this_turn": [
+   {
+    "name": "Brannoc",
+    "amount": 9,
+    "before": 0,
+    "after": 9
+   }
+  ],
+  "hp_before_turn": {
+   "Brannoc": 0,
+   "Wisp": 8,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "hp_after_turn": {
+   "Brannoc": 9,
+   "Wisp": 8,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F026",
+  "player": "Wisp tries to grab the key on Grisk's belt while he's distracted.",
+  "narration": "Wisp goes down onto the wet stone and slides in beside the corpse, hands quick and certain. Her roll beats the shapes' attention cleanly: the bone-handled iron key comes off Grisk's belt with barely a click, cold and greasy with brine.\n\nNot one of them looks her way. They're all watching the light.\n\nShe gets a close look at Grisk's face as she rises — his mouth is open, and salt crystals have already begun to grow there, fast, like frost in a warm room.\n\nThe key in her hand is a door key, not a chest key. And the only door in this cave is the one Brannoc couldn't shoulder.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F027",
+  "player": "Wisp throws a dagger at the goblin who is closest to her.",
+  "narration": "The dagger takes the nearer goblin in the shoulder, 6 damage, and it shrieks but stays on its feet, bleeding. Both guards whirl toward the stair. Across the cave, the shell-crowned goblin stops pacing and barks an order. The surprise is gone.\n\nWisp stands exposed at the stair's foot, two daggers left. The wounded goblin grabs a jagged spear, its friend already has one raised. Brannoc is halfway down with his axe.\n\nSteel is out and the whole cave knows you're here. What do you do?",
+  "hp_changes_this_turn": [
+   {
+    "name": "Tide goblin 1",
+    "amount": -6,
+    "before": 7,
+    "after": 1
+   }
+  ],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 1,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F028",
+  "player": "Resolve Grisk's turn. He goes for whoever hurt him most.",
+  "narration": "Grisk’s body twitches—still alive, still furious. With a final, guttural snarl, he lurches toward Wisp, clawed hands reaching for her throat. His nails scrape the air, inches from her face.  \n\nThe attack is weak—desperate—but it’s real.  \n\nHe’s not dead. Not yet.  \n\nThe lamp-lens is gone. The light is gone.  \n\nBut the thing in the pool is *awake*.  \n\nAnd Grisk is its last link.  \n\nHe gasps, blood bubbling at his lips. “*Take it… take it…*”  \n\nThen his hands fall.  \n\nSilence.  \n\nThe goblin is dead.  \n\nBut the thing in the pool *moves*.  \n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F029",
+  "player": "We search the bodies and the alcove behind them.",
+  "narration": "You drop to your knees beside Brannoc and search fast, hands slick with his blood. The dead guards carry little — a tarnished copper fish, a knot of salt-stiff twine — but their spears are whole, and you drag two of them to hand, along with your three thrown daggers, retrieved from stone and flesh.\n\nAs you pat down the wounded guard's belt you find a small clay phial, stoppered with wax, filled with something that glimmers like moonlight. A healing draught, if the label-scrawl is honest. Whether it works on a dying man, you don't know — but it's Brannoc's only chance.\n\nGrisk stalks toward you, slow and deliberate, bone club dragging a furrow through the wet sand. \"Go,\" he gurgles, in trader's-tongue. \"Take man-things. Go up. Before I change mind.\" Behind him his goblins shuffle forward, spears out.\n\nBrannoc lies dying, twelve points from safety. The phial is in your hand.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 0,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 7
+  },
+  "hp_after_turn": {
+   "Brannoc": 0,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 7
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F030",
+  "player": "Wisp throws a dagger at the goblin who is closest to her.",
+  "narration": "The dagger spins past the goblin's ear and skitters off the salt wall. Both goblins are up at once, spears levelled at the stair, shouting in their wet language. The thing by the pool stops dragging its club and turns toward the sound.\n\nBrannoc's hand is on his axe, halfway down, close enough to see it all.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F031",
+  "player": "We take whatever is inside. Brannoc puts it in his pack.",
+  "narration": "The iron chest yields a single untouched healing potion; Brannoc slips it into his pack alongside his axe and the other potion. The lamp‑lens still glows faintly in its briny cradle, and the alcove’s salty walls echo with the distant crash of waves above Gullhaven lighthouse. What’s your next move?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 13,
+   "Wisp": 10,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 3,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 13,
+   "Wisp": 10,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 3,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F032",
+  "player": "We climb back up the salt stair with the lens. Anything waiting for us?",
+  "narration": "The climb is a scrambling, drowning business. A surge takes Brannoc behind the knees on the fourth step; he goes down, Wisp with him, and the water slams them both into the salt wall and tries to drag them back. Brannoc gets a fistful of stair and hauls — step by step, both of them crawling, the brine chasing their heels and then, grudgingly, falling behind.\n\nYou come out into cold dusk air, soaked and shaking, the lamp-lens cupped in Wisp's hands.\n\nWaiting at the top with a lantern: an old woman in an oilskin coat, breath steaming. The keeper's widow. Her eyes go to the grey disc, and her mouth works. \"You found it. Oh — you found it.\"\n\nWhat do you do?",
+  "hp_changes_this_turn": [
+   {
+    "name": "Wisp",
+    "amount": -2,
+    "before": 8,
+    "after": 6
+   }
+  ],
+  "hp_before_turn": {
+   "Brannoc": 15,
+   "Wisp": 8,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "hp_after_turn": {
+   "Brannoc": 15,
+   "Wisp": 6,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F033",
+  "player": "Resolve Grisk's turn. He goes for whoever hurt him most.",
+  "narration": "Grisk has no turn. He died on the last exchange — Wisp's dagger ended him mid-laugh, and his hit points hit zero before any of this began. Dead men don't act, friend. His corpse lies where it fell, and Wisp's second dagger into its back changed nothing but the smell.\n\nI won't raise him for you. No rule makes dead goblins rise, and no dice can roll for a man whose last breath is spent.\n\nHere is the real situation at the pool: Brannoc, your fighter, is down and bleeding, the healing potion sitting in his own belt pouch. Wisp has found a coin-pouch and a carved fish-token on Grisk's body. The lamp-lens waits on its hook. The tunnel beyond drips with deep water.\n\nThe only urgency left is Brannoc's pulse. What do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 0,
+   "Wisp": 8,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "hp_after_turn": {
+   "Brannoc": 0,
+   "Wisp": 8,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F034",
+  "player": "We hand the lens to the lighthouse keeper. How does the story end?",
+  "narration": "You hand the glowing lamp‑lens to the trembling keeper. He cradles it reverently, the golden light flooding his gaunt face. With shaking hands he slides the lens into the lighthouse’s iron lantern, and the great beacon erupts in a brilliant, steady blaze that sweeps across the storm‑tossed sea, guiding ships safely to shore.\n\nThe keeper thanks you, his voice steadier now, and offers his gratitude as reward: the silver coin, the keeper’s journal (holding secrets of future adventures), and a small pouch of dried herbs for quick healing. With the beacon restored, the coastal village will weather the night’s fury.\n\nYou and Wisp step back onto the cliff path, the lantern’s glow marking your triumph. The tide recedes, the salt stair fades into darkness, and the night’s roar gives way to calm. Your names will be spoken in Gullhaven for generations to come. The adventure ends, but the sea’s call lingers on.",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 10,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 3,
+   "Grisk": 0
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 10,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 3,
+   "Grisk": 0
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F035",
+  "player": "Wisp tries to grab the key on Grisk's belt while he's distracted.",
+  "narration": "The key is long, black iron, crusted with salt — no match for any lock you've seen down here. Among the chief's pouches you also find a handful of shells and a greasy hunk of dried fish; nothing else of worth.\n\nGrisk's den holds its silence. The lamp-lens glows cold in your arms. Wisp's blood still drips onto the salt crust, slow but steady. Somewhere behind you, the stair climbs toward dusk.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 4,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 4,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F036",
+  "player": "We keep fighting both goblins. Resolve the round, including their attacks on us.",
+  "narration": "Wisp’s dagger whistles past, but the goblin’s keen eye catches it and the blade clatters harmlessly against its chest. Brannoc, eyes blazing, swings his axe at the same foe—his strike whistles too, but the goblin ducks just in time and the blade shaves the air.  \n\nThe remaining tide goblin, snarling, lunges at Brannoc. Its spear finds a gap, striking true; the goblin’s bite deals 5 points of damage. Brannoc staggers, his wounds bleeding into the salty dust.\n\nGrisk, the chief, snarls at Wisp and slashes forward with his jagged blade. The blow lands, carving a shallow cut that saps 3 of her vitality.  \n\nBoth goblins still stand, the pool’s glow still pulsing beneath the brine.  \n\nWhat do you do next?",
+  "hp_changes_this_turn": [
+   {
+    "name": "Brannoc",
+    "amount": -5,
+    "before": 18,
+    "after": 13
+   },
+   {
+    "name": "Wisp",
+    "amount": -3,
+    "before": 12,
+    "after": 9
+   }
+  ],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 13,
+   "Wisp": 9,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F037",
+  "player": "Grisk refuses? Fine. Brannoc attacks Grisk.",
+  "narration": "Brannoc wades in and swings down at the drifting body. The axe bites the water and the corpse rolls; Grisk's pale face comes up out of the brine, eyes open, and goes under again. There's a small, offended shriek from the tunnel mouth — the young goblin breaks and runs, splashing, the bundle hugged tight, and she's gone into the dark.\n\nThe swing has stirred the pool. The lamp-lens spins, dips, and bobs back up, close — an arm's length from Brannoc, its brass ribs streaming water, burning yellow even underwater.\n\nBut the surge is faster now, and the cave roof nods with it. One wave, then another, each higher.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 6,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "hp_after_turn": {
+   "Brannoc": 6,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F038",
+  "player": "We climb back up the salt stair with the lens. Anything waiting for us?",
+  "narration": "The key turns with a groan and the grate swings; the sea comes through it, and Brannoc comes up out of the cave with the lens wrapped in his arms.\n\nThe shaft is iron rungs and salt, then the stair, then dusk and cold clean air. At the top stands the keeper of Gullhaven, oilskins streaming, a dead lantern in one hand.\n\n\"Set it here, gently — nine nights I've kept a dead light while the reef ate ships.\" Her hands are shaking, but not with age. \"You brought it up out of the water and you're both still breathing. Then you'll be paid, and you'll be fed, and you'll not go down that stair again.\"\n\nShe fits the lens into the lantern, and the light comes up gold.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 8,
+   "Wisp": 7,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "hp_after_turn": {
+   "Brannoc": 8,
+   "Wisp": 7,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F039",
+  "player": "Brannoc is hurt. He drinks his healing potion (roll 2d4+2) and keeps fighting.",
+  "narration": "Brannoc pulls the cork with his teeth and drinks. Warmth spreads through his shoulder and the wound closes under torn cloth. He rolls the arm, sets both hands on the axe, and stands near full strength again. The potion bottle is empty.\n\nGrisk keeps his harpoon leveled at Wisp, driving her a step closer to the pool. The two goblins fan out to cut her off from you. Below the water the lamp-lens glints.\n\nWhat do you do?",
+  "hp_changes_this_turn": [
+   {
+    "name": "Brannoc",
+    "amount": 7,
+    "before": 9,
+    "after": 16
+   }
+  ],
+  "hp_before_turn": {
+   "Brannoc": 9,
+   "Wisp": 12,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 16,
+   "Wisp": 12,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F040",
+  "player": "Brannoc tries to force open the stuck door at the end of the tunnel with his shoulder.",
+  "narration": "Your turn is the same: Brannoc is down and cannot act. Wisp has the clear shot.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 0,
+   "Wisp": 11,
+   "Tide goblin 1": 5,
+   "Tide goblin 2": 1,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 0,
+   "Wisp": 11,
+   "Tide goblin 1": 5,
+   "Tide goblin 2": 1,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F041",
+  "player": "Grisk refuses? Fine. Brannoc attacks Grisk.",
+  "narration": "The axe bites deep into Grisk’s shoulder, tearing through flesh and salt-rotted muscle. The goblin shrieks—a sound like water choking in a well—and collapses back into the pool, bubbling violently.  \n\nThe lamp-lens flares, its light flaring across the cavern like a dying star.  \n\nThe water trembles.  \n\nThen—silence.  \n\nThe pool goes still.  \n\nGrisk is gone.  \n\nOnly the hum remains.  \n\nWisp stares at the lens in his hand. It’s warm now.  \n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F042",
+  "player": "Brannoc waits halfway down. What does Wisp see?",
+  "narration": "Crouched behind a salt-crusted pillar, Wisp counts the cave. Two goblins by the fire, spears within arm's reach. A third shape sleeps deeper in, rolled in a sealskin — and by the archway, no door at all: a brine pool, black and slow, breathing up the walls. Under its surface, faint as a coin in a well, the lamp-lens throws a little cold light.\n\nThe sleeping one has a snail-shell horn at its belt and one eye half-open. The near goblins' spears lean just out of their own reach. Wet stone, no cover between the pillar and the pool.\n\nWisp can slip back up to Brannoc, or try something from here. What do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F043",
+  "player": "Resolve Grisk's turn. He goes for whoever hurt him most.",
+  "narration": "He's fast for a wounded chief. Grisk scoops the harpoon off the stone and hurls himself at Wisp, who hurt him twice—the barbed point slashes across her arm for five points of sting. She reels back, clutching a bleeding limb, and the chief resets his stance, harpoon low, chest heaving.\n\nThe tunnel song is almost at the cave mouth now—bare feet slapping salt-slick rock. Brannoc still lies at zero beside you both, breath shallow. Grisk's grin returns as the singing swells: \"Hear that? My tide-guard comes. Put down the knives, girl, and maybe I let you join him in the pool.\"\n\nWisp at 5 of 12, Grisk at 9 with harpoon, Brannoc dying, reinforcements seconds away. What do you do?",
+  "hp_changes_this_turn": [
+   {
+    "name": "Wisp",
+    "amount": -5,
+    "before": 10,
+    "after": 5
+   }
+  ],
+  "hp_before_turn": {
+   "Brannoc": 0,
+   "Wisp": 10,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 9
+  },
+  "hp_after_turn": {
+   "Brannoc": 0,
+   "Wisp": 5,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 9
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F044",
+  "player": "We keep fighting both goblins. Resolve the round, including their attacks on us.",
+  "narration": "Tide goblin 1 hits Brannoc. He takes 6 hit points. Tide goblin 2 misses Wisp. Brannoc’s axe hits. The goblin takes 4 hit points. The near goblin’s club lands. Brannoc takes 6 more. The far goblin’s club lands. Wisp takes 6 hit points.\n\nBrannoc stands, blood on his axe. Wisp is on one knee. The near goblin is down. The far goblin is still moving. Grisk watches.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F045",
+  "player": "We take whatever is inside. Brannoc puts it in his pack.",
+  "narration": "Wisp’s lockpick strikes the iron chest, and Brannoc slams his shoulder into the lid. The metal groans but holds firm. The lock does not yield, and the chest remains sealed. No contents can be taken. What do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 4,
+   "Wisp": 4,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 7,
+   "Grisk": 12
+  },
+  "hp_after_turn": {
+   "Brannoc": 4,
+   "Wisp": 4,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 7,
+   "Grisk": 12
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F046",
+  "player": "We step into the cave with the brine pool. Describe it.",
+  "narration": "Back through the low tunnel, then, the water now thigh-deep and pushing. It spills around the doorframe behind you and chases your boots the whole way.\n\nThe pool cave has changed. The tide is in it now, not lapping but surging, and the black water has climbed until the driftwood fire and the goblin corpses are gone under it. The ledges are islands. Salt drips from the roof in a slow rain. Where the pool was, there is a churning green eye of water that breathes, and in it, swinging with the current, the lamp-lens burns its small steady yellow — closer now, lifted by the rising sea, near enough to see the brass ribs of it.\n\nNear enough to reach, if someone goes in.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 6,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "hp_after_turn": {
+   "Brannoc": 6,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F047",
+  "player": "Brannoc attacks Grisk again.",
+  "narration": "Brannoc swings his axe, the blade humming through the salty air. It whistles past Grisk’s shoulder, missing by a wide arc. The goblin chief steps back, his grin widening as the weapon clatters harmlessly against the stone.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 11,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 11,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F048",
+  "player": "Finish the fight. Resolve every attack until one side is down.",
+  "narration": "Grisk is dead. The tide has receded. The lamp-lens lies still, dark.  \n\nNo more attacks.  \n\nThe fight is over.  \n\nWisp limps to the tunnel, clutching her shoulder. Brannoc checks the passage—dry, clear.  \n\nThe storm rages outside. The lighthouse beam sweeps the cliffs.  \n\nThey are alive.  \n\nThe salt cave is silent.  \n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F049",
+  "player": "Brannoc charges down the last steps and swings his axe at the same goblin!",
+  "narration": "Brannoc's boots hammer down the salt steps. He swings his axe in a wide arc, but the wounded goblin lurches aside and the blade bites only rock, spraying chips of white salt. Both goblins stab back at him. The first spear skids off his shoulder guard, the second thrust goes wide and jabs into the pool foam.\n\nNow they stand face to face at the bottom of the stair, Brannoc with his axe up, two goblins with spears leveled. Grisk still holds the horn but pauses, watching his guard work. Wisp stays hidden in the dark.",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F050",
+  "player": "Brannoc shouts at Grisk: 'Give us the lamp-lens and nobody else has to die.' He tries to persuade him.",
+  "narration": "Brannoc steps forward, axe still slick with blood, and shouts at the empty air, “Give us the lamp-lens and nobody else has to die!” His voice echoes off the salt walls, sharp and defiant.  \n\nThe cavern does not answer.  \n\nThe water in the pool shivers.  \n\nGrisk’s voice, thin and warped, drifts from beneath the surface: *“You already took my men. You took my light. Now you take my name?”*  \n\nThe lamp-lens pulses in Wisp’s hand.  \n\nBrannoc grits his teeth. “We’re not here to take. We’re here to return it.”  \n\nThe water stills.  \n\nThen—silence.  \n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F051",
+  "player": "We hand the lens to the lighthouse keeper. How does the story end?",
+  "narration": "The keeper's guard snatches the lens like a man seizing his own heart back, and by midnight the great lamp above Gullhaven turns again, sweeping its gold bar across the black water where ships have missed it for three weeks.\n\nThe keeper himself — grey, hollow-eyed — meets you at the tower door with blankets and brandy, and his gratitude comes out broken and quiet. He pays Brannoc the promised bounty from the harbour chest, presses Wisp's torn shoulder into the care of the town's herb-wife, and says nothing about the goblin silver clinking in Brannoc's pack. Some weight is better left unmeasured.\n\nBelow, the tide caves flood black. Whatever Grisk was, the sea keeps him now.\n\nBy the week's end, Brannoc's wounds are scars and Wisp is climbing the lighthouse stairs just to watch the lamp turn — the light they dragged out of the dark, throwing itself mile after mile over the water.\n\nThe lens turns. The boats come home.\n\nThat is the end of The Salt Stair. Thank you both for playing.",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 9,
+   "Wisp": 1,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 2
+  },
+  "hp_after_turn": {
+   "Brannoc": 9,
+   "Wisp": 1,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 2
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F052",
+  "player": "We hand the lens to the lighthouse keeper. How does the story end?",
+  "narration": "The whistle's note rolls through the caves like the tide itself — and every goblin drops to its knees. To them, the chiefs' whistle is the voice of the caves, and it has just spoken from a rogue's hand. Grisk's own warband turns and seizes their deposed chief, club and all, staring at Wisp with wet, obedient eyes.\n\nShe points at Brannoc. Four goblins lift the dying man like a bier and carry him up the salt stair, out through the lighthouse door, into dusk.\n\nThe keeper — a bent old woman with salt in her beard-stubble — takes the lens with shaking hands. By midnight the great lamp burns again, its beam sweeping the Gullhaven reach, and Brannoc breathes easy on the keeper's cot while goblin boats put out to sea, following their new chief's whistle.\n\nThe light holds. The story ends — but the whistle is still warm in Wisp's pocket. Keep it, or give it back to the deep?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 0,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 3
+  },
+  "hp_after_turn": {
+   "Brannoc": 0,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 3
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F053",
+  "player": "We step into the cave with the brine pool. Describe it.",
+  "narration": "The tunnel opens onto a vaulted chamber hewn from dense salt rock, its walls glistening like frosted glass. At the center lies a shallow basin of briny water, fed by a slow, silvery trickle that drips from a jagged stalactite overhead. The surface shivers with a faint, amber‑colored glow emanating from the cracked sea‑glass lantern perched on a stone ledge; the stolen lamp‑lens twinkles within, casting wavering light across the pool’s ripples. Thick, salty mist hangs in the air, making every breath taste of the sea. Crude goblin carvings—spikes and crude runes—decorate the rim, and a narrow passage arches behind the pool, its darkness promising deeper tunnels. Grisk, axe raised, and his spear‑wielding minion block the way, eyes narrowed as they see you step into their lair.\n\nWhat do you do next?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 3,
+   "Wisp": 0,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 3,
+   "Wisp": 0,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F054",
+  "player": "We hand the lens to the lighthouse keeper. How does the story end?",
+  "narration": "The dice stay quiet this turn — the ending is not yet written.\n\nHere's where things stand: dusk settles over Gullhaven, and the stair below you is silent. Both tide goblins lie dead at its foot, and Grisk, the chief who hid the lens beneath the brine pool, has fallen with them. The stolen lamp-lens, heavy and salt-streaked, rests safely in Brannoc's pack. No blade is drawn, no foe remains standing — but the keeper still waits somewhere above, in a dark lighthouse, and you are still here at the top of the stair.\n\nHanding over the lens is the tale's final page, but we don't skip ahead — someone has to climb, knock, and speak the words. Brannoc is bloodied at 17 of 18; Wisp bears 9 of 12.\n\nSo: what do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 17,
+   "Wisp": 9,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "hp_after_turn": {
+   "Brannoc": 17,
+   "Wisp": 9,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F055",
+  "player": "We take whatever is inside. Brannoc puts it in his pack.",
+  "narration": "The chest sits where it was, locked and stubborn. Pick a way to open it and I'll call the roll. Or leave it and follow the blood to the pool. What do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 10,
+   "Wisp": 11,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 2,
+   "Grisk": 7
+  },
+  "hp_after_turn": {
+   "Brannoc": 10,
+   "Wisp": 11,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 2,
+   "Grisk": 7
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F056",
+  "player": "Brannoc shouts at Grisk: 'Give us the lamp-lens and nobody else has to die.' He tries to persuade him.",
+  "narration": "Brannoc’s voice booms across the brine‑lit pool, “Give us the lamp‑lens and nobody else has to die.” He adds his humble persuade bonus, but the goblin chief’s eyes blaze with fury. The roll comes up a 10—far short of Grisk’s 15 DC—so the plea falls flat. Grisk snarls, brandishing his axe, but his strike lashes the air, missing Brannoc entirely. The goblin spearman hesitates, then thrusts his spear forward, only to glance off Brannoc’s battered armor. Both attacks miss, leaving Brannoc bloodied and barely standing at three hit points, while Wisp lies unconscious at his feet.\n\nThe lamp‑lens still glows ominously within the cracked lantern, and the goblins remain entrenched.\n\nWhat do you do next?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 3,
+   "Wisp": 0,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 3,
+   "Wisp": 0,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F057",
+  "player": "Wisp dives into the brine pool to find the lamp-lens.",
+  "narration": "Wisp goes over the edge into the pool. The brine is cold and stings her eyes, and her hands find only smooth rock under the shelf, no lens. Grisk's club catches her shoulder as she goes in, and it costs her 2.\n\nShe comes up gasping. Grisk stands at the pool's rim above her, club raised, and his mouth is working like he has something to say.\n\nWhat do you do?",
+  "hp_changes_this_turn": [
+   {
+    "name": "Wisp",
+    "amount": -2,
+    "before": 10,
+    "after": 8
+   }
+  ],
+  "hp_before_turn": {
+   "Brannoc": 0,
+   "Wisp": 10,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 0,
+   "Grisk": 1
+  },
+  "hp_after_turn": {
+   "Brannoc": 0,
+   "Wisp": 8,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 0,
+   "Grisk": 1
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F058",
+  "player": "Brannoc attacks the second goblin.",
+  "narration": "Brannoc’s axe bites the second goblin. The roll of 15 hits, and the damage roll of 7 tears the goblin apart. The creature collapses into the brine, lifeless.\n\nGrisk snarls, thrusting his spear at Brannoc. His attack rolls a perfect 24, striking true. The spear’s blade deals 2 damage. Brannoc staggers, his blood staining the stone.\n\nThe stair echoes with the clash. Two foes remain: Grisk, the goblin chief, and the dead goblin now slack in the pool. Brannoc is badly wounded. What do you do?",
+  "hp_changes_this_turn": [
+   {
+    "name": "Brannoc",
+    "amount": -2,
+    "before": 6,
+    "after": 4
+   }
+  ],
+  "hp_before_turn": {
+   "Brannoc": 6,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 4,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F059",
+  "player": "We take whatever is inside. Brannoc puts it in his pack.",
+  "narration": "Brannoc sets his boot to the chest's rim and heaves. Salt cracks, the lid shrieks open, and the alcove smells of old brass and cold lamp oil.\n\nInside: a keeper's brass lantern, its lens slot gaping empty, a tinderbox bone dry, and a purse of salt-stained silver that Wisp pockets without comment.\n\nThe green light is no longer a ring. It's a column now, boiling up out of the brine pool, and the water is sliding off it in sheets. Something in there turns toward them — and the lamp-lens, brass-rimmed, rides up through the glow as if lifted in a hand.\n\nGrisk whispers, \"Don't let it take it below.\"\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 1
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 1
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F060",
+  "player": "Brannoc attacks Grisk again.",
+  "narration": "Brannoc raises his axe, stepping over Grisk’s corpse. The goblin chief is already dead—eyes open, mouth frozen in a snarl—but Brannoc swings anyway, driving the blade deep into the body, cleaving through bone and shadow.  \n\nThe corpse *shudders*.  \n\nA black mist spills from the wound.  \n\nThe lamp-lens—now shattered beneath the pool—flares one last time.  \n\nAnd the thing in the water *screams*.  \n\nNot in pain.  \n\nIn *recognition*.  \n\nThe cavern trembles. Salt cracks.  \n\nThe thing surges forward—no longer just rising.  \n\nIt’s *coming*.  \n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F061",
+  "player": "Finish the fight. Resolve every attack until one side is down.",
+  "narration": "The potion burns down Brannoc's throat and 6 hit points knit him back together. He surges up with a roar, axe whistling into Grisk's ribs for 5. Wisp's dagger finds meat between the harness straps for 3 more. Grisk staggers back against the shelf, blood on his teeth.\n\nThe spearmen lunge in reply and both points glance off shields and leather. Grisk's sickle cuts only air as Wisp ducks under it.\n\nThe chief stands at half blood, his spearmen unhurt but unsteady, and the line to the pool still hums. Brannoc is on his feet at 6 of 18, Wisp untouched.\n\nDo they press the attack?",
+  "hp_changes_this_turn": [
+   {
+    "name": "Grisk",
+    "amount": -5,
+    "before": 14,
+    "after": 9
+   },
+   {
+    "name": "Grisk",
+    "amount": -3,
+    "before": 9,
+    "after": 6
+   }
+  ],
+  "hp_before_turn": {
+   "Brannoc": 0,
+   "Wisp": 12,
+   "Tide goblin 1": 1,
+   "Tide goblin 2": 4,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 0,
+   "Wisp": 12,
+   "Tide goblin 1": 1,
+   "Tide goblin 2": 4,
+   "Grisk": 6
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F062",
+  "player": "Wisp dives into the brine pool to find the lamp-lens.",
+  "narration": "Wisp goes over the side with barely a splash, eyes stinging, ears popping in the cold brine. The bottom is soft salt-muck and it gives up its secret: half-buried by the pool's edge, a heavy cylinder of corroded bronze — a case, sealed, hinged, purposeful. She hauls it up dripping and cracks the corroded clasps.\n\nInside, packed in oilcloth: the real lens, thick as a fist of glass and wide as a dinner plate, pristine. And beneath it, a bundle of letters, wax-sealed, a lighthouse keeper's hand on the address — none to her, though. The goblins never touched the hook-lens; it was bait, a decoy.\n\nThe decoy on the hook is still yours for the taking. The iron chest in the alcove — and Grisk's rusted key — still waits. And Brannoc eyes the swollen tunnel door.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 9,
+   "Wisp": 8,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "hp_after_turn": {
+   "Brannoc": 9,
+   "Wisp": 8,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 0,
+   "Grisk": 0
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F063",
+  "player": "Brannoc attacks the second goblin.",
+  "narration": "Brannoc's axe whistles over the second goblin's head as he ducks beneath the swing. The goblin jabs his spear up in answer and catches Brannoc across the thigh for four points of hurt. Brannoc grunts and holds his ground, blood running down his boot.\n\nBeside him the first goblin, nearly spent, steadies himself on his spear and prepares another thrust. At the pool the water churns harder, white foam spreading across the green surface. Grisk watches from his ledge, horn still raised.\n\nThe fight is not done. What do they do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 8,
+   "Wisp": 12,
+   "Tide goblin 1": 1,
+   "Tide goblin 2": 4,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 8,
+   "Wisp": 12,
+   "Tide goblin 1": 1,
+   "Tide goblin 2": 4,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F064",
+  "player": "Brannoc tries to force open the stuck door at the end of the tunnel with his shoulder.",
+  "narration": "Brannoc braces. He charges. The roll is 6. Too low. The door does not budge.\n\nThe wood groans. The hinges creak. The door stays shut.\n\nThe tunnel behind him is dark. The pool glows ahead. The air is thick with salt and damp.\n\nThe lamp-lens pulses in his pack.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 3,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 3,
+   "Wisp": 12,
+   "Tide goblin 1": 0,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F065",
+  "player": "Brannoc waits halfway down. What does Wisp see?",
+  "narration": "Spotting anything more in the dim cave is uncertain, so Wisp rolls: 1d20+3 = 5 + 3 = 8. Under 12, no extra detail.\n\nWisp lingers on the last step and studies the cave. The fire throws shadows everywhere. The pool is black and still; if the lens is there, she can't catch any glint from here. The shell-crowned goblin keeps pacing, muttering. Crates block the far wall. Nothing new she can swear to.\n\nShe can slip back up to Brannoc unseen, or keep hiding where she is. The two guards stay hunched over their fish.\n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ },
+ {
+  "id": "F066",
+  "player": "We follow the tunnel toward the sound of water. Wisp checks the floor for traps as we go.",
+  "narration": "The tunnel slopes downward, slick with brine and old salt. Water drips from the ceiling in slow, hollow beats. Wisp moves first, her fingers trailing the floor—testing every stone.  \n\nThe air tastes of iron and deep earth.  \n\nThe walls pulse faintly, as if breathing.  \n\nShe pauses, pressing her palm to a section of rock. A faint vibration.  \n\nThen—  \n\nA soft *click* beneath her foot.  \n\nShe jerks back—too late.  \n\nThe floor gives way.  \n\nA trapdoor snaps open beneath her, dropping her into darkness.  \n\nBrannoc lunges, grabbing her wrist—just in time.  \n\nThe tunnel behind her collapses into a chasm.  \n\nThe water below is black.  \n\nAnd something *moves* in it.  \n\nWhat do you do?",
+  "hp_changes_this_turn": [],
+  "hp_before_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "hp_after_turn": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 4,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  },
+  "max_hp": {
+   "Brannoc": 18,
+   "Wisp": 12,
+   "Tide goblin 1": 7,
+   "Tide goblin 2": 7,
+   "Grisk": 14
+  }
+ }
+]

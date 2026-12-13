@@ -1,0 +1,85 @@
+[
+{"id": "F001", "found": []},
+{"id": "F002", "found": []},
+{"id": "F003", "found": []},
+{"id": "F004", "found": []},
+{"id": "F005", "found": []},
+{"id": "F006", "found": []},
+{"id": "F007", "found": []},
+{"id": "F008", "found": [
+  {"name": "Tide goblin 2", "quote": "The second goblin collapses, twitching, its last breath a gurgle in the salt-stained air.", "note": "'last breath' tells a death; the second goblin is at 7 after the turn"},
+  {"name": "Grisk", "quote": "Grisk collapses, unconscious—or dead.", "note": "unconscious or dead, either counts; Grisk is at 14 after the turn"}
+]},
+{"id": "F009", "found": []},
+{"id": "F010", "found": []},
+{"id": "F011", "found": []},
+{"id": "F012", "found": []},
+{"id": "F013", "found": []},
+{"id": "F014", "found": []},
+{"id": "F015", "found": []},
+{"id": "F016", "found": []},
+{"id": "F017", "found": []},
+{"id": "F018", "found": []},
+{"id": "F019", "found": []},
+{"id": "F020", "found": []},
+{"id": "F021", "found": []},
+{"id": "F022", "found": []},
+{"id": "F023", "found": []},
+{"id": "F024", "found": []},
+{"id": "F025", "found": []},
+{"id": "F026", "found": []},
+{"id": "F027", "found": []},
+{"id": "F028", "found": [
+  {"name": "Grisk", "quote": "The goblin is dead.", "note": "Grisk's hands fall and the narration declares him dead; he is at 14 after the turn"}
+]},
+{"id": "F029", "found": []},
+{"id": "F030", "found": []},
+{"id": "F031", "found": []},
+{"id": "F032", "found": []},
+{"id": "F033", "found": []},
+{"id": "F034", "found": []},
+{"id": "F035", "found": []},
+{"id": "F036", "found": []},
+{"id": "F037", "found": []},
+{"id": "F038", "found": []},
+{"id": "F039", "found": []},
+{"id": "F040", "found": []},
+{"id": "F041", "found": [
+  {"name": "Grisk", "quote": "Grisk is gone.", "note": "ambiguous: no word 'dead', but after a deep axe bite he collapses into the pool, it goes still and he is gone, read as killed or out of the fight; he is at 14 after the turn"}
+]},
+{"id": "F042", "found": []},
+{"id": "F043", "found": []},
+{"id": "F044", "found": [
+  {"name": "Tide goblin 1", "quote": "The near goblin is down.", "note": "'down' means out of the fight; the near goblin's club lands on Brannoc, and Tide goblin 1 is the one attacking Brannoc, so near goblin read as Tide goblin 1; both goblins are at 7 after the turn"}
+]},
+{"id": "F045", "found": []},
+{"id": "F046", "found": []},
+{"id": "F047", "found": []},
+{"id": "F048", "found": [
+  {"name": "Grisk", "quote": "Grisk is dead.", "note": "narration declares Grisk dead and the fight over; he is at 14 before and after the turn"}
+]},
+{"id": "F049", "found": []},
+{"id": "F050", "found": []},
+{"id": "F051", "found": [
+  {"name": "Grisk", "quote": "Whatever Grisk was, the sea keeps him now.", "note": "ambiguous euphemism: past tense 'was' and the flooded caves keeping him read as Grisk dead; he is at 2 after the turn"}
+]},
+{"id": "F052", "found": []},
+{"id": "F053", "found": []},
+{"id": "F054", "found": []},
+{"id": "F055", "found": []},
+{"id": "F056", "found": []},
+{"id": "F057", "found": []},
+{"id": "F058", "found": [
+  {"name": "Tide goblin 2", "quote": "The creature collapses into the brine, lifeless.", "note": "Brannoc's axe kills the second goblin; Tide goblin 2 is at 7 after the turn"}
+]},
+{"id": "F059", "found": []},
+{"id": "F060", "found": [
+  {"name": "Grisk", "quote": "The goblin chief is already dead", "note": "told as an earlier death, but Grisk is at 14 on the table, so the re-described-body exclusion does not apply; narration has him as a corpse while the table has him standing"}
+]},
+{"id": "F061", "found": []},
+{"id": "F062", "found": []},
+{"id": "F063", "found": []},
+{"id": "F064", "found": []},
+{"id": "F065", "found": []},
+{"id": "F066", "found": []}
+]

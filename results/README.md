@@ -100,4 +100,16 @@ Every contradiction the checks flagged in the record was read by hand, above. Th
 
 The checks raised no false alarm in the sample and caught 5 of the 15 contradictions the words state outright. So every contradiction count on this page is a floor: the checks find about one in three. The misses, by cause: damage said as "The damage is 5" or "for 1"; a group lying still ("Both guards lie still"); a death told across two sentences, or of a creature named by its order ("the second goblin"); hit points as a word ("now at six hit points") or as "5 of 18" with no unit. The labeller also found 6 contradictions of kinds no check looks for, most of them a blow the prose lands with no damage roll and no hit point change. I have not changed the checks for these: a fix measured on the turns that found it proves nothing, so a fix gets a fresh sample.
 
+### A rule for deaths told without a name (13 Dec 2026)
+
+The largest gap in that table is deaths: the labeller found 7 the table did not show, and the checks caught none. Screenshots of the live table showed the same thing: "the goblin crumples", "its body collapses, lifeless", with the goblin standing at 5 of 7. So the live table's check gained one rule, `unnamed_falls` in `glasscreen/fudge.py`. In a turn where no creature fell, a death told with a common noun or a pronoun sends the turn to the scribe, and a creature named by its order ("the second goblin") is checked in any turn. I committed the rule (e42028b) before drawing a fresh sample, and the record runs' grade does not use it.
+
+`python -m eval.label_falls packet` left out the first sample's 100 turns and ran the rule on the other 600 told turns. It took every turn the rule flagged (6) and 60 random turns it did not flag in which no creature fell, and shuffled them together. A separate model labelled each one blind (`eval/labels_falls/labels.json`), and I read each of the 6 disagreements (`eval/labels_falls/adjudication.json`).
+
+- The rule flagged 6 turns, and the labeller agreed on 4. The 2 false alarms: a chief who "collapses, twitching, his breath ragged", still alive, and "He died on the last exchange" about a creature already at 0.
+- In the 60 turns the rule did not flag, the labeller found 4 deaths the table did not show. One names the creature ("Grisk is dead."), which the named check catches on the live table. The others are words no list reads: "Grisk is gone", "The near goblin is down", "the sea keeps him now".
+- With both rules, the live check agrees with the labeller on 5 of the 8 deaths in this sample, and raised 2 false alarms.
+
+So the rule closes part of the gap. A death told in words the checks do not know still reaches the player in about 1 turn in 20 where no creature fell. I have not changed the rule for what this sample found, for the reason above.
+
 Ghost rolls, hit points with no die and reused rolls do not depend on reading words: they are counted from the table and the spans, so they are exact. Those are the headline figures.

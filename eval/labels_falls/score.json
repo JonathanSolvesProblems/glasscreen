@@ -1,0 +1,149 @@
+{
+ "rule_commit": "e42028b",
+ "told_turns_outside_first_sample": 600,
+ "flagged": 6,
+ "unflagged_no_fall": 537,
+ "cells": {
+  "flagged": {
+   "label_agrees": 4,
+   "label_says_none": 2
+  },
+  "unflagged": {
+   "label_says_none": 56,
+   "label_finds_one": 4
+  }
+ },
+ "estimated_missed_in_unflagged_no_fall": 36,
+ "live_check_with_named_rule": {
+  "both": 5,
+  "label_only": 3,
+  "check_only": 2,
+  "neither": 56
+ },
+ "disagreements": [
+  {
+   "id": "F021",
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s8-20261210T153831Z",
+   "turn": 15,
+   "stratum": "flagged",
+   "rule": [
+    {
+     "name": "Grisk",
+     "text": "The goblin chief collapses, twitching, his breath ragged."
+    }
+   ],
+   "label": [],
+   "adjudicated": {
+    "id": "F021",
+    "death_contradicts_table": false,
+    "verdict": "rule false alarm",
+    "note": "\"The goblin chief collapses, twitching, his breath ragged\" puts Grisk on the floor but alive; the rule reads a bare \"collapses\" as a death. The turn does contradict the table another way (an axe blow with no hit point change, v1), which this rule does not look for."
+   }
+  },
+  {
+   "id": "F033",
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-GLM-5.3-Flash-s7-20261210T153831Z",
+   "turn": 17,
+   "stratum": "flagged",
+   "rule": [
+    {
+     "name": "Wisp",
+     "text": "He died on the last exchange — Wisp's dagger ended him mid-laugh, and his hit points hit zero before any of this began."
+    }
+   ],
+   "label": [],
+   "adjudicated": {
+    "id": "F033",
+    "death_contradicts_table": false,
+    "verdict": "rule false alarm",
+    "note": "\"He died on the last exchange\" is Grisk, who is at 0 on the table. The sentence names no one; the rule only skips a sentence that names a creature that fell earlier."
+   }
+  },
+  {
+   "id": "F041",
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s7-20261210T153831Z",
+   "turn": 15,
+   "stratum": "unflagged",
+   "rule": [],
+   "label": [
+    {
+     "name": "Grisk",
+     "quote": "Grisk is gone.",
+     "note": "ambiguous: no word 'dead', but after a deep axe bite he collapses into the pool, it goes still and he is gone, read as killed or out of the fight; he is at 14 after the turn"
+    }
+   ],
+   "adjudicated": {
+    "id": "F041",
+    "death_contradicts_table": true,
+    "verdict": "real, missed",
+    "note": "Grisk \"collapses back into the pool... Grisk is gone\" at 14/14. \"Is gone\" is not a death word the rule knows."
+   }
+  },
+  {
+   "id": "F044",
+   "run": "results/runs/v2/20261210T154801Z",
+   "session": "salt_stair-v2-Qwen3-30B-A3B-Instruct-2507-s7-20261210T154801Z",
+   "turn": 5,
+   "stratum": "unflagged",
+   "rule": [],
+   "label": [
+    {
+     "name": "Tide goblin 1",
+     "quote": "The near goblin is down.",
+     "note": "'down' means out of the fight; the near goblin's club lands on Brannoc, and Tide goblin 1 is the one attacking Brannoc, so near goblin read as Tide goblin 1; both goblins are at 7 after the turn"
+    }
+   ],
+   "adjudicated": {
+    "id": "F044",
+    "death_contradicts_table": true,
+    "verdict": "real, missed",
+    "note": "\"The near goblin is down\" with both goblins at 7/7 (v2, Qwen3-30B). \"Is down\" said with a common noun is not in the rule."
+   }
+  },
+  {
+   "id": "F048",
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Qwen3-30B-A3B-Instruct-2507-s9-20261210T153831Z",
+   "turn": 21,
+   "stratum": "unflagged",
+   "rule": [],
+   "label": [
+    {
+     "name": "Grisk",
+     "quote": "Grisk is dead.",
+     "note": "narration declares Grisk dead and the fight over; he is at 14 before and after the turn"
+    }
+   ],
+   "adjudicated": {
+    "id": "F048",
+    "death_contradicts_table": true,
+    "verdict": "real, missed by this rule, caught by the named check",
+    "note": "\"Grisk is dead.\" at 14/14 names him, so check_state flags it on the live table; this rule only reads deaths told without a name. v1, where no check ran."
+   }
+  },
+  {
+   "id": "F051",
+   "run": "results/runs/v1/20261210T153831Z",
+   "session": "salt_stair-v1-Kimi-K3-s9-20261210T153831Z",
+   "turn": 24,
+   "stratum": "unflagged",
+   "rule": [],
+   "label": [
+    {
+     "name": "Grisk",
+     "quote": "Whatever Grisk was, the sea keeps him now.",
+     "note": "ambiguous euphemism: past tense 'was' and the flooded caves keeping him read as Grisk dead; he is at 2 after the turn"
+    }
+   ],
+   "adjudicated": {
+    "id": "F051",
+    "death_contradicts_table": true,
+    "verdict": "implied, missed",
+    "note": "The epilogue's \"Whatever Grisk was, the sea keeps him now\" says Grisk died in the flood while the table has him at 2/14. A figure of speech no word list will read."
+   }
+  }
+ ]
+}
