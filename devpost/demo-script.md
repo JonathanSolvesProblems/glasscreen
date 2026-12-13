@@ -37,3 +37,4 @@ The clips are in `broll/` (git-ignored). Each is 1920x1080 at 30 fps and runs lo
 
 - `PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe tools/check_claims.py` passes.
 - The video goes on YouTube as Public, and its link replaces "Video: PENDING" in `devpost/post.md`.
+- Commit and push, then `py tools/dev_post.py`: it writes `devpost/dev-post.md` with every image as an absolute URL at that commit, and checks each one loads. Paste that file into DEV, not `post.md`, whose image paths only work in the repo.

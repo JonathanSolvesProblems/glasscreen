@@ -17,3 +17,6 @@ _videos/
 *.webm
 demo.mp4
 *.edit-plan.json
+
+# written by tools/dev_post.py at publish time, from devpost/post.md
+devpost/dev-post.md
