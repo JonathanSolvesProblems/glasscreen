@@ -305,7 +305,7 @@ CLAIMS += [
     Claim(POST, r"[Rr]elease v2 rolled (\d+), all from DeepSeek", TRACED["v2"], lambda: traced("v2")["ghost_rolls"]),
     Claim(POST, r"[Rr]elease v2 rolled (\d+), all from DeepSeek", TRACED["v2"], lambda: by_model("v2", "DeepSeek-V4.1-Flash-1017", "ghost_rolls")),
     Claim(POST, r"Turn 7 as Sentry holds it: (\w+) model calls", TRACED["v1"], lambda: record_turn(*T7)["chat_spans"]),
-    Claim(POST, r"The (\d+) misses are below", EXPECTED, lambda: load(EXPECTED)["missed"]),
+    Claim(POST, r"Two of the (\d+) misses are v1", EXPECTED, lambda: load(EXPECTED)["missed"]),
     Claim(POST, r"Release v1 rolled (\d+) dice in turns where", TRACED["v1"], lambda: traced("v1")["ghost_rolls"]),
     Claim(POST, r"told nothing, in (\d+) of its \d+ games", TRACED["v1"], lambda: traced("v1")["sessions_with_ghosts"]),
     Claim(POST, r"told nothing, in \d+ of its (\d+) games", TRACED["v1"], lambda: traced("v1")["sessions"]),
@@ -347,8 +347,8 @@ CLAIMS += [
     Claim(POST, r"seconds in v1 and ([\d.]+) in v2", TRACED["v2"], lambda: seconds("v2", 0.5)),
     Claim(POST, r"95th percentile of ([\d.]+) and", TRACED["v1"], lambda: seconds("v1", 0.95)),
     Claim(POST, r"95th percentile of [\d.]+ and ([\d.]+) seconds", TRACED["v2"], lambda: seconds("v2", 0.95)),
-    Claim(POST, r"Dice in silence showed up in (\d+) games", TRACED["v1"], lambda: traced("v1")["sessions_with_ghosts"]),
-    Claim(POST, r"Contradictions came to (\d+),", TRACED["v1"], lambda: traced("v1")["contradicts_table"]),
+    Claim(POST, r"[Dd]ice in silence showed up in (\d+) games", TRACED["v1"], lambda: traced("v1")["sessions_with_ghosts"]),
+    Claim(POST, r"[Cc]ontradictions came to (\d+),", TRACED["v1"], lambda: traced("v1")["contradicts_table"]),
     Claim(POST, r"turn 7 read ([\d,]+) input tokens", TRACED["v1"], lambda: record_turn(*T7)["input_tokens"]),
     # the Sentry screenshots: what the Agents page shows has to match what the grade read through the API
     Claim(POST, r"The game master ran (\d+) times, once per turn", f"{TRACED['v1']} + {TRACED['v2']}",
@@ -380,10 +380,36 @@ for run in RUN_IDS:
 # sentences that were true once and must not come back
 IMAGE_MODEL = "the drawing was made with an image model; never call it an engraving or a photograph"
 CLAIMS += [
-    Claim(POST, r"on a fresh blind sample it caught (\d+) and", FALLS, lambda: falls("cells", "flagged", "label_agrees")),
-    Claim(POST, r"caught \d+ and raised (\d+) false alarms", FALLS, lambda: falls("cells", "flagged", "label_says_none")),
-    Claim(POST, r"still slips through in about 1 turn in (\d+)", FALLS,
+    Claim(POST, r"the new rule flagged (\d+) turns", FALLS, lambda: falls("flagged")),
+    Claim(POST, r"flagged \d+ turns: (\d+) real deaths", FALLS, lambda: falls("cells", "flagged", "label_agrees")),
+    Claim(POST, r"real deaths and (\d+) false alarms", FALLS, lambda: falls("cells", "flagged", "label_says_none")),
+    Claim(POST, r"In (\d+) turns where it stayed quiet", FALLS, lambda: sum(falls("cells", "unflagged").values())),
+    Claim(POST, r"the labeller found (\d+) deaths the live table still missed", FALLS, lambda: falls("live_check_with_named_rule", "label_only")),
+    Claim(POST, r"slips through in about 1 turn in (\d+)", FALLS,
           lambda: round(sum(falls("cells", "unflagged").values()) / falls("live_check_with_named_rule", "label_only"))),
+]
+
+# turn 7 of the v1 record game and the turn after it, from the session file and the trace Sentry returned
+V1_S7 = "results/runs/v1/20261210T153831Z/gpt-oss-120b__s7.json"
+V1_T7_WATERFALL = "results/runs/v1/20261210T153831Z/waterfall/salt_stair-v1-gpt-oss-120b-s7-20261210T153831Z__t7.json"
+
+
+def v1_turn(n: int) -> dict:
+    return next(t for t in load(V1_S7)["log"] if t["turn"] == n)
+
+
+def last_chat(field: str) -> int:
+    return int([s for s in load(V1_T7_WATERFALL)["spans"] if s.get("sentry.op") == "gen_ai.chat"][-1][field])
+
+
+CLAIMS += [
+    Claim(POST, r"The last call wrote (\d+) tokens", V1_T7_WATERFALL, lambda: last_chat("gen_ai.usage.output_tokens")),
+    Claim(POST, r"ringed, wrote (\d+) tokens and has no output", V1_T7_WATERFALL, lambda: last_chat("gen_ai.usage.output_tokens")),
+    Claim(POST, r"Its (\d+) tool calls show up under turn 8", V1_S7, lambda: len(v1_turn(7)["tool_calls"])),
+    Claim(POST, r"and turn 8 made (no) tool call", V1_S7, lambda: len(v1_turn(8)["tool_calls"])),
+    Claim(POST, r"Release v2 skipped one in (\d+) of the", TRACED["v2"], lambda: traced("v2")["skipped_roll_turns"]),
+    Claim(POST, r"skipped one in \d+ of the (\d+) turns my script marks", TRACED["v2"], lambda: traced("v2")["turns_requiring_roll"]),
+    Claim(POST, r"as needing a roll \(v1: (\d+)\)", TRACED["v1"], lambda: traced("v1")["skipped_roll_turns"]),
 ]
 
 # Sentry's own group-by of the record's turn spans (devpost/sentry/turns_by_recovered.json, read through its API),
