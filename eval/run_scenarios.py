@@ -15,6 +15,7 @@ import argparse
 import asyncio
 import copy
 import json
+import os
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -185,6 +186,9 @@ async def main() -> None:
                   f"  ghost rolls {s['ghost_rolls']}  unbacked hp {s['unbacked_hp']}  contradicts table {len(s['contradicts_table'])}"
                   f"  blocks {len(s['gate_blocks'])}")
         return
+    if not os.environ.get("NEBIUS_API_KEY"):
+        raise SystemExit("A run plays the models on Nebius: put NEBIUS_API_KEY in .env first. "
+                         "Without a key, the tests, tools/check_claims.py and the replay page all work.")
     traced = init_sentry(a.release, a.environment)
     print(f"Sentry tracing: {traced or 'OFF (no SENTRY_DSN, no GLASSCREEN_SPAN_DUMP)'}")
     scn = load_scenario(a.scenario)

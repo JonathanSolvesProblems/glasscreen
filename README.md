@@ -10,33 +10,39 @@ Play it, no account: [glasscreen.jonathansolvesproblems.com](https://glasscreen.
 
 ## How to run it
 
-Python 3.12 and [uv](https://docs.astral.sh/uv/). A [Nebius](https://tokenfactory.nebius.com/) key runs the
-models; a Sentry DSN is optional.
+Python 3.12 and [uv](https://docs.astral.sh/uv/). The tests, the claims check and the replay need no key. A
+[Nebius](https://tokenfactory.nebius.com/) key plays the models; a Sentry DSN is optional.
+
+The commands are written for macOS and Linux. On Windows, put `.venv/Scripts/python.exe` where they say
+`.venv/bin/python` (that form works in Git Bash, PowerShell and cmd alike), and `.venv/Scripts/pip-audit.exe`
+for `.venv/bin/pip-audit`.
 
 ```bash
 git clone https://github.com/JonathanSolvesProblems/glasscreen
 cd glasscreen
 uv venv .venv --python 3.12
 uv pip install --python .venv -r requirements.txt
-cp .env.example .env        # add NEBIUS_API_KEY; add SENTRY_DSN to send traces to Sentry
-.venv/bin/python -m pytest tests -q
+cp .env.example .env        # add NEBIUS_API_KEY to play; add SENTRY_DSN to send traces to Sentry
 
-# eight turns of the scenario on one model, v1 (as first built) and v2 (the fix)
+# no key needed
+.venv/bin/python -m pytest tests -q
+.venv/bin/python tools/check_claims.py      # every figure in the post and the docs, recomputed from the results files
+
+# the live table, locally, at http://127.0.0.1:8000/ (without NEBIUS_API_KEY it says it cannot play a turn; the replay works)
+.venv/bin/python -m uvicorn glasscreen.web:app    # if port 8000 is taken, add --port 8765
+
+# needs NEBIUS_API_KEY: eight turns of the scenario on one model, v1 (as first built) and v2 (the fix)
 .venv/bin/python -m eval.run_scenarios --release v1 --models openai/gpt-oss-120b --seeds 1 --turns 8
 .venv/bin/python -m eval.run_scenarios --release v2 --models openai/gpt-oss-120b --seeds 1 --turns 8
 
-# no Sentry account: keep the SDK's spans in a file, then grade the run from the spans alone
+# needs NEBIUS_API_KEY, no Sentry account: keep the SDK's spans in a file, then grade the run from the spans alone
+# (PowerShell: $env:GLASSCREEN_SPAN_DUMP="spans.jsonl" on its own line first)
 GLASSCREEN_SPAN_DUMP=spans.jsonl .venv/bin/python -m eval.run_scenarios --release v1 --seeds 1 --turns 8
 .venv/bin/python -m eval.grade_traces --jsonl spans.jsonl
-
-# the live table, locally, at http://127.0.0.1:8000/ (without NEBIUS_API_KEY it says it cannot play a turn; the replay still works)
-.venv/bin/python -m uvicorn glasscreen.web:app
 
 # known vulnerabilities in the installed packages (a uv venv has no pip of its own)
 uv pip install --python .venv pip-audit && .venv/bin/pip-audit -r requirements.txt
 ```
-
-On Windows use `.venv\Scripts\python.exe` in place of `.venv/bin/python` (and `.venv\Scripts\pip-audit.exe`). If port 8000 is taken, add `--port 8765`.
 
 The public table runs on Vercel from `api/index.py`. `sh tools/deploy.sh` deploys the last commit from a `git archive` export, so nothing untracked is uploaded. It needs `NEBIUS_API_KEY`, `GLASSCREEN_SECRET` and, for traces, the spend cap and the receipts' readback, `SENTRY_DSN`, `SENTRY_ORG` and a read-only `SENTRY_AUTH_TOKEN`. `GLASSCREEN_DAILY_USD` caps a day's model spend, read from Sentry. On Vercel the cap fails closed: when Sentry's figure cannot be read, the table starts no new turn, and every turn in flight holds back a worst-case cost until it ends. A Vercel firewall rule allows 8 turns a minute per address. From the server, Sentry only traces `POST /api/turn` and the game turns themselves, so a stranger's page loads and 404s spend no span quota.
 

@@ -273,7 +273,7 @@ OUTCOME = {
     "v1-ghost-sessions": "v1: games with dice rolled in silence",
     "v1-unbacked-hp-sessions": "v1: games with hit points no die paid for",
     "v1-contradicts": "v1: narration the table contradicts",
-    "skipped-v2-vs-v1": "v2: the same count, against v1’s",
+    "skipped-v2-vs-v1": "v2: turns that needed a roll and made none, no more than v1’s",
 }
 
 
@@ -377,7 +377,10 @@ def _wf_label(s: dict) -> tuple[str, str, bool]:
     if res.get("isError"):
         return tool, f"to {pane(args.get('name'))}, paid with {args.get('roll_id')}: refused", True
     if tool == "roll_dice":
-        return tool, f"\x00{res.get('roll_id')}\x00 {pane(args.get('roller'))} {res.get('dice')} = {res.get('total')}", False
+        faces, mod = [str(f) for f in (res.get("faces") or [])], int(res.get("modifier") or 0)
+        sum_ = "+".join(faces) + (f"+{mod}" if mod > 0 else f"−{-mod}" if mod < 0 else "")
+        shown = f"{sum_} = {res.get('total')}" if mod or len(faces) > 1 else f"{res.get('total')}"   # the face, as the table shows it, then the total
+        return tool, f"\x00{res.get('roll_id')}\x00 {pane(args.get('roller'))} {res.get('dice')} = {shown}", False
     if tool == "deal_damage":
         return tool, f"to {pane(res.get('name'))}, {res.get('damage')} from {res.get('roll_id')}, {res.get('hp')} left", False
     if tool == "change_hp":  # release v1: any amount, on the model's word; a roll its reason names is never checked

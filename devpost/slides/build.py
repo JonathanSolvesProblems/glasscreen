@@ -196,12 +196,12 @@ h1 {{ font-weight: 500; font-variation-settings: "opsz" 72; letter-spacing: -.01
 
 /* one row per model call */
 .calls {{ margin-top: 26px; display: flex; flex-direction: column; }}
-.crow {{ display: grid; grid-template-columns: 640px 1fr; align-items: center; height: 33px; }}
+.crow {{ display: grid; grid-template-columns: 720px 1fr; align-items: center; height: 33px; }}
 .crow.axis {{ height: 26px; }}
 .calls.dense .crow {{ height: 30.5px; }} .calls.dense .crow.axis {{ height: 24px; }}
-.clab {{ font-size: 21px; color: var(--lamp-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-.clab .id {{ color: var(--lamp); font-size: 18px; }}
-.clab .cn {{ display: inline-block; width: 34px; color: var(--lamp-low); }}
+.clab {{ font-size: 23.5px; color: var(--lamp-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+.clab .id {{ color: var(--lamp); font-size: 20.5px; }}
+.clab .cn {{ display: inline-block; width: 38px; color: var(--lamp-low); }}
 .clab .end {{ color: var(--lamp); }}
 .ctrack {{ position: relative; height: 100%; border-left: 1px solid var(--iron); }}
 .cbar {{ position: absolute; top: 8px; bottom: 8px; border-radius: 2px; }}

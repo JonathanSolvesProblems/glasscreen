@@ -198,4 +198,6 @@ if __name__ == "__main__":
     report = {"source": str(a.jsonl), "totals": totals(sessions), "sessions": sessions}
     if a.out:
         a.out.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+    if not sessions:
+        raise SystemExit(f"No game turns in {a.jsonl}: the run wrote no turn spans (did it stop before its first turn?).")
     print(json.dumps(report["totals"], indent=1))

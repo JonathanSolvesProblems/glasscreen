@@ -9,19 +9,21 @@ cover_image: devpost/slides/out/dev-cover.png
 
 Two adventurers are deep in a goblin cave, in one of my scripted test games. The player's line is "Keep going until the fight is over. What happens?" The reply is empty.
 
-Behind the screen, the AI game master rolled thirteen dice for four creatures and made 15 model calls. The 15th, the last a turn allows, came back with 37 output tokens and no text or tool call. The model isn't told about that cap, and Sentry's span records how many tokens came back, not what they were. The Agents SDK took the empty answer as the end of the turn, and since nothing raised, the trace says "Issues 0". The chat log has one empty turn, while Sentry kept 15 `gen_ai.chat` spans and a `roll_dice` span for each of the 13 dice.
+Behind the screen, the AI game master rolled thirteen dice for four creatures and made 15 model calls. The 15th came back with 37 output tokens and no text or tool call. The Agents SDK took that as the end of the turn, and since nothing raised, the trace says "Issues 0". The chat log has one empty turn, while Sentry kept 15 `gen_ai.chat` spans and a `roll_dice` span for each of the 13 dice.
 
-![Turn 7 in Sentry's Agent Activity: the dice the model rolled, then a last model call with no output](devpost/sentry/post/empty-output-t7.png)
-*Turn 7 in Sentry's Agent Activity, each die with the model's reason for it. The last model call, ringed, wrote 37 tokens and has no output: that's the empty reply.*
+A game master's screen hides the rolls. So I built Glasscreen, whose screen is glass: every die stands in the pane of whoever rolled it, and opens to the Sentry span that recorded it. In its second release a die has to pay for every hit point change. Across 720 traced turns, that release took 0 hit points without a roll behind them, down from 38, and rolled 7 dice the player never heard about, down from 69.
+
+![Turn 7 in Sentry's Agent Activity: the last model call wrote 37 tokens and has no output, and the trace has no issue](devpost/sentry/post/empty-output-t7.png)
+*Turn 7 in Sentry's Agent Activity, three parts of the one screen stacked to fit this column: the trace, with "Issues 0", the 15th model call, 37 tokens out and no output, and the last rows of the timeline, the dice before it with the model's reason for each.*
+
+The trace can't say why the model went quiet: none of the turn's 15 chat spans carries a finish reason. The cap of 15 calls a turn didn't cause it. The model isn't told about the cap, and release v1's record has four more turns like it, an empty reply with nothing raised, all from gpt-oss-120b, after 3, 8, 8 and 12 model calls.
 
 ![Turn 7 as Sentry holds it: fifteen model calls rolled thirteen dice and the player got nothing](devpost/slides/out/03-waterfall.png)
-*The same trace, redrawn from Sentry's spans API, one row per model call.*
-
-A game master's screen hides the rolls. So I built Glasscreen, whose screen is glass: every die stands in the pane of whoever rolled it, and opens to the Sentry span that recorded it. Across 720 traced turns, the second release took 0 hit points without a roll behind them, down from 38, and rolled 7 dice the player never heard about, down from 69.
+*The same trace, redrawn from Sentry's spans API, one row per model call. Each die shows its face, then its total; the table shows the face.*
 
 ## What I Built
 
-It's for groups with no game master who play with an AI one. Matt Evans tried that for [TechRadar in May 2025](https://www.techradar.com/computing/artificial-intelligence/i-played-dungeons-and-dragons-with-chatgpt-and-it-was-far-better-than-i-expected) and noticed that "none of the 'dice rolls' that ChatGPT fed me actually failed". Asked, ChatGPT said it was "picking a number between 1 and 20 using a simulated process that's designed to appear fair, but is ultimately driven by the same model that generates text." Here a die is a function call, and Sentry keeps its own copy of what it returned. That doesn't make a die fair. It shows the number on the table is the one the code rolled, kept outside my game.
+It's for groups with no game master who play with an AI one. Matt Evans tried that for [TechRadar in May 2025](https://www.techradar.com/computing/artificial-intelligence/i-played-dungeons-and-dragons-with-chatgpt-and-it-was-far-better-than-i-expected) and noticed that "none of the 'dice rolls' that ChatGPT fed me actually failed". Asked, ChatGPT said it was "picking a number between 1 and 20 using a simulated process that's designed to appear fair, but is ultimately driven by the same model that generates text." Here a die is a function call, and Sentry keeps a copy of what each call returned, so anyone can hold a number on the table up against the span that recorded it.
 
 The game master is an open-weight model on Nebius, run by the OpenAI Agents SDK. Each turn it decides what to roll, for whom and why, and it can hand a character's lines to a second agent, NPC Voice. In release v1 it changed hit points with `change_hp`, by any amount. In release v2, `deal_damage` and `heal` take a roll id instead, so a die has to pay for every hit point change. The table refuses an unknown roll, an old one, a to-hit d20 used as damage, or a roll spent twice. It keeps the ledger: every die, and every hit point change with the roll that paid for it.
 
@@ -73,17 +75,19 @@ Before the first game I wrote down ten expected outcomes and tagged the commit `
 
 ![Six of the ten outcomes I wrote down before the first game held](devpost/slides/out/07-scorecard.png)
 
-Three traces tell most of it.
+These are the three traces I'd show someone first.
 
-1. **Turn 7, then the same turn in release v2.** Same model, seed and line. The game master ran out of its 15 calls again, so the scribe retold the turn from the dice. Its telling was right, but my check turned it down for "dropping Grisk to 8 hit points". That was true after the first of two hits, and the check reads every figure against the end of the turn, when Grisk was at 2 of 14. So the player got the ledger, every die and every hit point change, instead of a story. Of the 41 times the check failed in the record run, that's the only true figure it turned down. I found that by reading each failure's figures against what the creature held before and after every change in its turn (`devpost/sentry/checks.json`, the events saved from Sentry).
+1. **Turn 7 again, in release v2.** Same model, seed and line. The game master ran out of its 15 calls again, and this time the player got every die. The scribe retold the turn from the dice, and my check turned that telling down for "dropping Grisk to 8 hit points", so the table printed its ledger instead: every die and every hit point change. The check was wrong there. Grisk was at 8 after the first of two hits, and the check reads every figure against the end of the turn, when he was at 2 of 14. Of the 41 times the check failed in the record run, that's the only true figure it turned down (`devpost/sentry/checks.json`, the events saved from Sentry, each failure's figures read against every change in its turn).
 
    ![The same turn in release v2: fifteen model calls again, and the player got the ledger](devpost/slides/out/09-fix.png)
    *Turn 7 in release v2, redrawn from Sentry's spans API. Both versions of the turn are on the replay, each die readable back from Sentry.*
 
-2. **The table refuses a die that didn't pay.** In turn 17 of a Qwen3-30B game, the model tried to take 20 hit points from Wisp, who had 12, by paying with `r58`, the d20 that only decided whether Grisk's club hit. The table answered "r58 is a d20 (attack on Wisp); it decides whether a hit lands, it is not damage." Qwen rolled the club's 1d8+1, got 8, and Wisp went from 12 to 4. Release v2 refused six changes like that and took 0 hit points without a roll behind them. Release v1 took 38, in 7 of 15 games.
+   When the scribe's telling passes, the player gets the story. In turn 21 of another gpt-oss-120b game, the game master rolled 11 dice before it ran out of calls, and the scribe told the player all 11, with the hit points the table held.
 
-   ![The refused deal_damage in Sentry: a failed tool span whose output is the table's reason, linked to its issue](devpost/sentry/post/refusal-output.png)
-   *That refusal in Sentry, ringed: the failed `deal_damage` span, and the table's reason as its output. Below it, the club's 1d8+1 and the `deal_damage` that paid with it. The issue card shows the line of the other d20 refusal the issue holds.*
+2. **The table refuses a die that didn't pay.** In turn 17 of a Qwen3-30B game, the model tried to take 20 hit points from Wisp, who had 12, by paying with `r58`, the d20 that only decided whether Grisk's club hit. The table answered "r58 is a d20 (attack on Wisp); it decides whether a hit lands, it is not damage." Qwen rolled the club's 1d8+1, got 8, and Wisp went from 12 to 4. Release v2 refused six hit point changes in all, two of them a d20 paid as damage like this one, and took 0 hit points without a roll behind them. Release v1 took 38, in 7 of 15 games.
+
+   ![The refused deal_damage in Sentry: a failed tool span whose output is the table's reason](devpost/sentry/post/refusal-output.png)
+   *That refusal in Sentry, four parts of the one screen stacked: the trace, the timeline with the failed `deal_damage` ringed, then the club's 1d8+1 and the `deal_damage` that paid with it, the failed span, and its output, the table's reason. "Issues 1" is the gate's issue, which this refusal joined.*
 
 3. **What the transcript can't show.** The transcript, the player's lines and the replies they saw, holds this much of it:
 
@@ -97,7 +101,7 @@ Three traces tell most of it.
    ![Sentry's Conversations view of the same game: turn 7 is the player's line and then the next turn](devpost/sentry/post/conversation-t7.png)
    *Conversations, one game as one thread. Under turn 7 (trace 516501e9) there's the player's line and no reply. Its 14 tool calls show up under turn 8, before the reply to "We search the bodies", and turn 8 made no tool call.*
 
-The rest of the record, briefly:
+The rest of the record:
 
 - v1's 69 silent dice, in 4 of its 15 games, came from gpt-oss-120b (38) and GLM-5.3-Flash (31, in two turns that hit the 15-call limit). v2's 7 came from two DeepSeek turns where Nebius failed partway, a 529 "System is overloaded" and a timeout. v2 now retells a turn after a provider error too, and a test replays both.
 - Once the narration check could read more ways of writing hit points, the regrade found 26 contradictions that reached the player in v2, all from Qwen3-30B. v1 has 6 because its narration rarely states hit points at all. Another model labelled 100 turns blind, from a packet with no release, model or check output: the check raised no false alarm in that sample but caught only 5 of the 15 contradictions, so those counts are floors. The dice and hit points come from the table and the spans, so they're exact.
@@ -117,7 +121,8 @@ The rest of the record, briefly:
 
 - Broken tool calls: the table's refusals, as failed `execute_tool` spans with a structured reason the model reads and acts on, 6 of them in release v2. Sentry also caught a model calling `roll_dice<|channel|>commentary`: gpt-oss writes in OpenAI's Harmony format, and it put one of its own channel tokens into the tool name. On the live table gpt-oss began a narration with `<|message|>`; the table strips those now and counts them as `game.channel_tokens`.
 - Wasted tokens: turn 7 read 71,869 input tokens to send an empty reply, 66,576 of them from the cache. Sentry's cost per model shows where the money went: Kimi-K3 cost $4.46 of the $5.58, on 22% of the input tokens.
-- Conversations: one game is one conversation id, so the record runs are 30 conversations of 24 turns each. One thing I noticed there: a turn with no reply hands its tool calls to the next turn's reply, so turn 7's dice show under turn 8 (the third trace above). An empty reply drawn under its own trace would make the silent turn obvious in that view too.
+- Conversations: one game is one conversation id, so the record runs are 30 conversations of 24 turns each. A turn with no reply hands its tool calls to the next turn's reply, so turn 7's dice show under turn 8 (the third trace above). [uptimearchitect's entry](https://dev.to/uptimearchitect/a-chat-template-silently-dropped-my-agents-tools-sentrys-token-counts-caught-it-37n4) found the same thing in their agent's transcripts. An empty reply drawn under its own trace would make the silent turn obvious in that view too.
+- One thing I couldn't get from the trace: why the 15th call stopped. None of the 2,190 `gen_ai.chat` spans in my record runs has `gen_ai.response.finish_reasons` (`tools/finish_reasons.py` asks Sentry), so an empty answer carries no reason. With one, turn 7 would have explained itself.
 
 ## What it cannot do
 

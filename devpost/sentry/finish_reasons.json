@@ -1,0 +1,12 @@
+{
+ "window": {
+  "start": "2026-12-10T00:00:00",
+  "end": "2026-12-11T00:00:00"
+ },
+ "queries": {
+  "chat_spans": "span.op:gen_ai.chat environment:eval",
+  "with_finish_reasons": "span.op:gen_ai.chat environment:eval has:gen_ai.response.finish_reasons"
+ },
+ "chat_spans": 2190,
+ "with_finish_reasons": 0
+}
