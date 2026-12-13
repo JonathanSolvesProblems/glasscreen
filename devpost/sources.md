@@ -1,40 +1,39 @@
 # Sources
 
-Every figure in the post and on the slides, and where it comes from. `tools/check_claims.py`
-recomputes each one from the file named here and fails the build when the post disagrees.
+Where the figures in the post, the slides, the demo script and the live page come from. The complete list, one line per figure with the file it is recomputed from, is `tools/check_claims.py`; run it and it prints every figure beside its data, and fails when one drifts. This page names the files behind the main ones.
 
-## Measurements this build made
+## The record runs (graded from Sentry)
 
-| Figure in the post | File | How it is computed |
+The two pre-registered runs, tagged `eval-freeze` before the first game: five models, seeds 7, 8 and 9, 24 scripted turns each, read back through Sentry's API by `eval/from_sentry.py`.
+
+| Figure | File | How it is computed |
 |---|---|---|
-| twelve dice for four creatures (turn 7) | `public/replay.json`, from `results/runs/v1/20261210T003055Z/gpt-oss-120b__s1.json` | rolls of turn 7, and their distinct rollers |
-| 140 dice rolled in silence, release v1 | `results/runs/v1/20261210T003055Z/regraded.json` | sum of `ghost_rolls` over the 10 sessions |
-| 77 of them by gpt-oss-120b | same | the same sum, gpt-oss-120b sessions only |
-| 34 hit points no die paid for | same | sum of `unbacked_hp` |
-| a 22-point wound, a fighter with 12 hit points | `results/runs/v2/20261210T004238Z/GLM-5.3-Flash__s1.json`, turn 11 | the refused roll's total, and Brannoc's hit points before the turn's change |
-| my runner said 0, the spans said 27, in four turns | `results/runs/v2/20261210T010209Z/summary.json` and `graded_from_spans.json` | `ghost_rolls` from each, and `ghost_turns` from the spans |
-| 86 dice, 0 rolled in silence, 48 turns, $0.83 | `results/runs/v2/20261210T011136Z/graded_from_spans.json` | `rolls`, `ghost_rolls`, `turns`, `cost_usd` |
-| 1,852 to 4,118 input tokens over 11 model calls | `results/runs/v2/20261210T010209Z/waterfall/salt_stair-v2-gpt-oss-120b-s5-20261210T010209Z__t7.json` | `gen_ai.usage.input_tokens` of the first and last chat span |
-| "His dagger bites deep, dealing 6 damage." | `results/runs/v2/20261210T010209Z/Qwen3-30B-A3B-Instruct-2507__s5.json`, turn 3 | the narration, verbatim; roll `r8` and an empty `hp_events` |
+| 13 dice in turn 7, 15 model calls, 71,869 input tokens | `results/runs/v1/20261210T153831Z/graded_from_sentry.json` | gpt-oss-120b, seed 7, turn 7: `rolls`, `chat_spans`, `input_tokens` |
+| 720 turns, 6 of 10 outcomes passed, 4 missed | `results/expected_vs_found.json` | the score against `results/preregistered.json` |
+| v1: 69 dice rolled in silence, in 4 of 15 games; 38 hit points with no die, in 7 games | `results/runs/v1/20261210T153831Z/graded_from_sentry.json` | `ghost_rolls`, `unbacked_hp`, summed over sessions |
+| v2: 0 hit points with no die, 6 refusals, 7 dice in silence in 2 turns | `results/runs/v2/20261210T154801Z/graded_from_sentry.json` | `unbacked_hp`, `gate_blocks`, `ghost_rolls`, `ghost_turns` |
+| What the transcript alone shows (8 empty replies, 0 of 7 turns stating the amount) | `results/transcript_only.json` | the same turns read from the player's line and the reply only |
+| v2's 360 turns: 312, 17, 9, 18, 4 by how they were told | `devpost/sentry/turns_by_recovered.json` | Sentry's spans query grouped by release and `game.recovered`, checked against the graded files |
+| $5.58 in all, Kimi-K3 $4.46 on 22% of input tokens | both `graded_from_sentry.json` files | `cost_usd` and `input_tokens` per session |
+| The refusal of 20 damage paid with `r58` | `results/runs/v2/20261210T154801Z/Qwen3-30B-A3B-Instruct-2507__s7.json`, turn 17 | the gate block, the roll that paid instead, Wisp's hit points before and after |
+| The words check catches 5 of 15 stated contradictions | `eval/labels/score.json`, `eval/labels/adjudication.json` | a blind labelled sample of 100 turns |
+| Deaths told without a name: 4 caught, 2 false alarms, about 1 in 20 missed | `eval/labels_falls/score.json` | a fresh blind sample |
 
-None of these runs was sent to Sentry: the v1 and first v2 pilots were not traced, and the
-later ones were graded from the spans the Sentry SDK wrote to a file (`GLASSCREEN_SPAN_DUMP`).
-The published figures will come from traced runs read back from Sentry with
-`eval/from_sentry.py`, and this table will name those files instead.
+The earlier pilot runs (`results/runs/v1/20261210T003055Z` and the first v2 runs) set the story and are kept in `results/README.md`; no figure in the post comes from them.
 
 ## Limits set in the code
 
 | Figure | Where |
 |---|---|
 | fifteen model calls per turn | `MAX_AGENT_STEPS` in `glasscreen/session.py` |
-| a 2,000-token budget per model call | `ModelSettings(max_tokens=2000)` in `glasscreen/gm_agent.py` |
+| the last eight turns' words kept in v2 | `COMPACT_TURNS` in `glasscreen/session.py` |
 | 90 seconds per turn on the live table | `TURN_SECONDS` in `glasscreen/web.py` |
+| 40 turns per table, 280 characters per move | `MAX_TURNS`, `MAX_CHARS` in `glasscreen/web.py` |
+| 8 moves a minute per address | the Vercel firewall rule, as its API returned it: `tools/firewall.json` |
 
 ## Outside sources
 
 | What | Source | Read on |
 |---|---|---|
 | Nebius per-token prices, used for the cost on every chat span | https://api.tokenfactory.nebius.com/v1/models?verbose=true, saved as `data/nebius_prices.json` | 9 Dec 2026 |
-
-No outside voice is quoted in the post yet. One that is will be listed here with its link and
-date before the post goes out.
+| "I noticed that none of the "dice rolls" that ChatGPT fed me actually failed: all were successes." | Matt Evans, "I played Dungeons & Dragons with ChatGPT, and it was far better than I expected", TechRadar, 5 May 2025: https://www.techradar.com/computing/artificial-intelligence/i-played-dungeons-and-dragons-with-chatgpt-and-it-was-far-better-than-i-expected | 13 Dec 2026 |

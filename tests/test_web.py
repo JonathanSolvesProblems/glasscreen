@@ -83,6 +83,7 @@ def _sentry_answers(monkeypatch, answer):
     monkeypatch.setenv("SENTRY_AUTH_TOKEN", "token")
     monkeypatch.setenv("GLASSCREEN_DAILY_USD", "3")
     monkeypatch.setitem(web._sentry_spend, "day", "")
+    monkeypatch.setitem(web._sentry_spend, "ok_day", "")
     monkeypatch.setitem(web._spent, "day", web._today())
     monkeypatch.setitem(web._spent, "usd", 0.5)
     return calls
@@ -226,10 +227,66 @@ def test_deployed_table_refuses_turns_when_sentry_spend_cannot_be_read(monkeypat
 
 def test_turns_in_flight_hold_back_their_worst_case_cost(monkeypatch):
     _sentry_answers(monkeypatch, 2.9)
+    monkeypatch.setattr(web, "WORST_TURN_USD", 0.05)
     assert web.spend_ok()[0]   # $2.90 + one worst-case turn ($0.05) fits under $3
     monkeypatch.setitem(web._reserved, "usd", 2 * web.WORST_TURN_USD)
     ok, spent, _ = web.spend_ok()
     assert not ok and abs(spent - 3.0) < 1e-9   # two turns already playing leave no room for a third
+
+
+def test_turns_that_start_together_cannot_share_the_last_room_under_the_cap(monkeypatch):
+    """Found by the code review of 13 Dec 2026: six turns sent at once all started when there was room
+    for one, because the reserve was taken after an await. The check and the reserve are now one step."""
+    import asyncio
+
+    import httpx
+    from fastapi.responses import JSONResponse
+
+    _sentry_answers(monkeypatch, 2.92)   # $2.92 + $0.05 fits under $3; a second $0.05 does not
+    monkeypatch.setattr(web, "WORST_TURN_USD", 0.05)
+    started = []
+
+    async def plays(t, st, text):
+        started.append(text)
+        await asyncio.sleep(0.2)
+        return JSONResponse({"ok": True})
+
+    monkeypatch.setattr(web, "_play", plays)
+    state = client.post("/api/table").json()["state"]
+
+    async def six():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=web.app), base_url="http://t") as c:
+            return await asyncio.gather(*[c.post("/api/turn", json={"state": state, "text": f"move {i}"},
+                                                 headers={"x-forwarded-for": f"203.0.113.{i}"}) for i in range(6)])
+    codes = sorted(r.status_code for r in asyncio.run(six()))
+    assert len(started) == 1 and codes == [200, 503, 503, 503, 503, 503]
+    assert web._reserved["usd"] == 0.0   # every reserve is handed back
+
+
+def test_a_failed_read_after_midnight_does_not_open_the_table(monkeypatch):
+    """Found by the code review: yesterday's good reading kept a failed read at 00:00 UTC looking fresh."""
+    import time
+
+    import httpx
+
+    _sentry_answers(monkeypatch, httpx.ConnectTimeout("no route"))
+    monkeypatch.setattr(web, "DEPLOYED", True)
+    yesterday = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 86400))
+    monkeypatch.setitem(web._sentry_spend, "day", yesterday)
+    monkeypatch.setitem(web._sentry_spend, "ok_day", yesterday)
+    monkeypatch.setitem(web._sentry_spend, "ok_at", time.time() - 10)
+    monkeypatch.setitem(web._sentry_spend, "at", 0.0)
+    assert web.spend_ok()[0] is False and web.spend_read() is False
+
+
+def test_the_worst_case_turn_follows_the_live_models_price():
+    from glasscreen.config import load_prices
+
+    p = load_prices()["openai/gpt-oss-120b"]
+    want = web.MAX_AGENT_STEPS * (25_000 * p["input"] + 2000 * p["output"]) + 25_000 * p["input"] + 3000 * p["output"]
+    assert abs(web.worst_turn_usd("openai/gpt-oss-120b") - want) < 1e-12
+    assert web.worst_turn_usd("openai/gpt-oss-120b") > 4 * 0.0187   # the dearest recorded turn, with room
+    assert web.worst_turn_usd("no/such-model") == 0.25
 
 
 def test_a_blank_move_is_refused_before_any_model_call():
@@ -268,6 +325,9 @@ def test_an_ipv6_visitor_counts_as_their_64():
         return Request({"type": "http", "headers": [(b"x-forwarded-for", addr.encode())], "client": None})
     assert web.visitor(req("2001:db8:1:2::a")) == web.visitor(req("2001:db8:1:2:ffff::9")) == "2001:db8:1:2::/64"
     assert web.visitor(req("203.0.113.9")) == "203.0.113.9"
+    # an IPv4 visitor seen on a dual-stack socket keeps its own address, not ::/64 shared with every other
+    assert web.visitor(req("::ffff:203.0.113.9")) == "203.0.113.9"
+    assert web.visitor(req("::ffff:198.51.100.7")) == "198.51.100.7"
 
 
 def test_only_turns_are_traced_from_the_web_server():
@@ -277,7 +337,9 @@ def test_only_turns_are_traced_from_the_web_server():
         return {"asgi_scope": {"type": "http", "method": method, "path": path}, "transaction_context": {}}
     assert sample(http("POST", "/api/turn")) == 1.0
     assert sample(http("GET", "/")) == sample(http("POST", "/api/table")) == sample(http("GET", "/api/span")) == 0.0
-    assert sample({"transaction_context": {"op": "game.turn"}, "asgi_scope": {"type": "http", "path": "/x"}}) == 1.0
+    # In the web server a game.turn span is a child of the POST /api/turn span and takes its decision, so
+    # the sampler is asked only about the request. In the eval runner game.turn is the root, and it is kept.
+    assert sample({"transaction_context": {"op": "game.turn"}}) == 1.0
     assert sample({"transaction_context": {"op": None}, "parent_sampled": None}) == 1.0   # the record runs
 
 
@@ -291,8 +353,17 @@ def test_the_csp_allows_exactly_the_inline_theme_script():
     csp = next(h["value"] for h in json.loads((ROOT / "vercel.json").read_text())["headers"][0]["headers"]
                if h["key"] == "Content-Security-Policy")
     assert "'unsafe-inline'" not in csp.split("script-src", 1)[1].split(";", 1)[0]
+    import shutil
+    import subprocess
+
     for page in ("index.html", "replay.html", "404.html"):
-        html = (ROOT / "public" / page).read_text(encoding="utf-8")
+        # the hash is of LF bytes, so the deploy must ship LF: git archive follows .gitattributes, not the
+        # machine's core.autocrlf (found by the code review: a CRLF archive broke the hash on the live site)
+        if shutil.which("git") and (ROOT / ".git").exists():
+            attr = subprocess.run(["git", "-C", str(ROOT), "check-attr", "eol", f"public/{page}"],
+                                  capture_output=True, text=True).stdout
+            assert attr.strip().endswith("eol: lf"), attr
+        html = (ROOT / "public" / page).read_bytes().decode("utf-8").replace("\r\n", "\n")
         for body in re.findall(r"<script>(.*?)</script>", html, re.S):
             digest = base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
             assert f"'sha256-{digest}'" in csp, page

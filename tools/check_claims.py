@@ -479,7 +479,8 @@ RETIRED = [
     *[(doc, r"7 (?:of 10|passed)|3 missed|three missed", "the score is 6 passed, 4 missed; v2 contradictions were 26, not 0")
       for doc in ("README.md", "results/README.md", "devpost/post.md", "public/index.html")],
     # the pilot figures the post led with before the traced runs existed
-    ("devpost/post.md", r"\b140\b|twelve dice|\b77\b", "the post quotes the traced record runs, not the untraced pilot"),
+    *[(doc, r"\b140\b|twelve dice|\b77\b", "the post quotes the traced record runs, not the untraced pilot")
+      for doc in ("devpost/post.md", "devpost/sources.md", "devpost/demo-script.md")],
 ]
 
 

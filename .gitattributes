@@ -1,0 +1,10 @@
+# Every text file is LF in the repo, in a checkout and in a `git archive`, whatever core.autocrlf says.
+# The CSP in vercel.json allows the inline theme script by the hash of its LF bytes; a CRLF deploy
+# (git archive on Windows with autocrlf on) broke that hash on the live site (code review, 13 Dec 2026).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.woff2 binary
+*.ico binary
+*.mp4 binary

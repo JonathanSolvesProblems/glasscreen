@@ -106,6 +106,23 @@ def test_channel_tokens_never_reach_the_player():
     assert strip_channel_tokens(None) == ("", 0)
 
 
+def test_the_models_own_analysis_and_tool_calls_never_reach_the_player():
+    """Found by the code review of 13 Dec 2026: with no final channel marked, the analysis came through
+    and was glued to the narration ("subtract 6.Grisk staggers.")."""
+    from glasscreen.session import strip_channel_tokens as strip
+
+    assert strip("<|channel|>analysis<|message|>Grisk has 10 hp, subtract 6.<|end|>Grisk staggers.")[0] == "Grisk staggers."
+    assert strip("<|message|>Brannoc swings.<|end|><|start|>assistant<|channel|>analysis<|message|>"
+                 "Should I roll damage? hp 10-6=4")[0] == "Brannoc swings."
+    # a tool call written into the reply, recipient after or before the channel
+    assert strip('Brannoc swings. <|channel|>commentary to=functions.roll_dice <|constrain|>json<|message|>'
+                 '{"dice":"1d20"}<|call|>')[0] == "Brannoc swings."
+    assert strip('<|start|>assistant to=functions.roll_dice<|channel|>commentary json<|message|>{"dice":"1d20"}'
+                 '<|call|>Wisp waits.')[0] == "Wisp waits."
+    assert strip("<|start|> Brannoc swings")[0] == "Brannoc swings"   # only a role word goes with <|start|>
+    assert strip("Line one.\n\nLine two.<|end|>")[0] == "Line one.\n\nLine two."
+
+
 def test_a_turn_tells_the_player_the_words_without_tokens(monkeypatch):
     class R:
         def __init__(self, out):

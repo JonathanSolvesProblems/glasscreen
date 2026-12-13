@@ -39,21 +39,42 @@ COMPACT_TURNS = 8      # v2 compact: the last 8 turns' words; the table state is
 # gpt-oss writes in OpenAI's harmony format, and now and then its channel tokens reach the reply text.
 # Found on the live table, 13 Dec 2026: a turn's narration began "<|message|>Brannoc’s axe lands...".
 # (The record runs saw the same leak in a tool name: roll_dice<|channel|>commentary.)
-_FINAL = re.compile(r"<\|channel\|>\s*final(?:\s*<\|constrain\|>\s*\w+)?\s*(?:<\|message\|>)?")
-_HARMONY = re.compile(r"<\|start\|>\s*\w*|<\|channel\|>\s*\w+(?:\s+to=[\w.:-]+)?(?:\s*<\|constrain\|>\s*\w+)?|<\|[a-z_]+\|>")
+_TOKEN = re.compile(r"<\|[a-z_]+\|>")
+_ROLE = r"(?:assistant|user|system|developer|tool)\b"
+# a message header: [<|start|>role [to=recipient]] <|channel|>name [to=recipient] [<|constrain|>json] <|message|>
+_HEADER = re.compile(r"(?:<\|start\|>\s*" + _ROLE + r"(?P<to1>\s+to=[\w.:-]+)?\s*)?<\|channel\|>\s*(?P<ch>\w+)"
+                     r"(?P<rest>(?:(?!<\|(?:message|end|start|call|return)\|>).)*)<\|message\|>", re.S)
+_STOP = re.compile(r"<\|(?:end|call|return)\|>")
+_START = re.compile(r"<\|start\|>\s*" + _ROLE + r"(?:\s+to=[\w.:-]+)?")
 
 
 def strip_channel_tokens(text: str | None) -> tuple[str, int]:
-    """(the reply without harmony tokens, how many were found). When the model's final channel is marked,
-    only what follows it is the reply: anything before it is the model's own analysis, not for the player."""
+    """(the reply without harmony tokens, how many tokens were found).
+
+    The text is cut into messages at each channel header. When a final channel is marked, its last
+    message is the reply. Otherwise analysis messages (the model's own reasoning) and tool calls (a
+    header with a recipient, to=functions.x) are dropped, and the rest is kept. Each removed token
+    leaves a space, so two messages are never glued into one word."""
     text = text or ""
-    found = len(_HARMONY.findall(text))
+    found = len(_TOKEN.findall(text))
     if not found:
         return text, 0
-    finals = list(_FINAL.finditer(text))
-    if finals:
-        text = text[finals[-1].end():]
-    return _HARMONY.sub("", text).strip(), found
+    heads = list(_HEADER.finditer(text))
+    pieces: list[tuple[str | None, str]] = []
+    pos = 0
+    for i, h in enumerate(heads):
+        pieces.append((None, text[pos:h.start()]))
+        limit = heads[i + 1].start() if i + 1 < len(heads) else len(text)
+        stop = _STOP.search(text, h.end(), limit)
+        tool_call = "to=" in (h.group("to1") or "") + h.group("rest")
+        pieces.append(("tool" if tool_call else h.group("ch").lower(), text[h.end():stop.start() if stop else limit]))
+        pos = stop.end() if stop else limit
+    pieces.append((None, text[pos:]))
+    finals = [s for ch, s in pieces if ch == "final"]
+    kept = finals[-1:] if finals else [s for ch, s in pieces if ch not in ("analysis", "tool")]
+    out = _TOKEN.sub(" ", _START.sub(" ", " ".join(kept)))
+    out = re.sub(r"[ \t]{2,}", " ", out)
+    return re.sub(r" *\n *", "\n", out).strip(), found
 
 
 def _usage(responses: list) -> tuple[int, int, int, int]:

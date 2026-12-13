@@ -401,9 +401,12 @@ new ResizeObserver(settleReceipt).observe($("receipt"));
 
 api("/api/health").then((h) => {
   if (h && h.model) $("model").textContent = h.model.split("/").pop();
-  if (h && h.spend_ok === false) { // say so before anyone types a move
+  if (h && h.spend_ok === false) { // say so before anyone types a move, and say which reason it is
+    const why = h.spend_read_from_sentry === false
+      ? "The table cannot read today's model spend from Sentry just now, so it is not starting turns. Reload in a few minutes."
+      : "Today's model budget is spent, or held by turns being played right now. Reload in a minute; if it is spent, the table opens again at 00:00 UTC.";
     $("go").disabled = true;
-    $("fault").innerHTML = `Today's model budget is spent, so the table is closed until 00:00 UTC. <a href="/replay.html">The replay</a> still plays.`;
+    $("fault").innerHTML = `${why} <a href="/replay.html">The replay</a> still plays.`;
     $("fault").hidden = false;
   }
 }).catch(() => {});

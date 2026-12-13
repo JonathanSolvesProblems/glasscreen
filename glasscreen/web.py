@@ -11,7 +11,8 @@ Caps, because the model calls cost money (rule: patched, capped, watched):
   daily model-spend cap (GLASSCREEN_DAILY_USD) checked before every turn against the cost Sentry
   recorded for this environment today. On the deployed table the cap fails closed: when Sentry's
   figure cannot be read, no new turn starts. Each turn in flight holds back a worst-case cost
-  until it ends, so turns started together cannot slip past the cap between Sentry's readings.
+  (worst_turn_usd) until it ends, taken in the same step as the check, so turns started together
+  on one instance cannot slip past the cap between Sentry's readings.
 
 Limits, stated: the in-flight guard and the reserve live in one instance's memory, so a script
 spread over many instances is held back by the host's own rate limit, not by this file (a Vercel
@@ -44,7 +45,7 @@ from pydantic import BaseModel, StringConstraints
 
 from .config import ROOT
 from .gm_agent import build_game_master
-from .session import COMPACT_TURNS, ledger_recap, play_turn
+from .session import COMPACT_TURNS, MAX_AGENT_STEPS, ledger_recap, play_turn
 from .table import Creature, Table, TurnRecord
 from .telemetry import init_sentry
 
@@ -107,11 +108,29 @@ def dice_key(session_id: str) -> bytes:
 # count stands. On the deployed table a figure older than SPEND_STALE seconds, or none, closes it.
 
 _spent = {"day": "", "usd": 0.0}
-_sentry_spend = {"day": "", "usd": 0.0, "at": 0.0, "ok_at": 0.0, "error": None}
+_sentry_spend = {"day": "", "usd": 0.0, "at": 0.0, "ok_at": 0.0, "ok_day": "", "error": None}
 _reserved = {"usd": 0.0}   # worst-case cost held for the turns this instance is playing now
 SENTRY_SPEND_TTL = 60
 SPEND_STALE = 600
-WORST_TURN_USD = float(os.environ.get("GLASSCREEN_WORST_TURN_USD", "0.05"))   # 15 calls at 25k tokens, with room
+WORST_CALL_INPUT = 25_000                 # input tokens of one long-history model call, rounded up
+GM_MAX_OUTPUT, SCRIBE_MAX_OUTPUT = 2000, 3000   # the output budgets in gm_agent.py (release v2, the scribe)
+
+
+def worst_turn_usd(model: str = MODEL) -> float:
+    """The most one turn can cost: every model call the turn allows, each with a long history and its
+    whole output budget, plus the scribe's call. Recorded gpt-oss-120b turns cost at most $0.0187.
+    A model with no published price holds back $0.25 a turn."""
+    if os.environ.get("GLASSCREEN_WORST_TURN_USD"):
+        return float(os.environ["GLASSCREEN_WORST_TURN_USD"])
+    from .config import load_prices
+    p = load_prices().get(model)
+    if not p:
+        return 0.25
+    call = lambda out: WORST_CALL_INPUT * p["input"] + out * p["output"]  # noqa: E731
+    return MAX_AGENT_STEPS * call(GM_MAX_OUTPUT) + call(SCRIBE_MAX_OUTPUT)
+
+
+WORST_TURN_USD = worst_turn_usd()
 
 
 def _today() -> str:
@@ -136,7 +155,7 @@ def sentry_spend_today() -> float:
                               ("start", f"{day}T00:00:00Z"), ("end", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))])
         r.raise_for_status()
         usd = float((r.json().get("data") or [{}])[0].get(field) or 0.0)
-        _sentry_spend.update(day=day, usd=usd, at=now, ok_at=now, error=None)
+        _sentry_spend.update(day=day, usd=usd, at=now, ok_at=now, ok_day=day, error=None)
     except Exception as e:  # noqa: BLE001  a failed read keeps the last answer, and says so in /api/health
         _sentry_spend.update(at=now, error=f"{type(e).__name__}: {str(e)[:120]}")
         if _sentry_spend["day"] != day:
@@ -145,13 +164,15 @@ def sentry_spend_today() -> float:
 
 
 def spend_read() -> bool:
-    """True when this instance holds a reading of today's spend from Sentry that is recent enough."""
-    return (_sentry_spend["day"] == _today() and _sentry_spend["ok_at"] > 0
+    """True when this instance holds a reading of today's spend from Sentry, taken today and recently.
+    (A failed read after 00:00 UTC moves the day on with $0; only a successful read moves ok_day.)"""
+    return (_sentry_spend["ok_day"] == _today() and _sentry_spend["ok_at"] > 0
             and time.time() - _sentry_spend["ok_at"] < SPEND_STALE)
 
 
 def spend_ok() -> tuple[bool, float, float]:
-    """(a new turn may start, what today has cost so far plus what turns in flight may cost, the cap)."""
+    """(a new turn may start, what today has cost so far plus what turns in flight may cost, the cap).
+    It may call Sentry when its cached figure is older than SENTRY_SPEND_TTL."""
     cap = float(os.environ.get("GLASSCREEN_DAILY_USD", "3"))
     if _spent["day"] != _today():
         _spent.update(day=_today(), usd=0.0)
@@ -183,6 +204,8 @@ def visitor(request: Request) -> str:
         ip = ipaddress.ip_address(addr)
     except ValueError:
         return addr
+    if ip.version == 6 and ip.ipv4_mapped:   # ::ffff:203.0.113.9 is an IPv4 visitor on a dual-stack socket
+        ip = ip.ipv4_mapped
     return str(ipaddress.ip_network(f"{ip}/64", strict=False)) if ip.version == 6 else str(ip)
 
 
@@ -261,10 +284,16 @@ async def turn(body: TurnIn, request: Request) -> JSONResponse:
     t = Table.from_dict(st["table"], key=dice_key(st["table"]["session_id"]))
     if t.turn >= MAX_TURNS:
         raise HTTPException(429, f"This table has played its {MAX_TURNS} turns. Start a new one.")
-    ok, spent, cap = await asyncio.to_thread(spend_ok)
+    # Read Sentry's figure off the event loop first. The check and the reserve below then run with no
+    # await between them, so two turns that start together cannot both take the last room under the cap.
+    await asyncio.to_thread(sentry_spend_today)
+    ok, spent, cap = spend_ok()   # the figure was just cached, so this makes no call to Sentry
     if not ok and DEPLOYED and not spend_read():
         raise HTTPException(503, "The table cannot read today's model spend from Sentry just now, so it is not "
                                  "starting new turns. Try again in a few minutes.")
+    if not ok and spent - _reserved["usd"] + WORST_TURN_USD <= cap:
+        raise HTTPException(503, "Turns being played right now are holding back the last of today's model budget. "
+                                 "Try again in a minute.")
     if not ok:
         raise HTTPException(503, f"Today's model budget (${cap:.2f}) is spent. The table opens again at 00:00 UTC.")
     who = visitor(request)
@@ -350,7 +379,7 @@ def read_span(trace: str, span: str) -> dict:
         return _span_cache[(trace, span)]
     now = time.time()
     missing = _span_missing.get((trace, span))
-    if missing and now - missing[0] < SPAN_MISSING_TTL:   # every open receipt asks again every 30 s
+    if missing and now - missing[0] < SPAN_MISSING_TTL:   # another tab, or a reload, asking about the same span
         return missing[1]
     org, token = os.environ.get("SENTRY_ORG"), os.environ.get("SENTRY_AUTH_TOKEN")
     if not (org and token):
@@ -377,7 +406,7 @@ def read_span(trace: str, span: str) -> dict:
                "why": "Sentry does not return this span yet. A span is usually readable a few minutes after its roll."}
         if len(_span_missing) > 2000:
             _span_missing.clear()
-        _span_missing[(trace, span)] = (now, out)
+        _span_missing[(trace, span)] = (time.time(), out)   # timed from Sentry's answer, not the question
         return out
     out = {"found": True, "read_at": read_at, "span": _span_view(row)}
     if len(_span_cache) < 2000:
