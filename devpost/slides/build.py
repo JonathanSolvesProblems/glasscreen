@@ -306,7 +306,7 @@ def capture_live() -> None:
     CAPS.mkdir(exist_ok=True)
     with sync_playwright() as p:
         b = p.chromium.launch()
-        ctx = b.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=2)
+        ctx = b.new_context(viewport={"width": 1100, "height": 900}, device_scale_factor=2)   # the narrowest width that keeps the two columns: the record reads larger
         ctx.add_init_script("localStorage.setItem('glasscreen.theme','night');")
         pg = ctx.new_page()
         pg.goto(f"https://{S.SITE}/replay.html#turn-7"); pg.wait_for_timeout(2500)

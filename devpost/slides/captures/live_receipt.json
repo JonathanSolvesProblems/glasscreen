@@ -1,6 +1,6 @@
 {
  "url": "https://glasscreen.jonathansolvesproblems.com/replay.html#turn-7",
  "roll": "r25",
- "sentry_said": "Sentry returned this at 15:02:29 UTC on 13 December 2026: execute_tool roll_dice, status ok, 1.29 ms, begun 15:39:06 UTC on 10 December 2026, environment eval, release glasscreen@1.0.0+v1.\n\nIt was asked for dice \u201c1d20+4\u201d, roller \u201cBrannoc\u201d, reason \u201cBrannoc attacks Grisk\u201d.\n\nIt answered roll_id r25, dice \u201c1d20+4\u201d, faces 8, modifier 4, total 12.",
- "returned_at": "15:02:29 UTC on 13 December 2026"
+ "sentry_said": "Sentry returned this at 15:15:53 UTC on 13 December 2026: execute_tool roll_dice, status ok, 1.29 ms, begun 15:39:06 UTC on 10 December 2026, environment eval, release glasscreen@1.0.0+v1.\n\nIt was asked for dice \u201c1d20+4\u201d, roller \u201cBrannoc\u201d, reason \u201cBrannoc attacks Grisk\u201d.\n\nIt answered roll_id r25, dice \u201c1d20+4\u201d, faces 8, modifier 4, total 12.",
+ "returned_at": "15:15:53 UTC on 13 December 2026"
 }

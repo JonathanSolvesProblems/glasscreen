@@ -178,10 +178,11 @@ export function wireReadback(host) {
 // in cqi of the stage like the pane's own width p.w. Two neighbouring boxes never meet, so a row kept
 // inside its box never stands in front of a neighbour's dice.
 const DIE = 5.3;   // a die's width in cqi (--die)
-const GAP = 0.45;  // the widest gap between two dice in a row, in cqi
+const GAP = 0.45;  // the widest gap between two dice in a row, in cqi; it shrinks with the dice (--crowd)
 const BOX = 1.12;  // the dice box's width, in pane widths
 const LAP = 0.22;  // the most of a die its neighbour in front may cover: a two-digit face stays whole
 const SHOWN = 6;   // rollHtml draws at most six dice of one roll
+const REFUSED = 1.18; // a refused die stands a size larger (glasscreen.css: .die.refused)
 
 export function renderPanes(host, creatures, byPane, stray, opts = {}) {
   let seq = 0; // the dice land one after another across the whole screen, not pane by pane
@@ -194,10 +195,17 @@ export function renderPanes(host, creatures, byPane, stray, opts = {}) {
     // and once they would cover more than LAP of a neighbour they step down in size together, so no face
     // and no click target is hidden behind the die in front (a crowded pane read r16's 14 as 4), and no
     // die reaches the next pane's dice (r25 of Brannoc's once ran into Wisp's r13)
-    const n = rolls.reduce((a, r) => a + Math.min(SHOWN, Math.max(1, (r.faces || []).length)), 0);
-    const row = Math.max(1, (BOX * p.w - (n - 1) * GAP) / DIE); // die widths the box holds at full size
-    const size = n > 1 ? Math.min(1, row / (n - (n - 1) * LAP)) : 1;
-    const lap = n > row / size ? Math.max(-LAP, (row / size - n) / (n - 1)).toFixed(3) : 0;
+    // In die widths at full size: w, the dice themselves (a refused one counts 1.18); row, the box; g, a gap.
+    // Everything in the row scales with the dice, so at size s the row is s * (w + (n-1)(g + lap)).
+    let n = 0, w = 0;
+    for (const r of rolls) {
+      const k = Math.min(SHOWN, Math.max(1, (r.faces || []).length));
+      n += k; w += k * (opts.refusedIds?.has(r.roll_id) ? REFUSED : 1);
+    }
+    const row = BOX * p.w / DIE, g = GAP / DIE;
+    const slack = n > 1 ? (row - w) / (n - 1) - g : 0;   // the lap that fills the box exactly at full size
+    const size = slack >= -LAP ? 1 : row / (w + (n - 1) * (g - LAP));
+    const lap = slack >= 0 ? 0 : Math.max(-LAP, slack).toFixed(3);
     return `<li class="pane${p.lamp ? " lamp" : ""}" style="left:${p.l}%;width:${p.w}%;top:${p.t}%;height:${p.b - p.t}%;--side:${p.side};--lap:${lap};--crowd:${size.toFixed(3)};--step:${size < 1 ? 0 : 0.06}"
       aria-label="${esc(c.name)}${c.hp == null ? "" : c.hp <= 0 ? ", down" : `, ${c.hp} of ${c.max_hp} hit points`}${rolls.length ? `, ${rolls.length} ${rolls.length === 1 ? "roll" : "rolls"} this turn` : ""}">
       ${whoHtml(c)}
