@@ -61,12 +61,16 @@ async function api(path, body) {
 }
 
 // A refusal in the player's words. The message the table gave the game master is kept in the ledger.
-function refusalText(b) {
+// An unknown roll can be one the game master named before rolling it, then rolled: say so, or the
+// refusal under that die would call a die on the table "never made" (live table, 13 Dec 2026).
+function refusalText(b, t) {
   const id = b.roll_id ? `<span class="rec">${esc(b.roll_id)}</span>` : "a roll";
   const to = esc(paneName(b.name || "nobody"));
   const verb = b.tool === "heal" ? "heal" : "damage";
   const what = {
-    unknown_roll: `The game master tried to ${verb} ${to} with ${id}, a roll that was never made.`,
+    unknown_roll: (t?.rolls || []).some((r) => r.roll_id === b.roll_id)
+      ? `The game master tried to ${verb} ${to} with ${id} before that roll was made.`
+      : `The game master tried to ${verb} ${to} with ${id}, a roll that was never made.`,
     old_roll: `The game master tried to ${verb} ${to} with ${id}, a roll from an earlier turn.`,
     d20_as_amount: `The game master tried to use ${id}, a d20 that decides whether a blow lands, as the amount to ${verb} ${to}.`,
     roll_reused: `The game master tried to spend ${id} a second time, on ${to}. One roll pays once.`,
@@ -95,7 +99,7 @@ function receiptHtml(r, t, more = "") {
   return receiptParts(`<h2 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h2>
     <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}</span>: ${sumText(r)}.</p>
     ${spent.map((h) => `<p class="entry-line">It paid for ${changeText(h)}.</p>`).join("")}
-    ${refused.map((b) => `<p class="entry-line refused">${refusalText(b)}</p>`).join("")}${more}`,
+    ${refused.map((b) => `<p class="entry-line refused">${refusalText(b, t)}</p>`).join("")}${more}`,
     `${ids}${readbackHtml(r)}`);
 }
 
@@ -156,7 +160,7 @@ function notesFor(t, ledger = false) {
     out.push(`<li class="hp">${changeText(h)}, paid by ${h.roll_id ? `<span class="rec">${esc(h.roll_id)}</span>` : "no roll"}${h.dice ? ` <span class="num">${esc(h.dice)}</span>` : ""}</li>`);
   }
   for (const b of t.gate_blocks || []) {
-    out.push(`<li class="refused">${refusalText(b)}${ledger ? ` <span class="why">The table told the game master: ${esc(b.message)}</span>` : ""}</li>`);
+    out.push(`<li class="refused">${refusalText(b, t)}${ledger ? ` <span class="why">The table told the game master: ${esc(b.message)}</span>` : ""}</li>`);
   }
   if (t.recovered === "recap") out.push(`<li>The game master stopped without telling this turn. The scribe, a second model with no dice, told it from the ledger, and its words were checked like the game master's.</li>`);
   if (t.recovered === "ledger") {
