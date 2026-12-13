@@ -5,6 +5,5 @@
       "maxDuration": 120,
       "includeFiles": "{glasscreen,public,data,scenarios}/**"
     }
-  },
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+  }
 }
