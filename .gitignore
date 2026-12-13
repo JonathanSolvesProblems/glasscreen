@@ -10,3 +10,10 @@ data/tables/
 
 # rendered slide HTML holds absolute local paths
 devpost/slides/.render/
+
+# raw demo footage, kept local (the demo-video pipeline reads it from here)
+broll/
+_videos/
+*.webm
+demo.mp4
+*.edit-plan.json

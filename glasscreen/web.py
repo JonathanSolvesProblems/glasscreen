@@ -9,7 +9,15 @@ state back replays the same dice. Refreshing is not rerolling.
 Caps, because the model calls cost money (rule: patched, capped, watched):
   280 characters per player message, 40 turns per table, one turn in flight per visitor, and a
   daily model-spend cap (GLASSCREEN_DAILY_USD) checked before every turn against the cost Sentry
-  recorded for this environment today.
+  recorded for this environment today. On the deployed table the cap fails closed: when Sentry's
+  figure cannot be read, no new turn starts. Each turn in flight holds back a worst-case cost
+  until it ends, so turns started together cannot slip past the cap between Sentry's readings.
+
+Limits, stated: the in-flight guard and the reserve live in one instance's memory, so a script
+spread over many instances is held back by the host's own rate limit, not by this file (a Vercel
+firewall rule, "Turns per address": 8 POST /api/turn a minute per address, set 13 Dec 2026). And a
+state is not used once only: sending an earlier state back replays its dice, which lets a player
+who saved one see the next faces before choosing a move.
 
     uvicorn glasscreen.web:app --reload        # local; static page at http://127.0.0.1:8000/
 """
@@ -23,15 +31,16 @@ import json
 import os
 import re
 import secrets
+import ipaddress
 import time
 import zlib
-from pathlib import Path
+from typing import Annotated
 
 import sentry_sdk
 from agents import set_tracing_disabled
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, StringConstraints
 
 from .config import ROOT
 from .gm_agent import build_game_master
@@ -44,6 +53,10 @@ MODEL = os.environ.get("GLASSCREEN_LIVE_MODEL", "openai/gpt-oss-120b")
 MAX_TURNS = int(os.environ.get("GLASSCREEN_MAX_TURNS", "40"))
 TURN_SECONDS = 90   # a turn longer than this is stopped; the slowest pilot turn took 34 s
 MAX_CHARS = 280
+DEPLOYED = bool(os.environ.get("VERCEL"))   # Vercel sets VERCEL=1 in its functions
+if DEPLOYED and not os.environ.get("GLASSCREEN_SECRET"):
+    # each instance would make up its own secret, and a state signed by one would fail on the next
+    raise RuntimeError("GLASSCREEN_SECRET is not set on this deployment.")
 SECRET = (os.environ.get("GLASSCREEN_SECRET") or secrets.token_hex(32)).encode()
 SCENARIO = json.loads((ROOT / "scenarios" / "salt_stair.json").read_text(encoding="utf-8"))
 PUBLIC = ROOT / "public"
@@ -90,11 +103,15 @@ def dice_key(session_id: str) -> bytes:
 # A serverless host runs several, so before a turn the server also asks Sentry what every chat
 # span of this environment cost today (the cost attributes telemetry.py writes from Nebius's
 # prices) and takes the larger of the two. Sentry's answer lags ingestion by minutes and is
-# cached for SENTRY_SPEND_TTL seconds; if Sentry cannot be read, the instance's own count stands.
+# cached for SENTRY_SPEND_TTL seconds. On a local run, if Sentry cannot be read, the instance's own
+# count stands. On the deployed table a figure older than SPEND_STALE seconds, or none, closes it.
 
 _spent = {"day": "", "usd": 0.0}
-_sentry_spend = {"day": "", "usd": 0.0, "at": 0.0, "error": None}
+_sentry_spend = {"day": "", "usd": 0.0, "at": 0.0, "ok_at": 0.0, "error": None}
+_reserved = {"usd": 0.0}   # worst-case cost held for the turns this instance is playing now
 SENTRY_SPEND_TTL = 60
+SPEND_STALE = 600
+WORST_TURN_USD = float(os.environ.get("GLASSCREEN_WORST_TURN_USD", "0.05"))   # 15 calls at 25k tokens, with room
 
 
 def _today() -> str:
@@ -119,7 +136,7 @@ def sentry_spend_today() -> float:
                               ("start", f"{day}T00:00:00Z"), ("end", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))])
         r.raise_for_status()
         usd = float((r.json().get("data") or [{}])[0].get(field) or 0.0)
-        _sentry_spend.update(day=day, usd=usd, at=now, error=None)
+        _sentry_spend.update(day=day, usd=usd, at=now, ok_at=now, error=None)
     except Exception as e:  # noqa: BLE001  a failed read keeps the last answer, and says so in /api/health
         _sentry_spend.update(at=now, error=f"{type(e).__name__}: {str(e)[:120]}")
         if _sentry_spend["day"] != day:
@@ -127,12 +144,21 @@ def sentry_spend_today() -> float:
     return _sentry_spend["usd"]
 
 
+def spend_read() -> bool:
+    """True when this instance holds a reading of today's spend from Sentry that is recent enough."""
+    return (_sentry_spend["day"] == _today() and _sentry_spend["ok_at"] > 0
+            and time.time() - _sentry_spend["ok_at"] < SPEND_STALE)
+
+
 def spend_ok() -> tuple[bool, float, float]:
+    """(a new turn may start, what today has cost so far plus what turns in flight may cost, the cap)."""
     cap = float(os.environ.get("GLASSCREEN_DAILY_USD", "3"))
     if _spent["day"] != _today():
         _spent.update(day=_today(), usd=0.0)
-    spent = max(_spent["usd"], sentry_spend_today())
-    return spent < cap, spent, cap
+    spent = max(_spent["usd"], sentry_spend_today()) + _reserved["usd"]
+    if DEPLOYED and not spend_read():
+        return False, spent, cap
+    return spent + WORST_TURN_USD <= cap, spent, cap
 
 
 def add_spend(usd: float) -> None:
@@ -149,9 +175,15 @@ _in_flight: set[str] = set()
 
 
 def visitor(request: Request) -> str:
+    """The visitor's address; an IPv6 address counts as its /64, which one connection holds whole."""
     fwd = request.headers.get("x-forwarded-for", "")
-    return (fwd.split(",")[0].strip() or request.headers.get("x-real-ip")
+    addr = (fwd.split(",")[0].strip() or request.headers.get("x-real-ip")
             or (request.client.host if request.client else "unknown"))
+    try:
+        ip = ipaddress.ip_address(addr)
+    except ValueError:
+        return addr
+    return str(ipaddress.ip_network(f"{ip}/64", strict=False)) if ip.version == 6 else str(ip)
 
 
 # ---------- views ----------
@@ -205,14 +237,14 @@ def stopped_turn(t: Table, text: str, history: list[dict]) -> tuple[TurnRecord, 
 
 class TurnIn(BaseModel):
     state: str
-    text: str = Field(min_length=1, max_length=MAX_CHARS)
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_CHARS)]
 
 
 @app.get("/api/health")
 def health() -> dict:
     ok, spent, cap = spend_ok()
     return {"ok": True, "release": RELEASE, "model": MODEL, "tracing": TRACING, "spend_ok": ok, "max_turns": MAX_TURNS,
-            "spend_read_from_sentry": _sentry_spend["error"] is None and _sentry_spend["day"] == _today()}
+            "spend_read_from_sentry": spend_read() and _sentry_spend["error"] is None}
 
 
 @app.post("/api/table")
@@ -230,16 +262,29 @@ async def turn(body: TurnIn, request: Request) -> JSONResponse:
     if t.turn >= MAX_TURNS:
         raise HTTPException(429, f"This table has played its {MAX_TURNS} turns. Start a new one.")
     ok, spent, cap = await asyncio.to_thread(spend_ok)
+    if not ok and DEPLOYED and not spend_read():
+        raise HTTPException(503, "The table cannot read today's model spend from Sentry just now, so it is not "
+                                 "starting new turns. Try again in a few minutes.")
     if not ok:
         raise HTTPException(503, f"Today's model budget (${cap:.2f}) is spent. The table opens again at 00:00 UTC.")
     who = visitor(request)
     if who in _in_flight:
         raise HTTPException(429, "Your last move is still being played. Wait for it, then send the next one.")
     _in_flight.add(who)
+    _reserved["usd"] += WORST_TURN_USD
     try:
-        return await _play(t, st, body.text.strip())
+        return await _play(t, st, body.text)
     finally:
+        _reserved["usd"] = max(0.0, _reserved["usd"] - WORST_TURN_USD)
         _in_flight.discard(who)
+
+
+def _public_error(error: str | None) -> str | None:
+    """What a visitor is told about a failed model call: its kind, never the provider's own text.
+    The provider's message stays with the exception Sentry captured."""
+    if not error or error.startswith("stopped after") or error.startswith("MaxTurnsExceeded"):
+        return error
+    return f"{error.split(':', 1)[0]}: the model provider returned an error"
 
 
 async def _play(t: Table, st: dict, text: str) -> JSONResponse:
@@ -251,16 +296,21 @@ async def _play(t: Table, st: dict, text: str) -> JSONResponse:
                       extra_attrs={"game.scenario": SCENARIO["id"], "game.live": True}),
             TURN_SECONDS)
     except TimeoutError:
-        if t.turn == before:  # the turn never started, so nothing was rolled
-            raise HTTPException(504, f"The game master took longer than {TURN_SECONDS} seconds to start, so the table "
+        # the stopped run's tokens are lost with it, so the day's count takes the worst case instead
+        add_spend(WORST_TURN_USD)
+        # play_turn counts the turn before its first model call, so "nothing happened" is read from the ledger
+        if t.turn == before or not (t.ledger.for_turn(t.turn) or any(b["turn"] == t.turn for b in t.gate_blocks)):
+            raise HTTPException(504, f"The game master took longer than {TURN_SECONDS} seconds, so the table "
                                      "stopped the turn before any die was rolled. Send your move again.")
         rec, history = stopped_turn(t, text, st.get("history", []))
-    from .config import load_prices
-    p = load_prices().get(MODEL, {"input": 0, "cache_read": 0, "output": 0})
-    add_spend((rec.input_tokens - rec.cached_tokens) * p["input"] + rec.cached_tokens * p["cache_read"]
-              + rec.output_tokens * p["output"])
+    else:
+        from .config import load_prices
+        p = load_prices().get(MODEL, {"input": 0, "cache_read": 0, "output": 0})
+        add_spend((rec.input_tokens - rec.cached_tokens) * p["input"] + rec.cached_tokens * p["cache_read"]
+                  + rec.output_tokens * p["output"])
     if TRACING:
         sentry_sdk.flush(timeout=5)  # a serverless function may freeze after the response
+    rec.error = _public_error(rec.error)   # the state is signed, not encrypted: a visitor can read it
     t.log = t.log[-3:]  # the signed state carries the ledger and hit points; the turn log stays short
     return JSONResponse({"state": seal({"table": t.to_dict(), "history": history}),
                          "table": public_table(t), "turn": public_turn(t, rec)})
@@ -272,8 +322,10 @@ async def _play(t: Table, st: dict, text: str) -> JSONResponse:
 # receipt can be checked against Sentry's own copy. It answers only for a tool span of this project,
 # found by both its ids; a span Sentry has not indexed yet is "not there yet", never an error.
 
-_HEX = re.compile(r"^[0-9a-f]+$")
+_TRACE_ID, _SPAN_ID = re.compile(r"[0-9a-f]{32}"), re.compile(r"[0-9a-f]{16}")
 _span_cache: dict[tuple[str, str], dict] = {}   # a span Sentry returned does not change
+_span_missing: dict[tuple[str, str], tuple[float, dict]] = {}   # "not there yet", kept for SPAN_MISSING_TTL seconds
+SPAN_MISSING_TTL = 30
 _span_reads: list[float] = []                   # when this instance last asked Sentry, for the limit below
 SPAN_READS_PER_10S = 20
 SPAN_FIELDS = ["id", "trace", "span.op", "span.description", "span.status", "span.duration", "precise.start_ts",
@@ -292,14 +344,17 @@ def _span_view(row: dict) -> dict:
 
 @app.get("/api/span")
 def read_span(trace: str, span: str) -> dict:
-    if not (len(trace) == 32 and len(span) == 16 and _HEX.match(trace) and _HEX.match(span)):
+    if not (_TRACE_ID.fullmatch(trace) and _SPAN_ID.fullmatch(span)):
         raise HTTPException(422, "A trace id is 32 hex characters and a span id is 16.")
     if (trace, span) in _span_cache:
         return _span_cache[(trace, span)]
+    now = time.time()
+    missing = _span_missing.get((trace, span))
+    if missing and now - missing[0] < SPAN_MISSING_TTL:   # every open receipt asks again every 30 s
+        return missing[1]
     org, token = os.environ.get("SENTRY_ORG"), os.environ.get("SENTRY_AUTH_TOKEN")
     if not (org and token):
         raise HTTPException(503, "This server has no read access to Sentry, so it cannot read a span back.")
-    now = time.time()
     _span_reads[:] = [t for t in _span_reads if now - t < 10]
     if len(_span_reads) >= SPAN_READS_PER_10S:
         raise HTTPException(429, "Too many spans were read back in the last ten seconds. Ask again in a moment.")
@@ -318,8 +373,12 @@ def read_span(trace: str, span: str) -> dict:
     read_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     row = next((x for x in rows if x.get("id") == span and x.get("span.op") == "gen_ai.execute_tool"), None)
     if row is None:
-        return {"found": False, "read_at": read_at,
-                "why": "Sentry does not return this span yet. A span is usually readable a few minutes after its roll."}
+        out = {"found": False, "read_at": read_at,
+               "why": "Sentry does not return this span yet. A span is usually readable a few minutes after its roll."}
+        if len(_span_missing) > 2000:
+            _span_missing.clear()
+        _span_missing[(trace, span)] = (now, out)
+        return out
     out = {"found": True, "read_at": read_at, "span": _span_view(row)}
     if len(_span_cache) < 2000:
         _span_cache[(trace, span)] = out

@@ -35,7 +35,7 @@ GLASSCREEN_SPAN_DUMP=spans.jsonl .venv/bin/python -m eval.run_scenarios --releas
 
 On Windows use `.venv\Scripts\python.exe` in place of `.venv/bin/python`.
 
-The public table runs on Vercel from `api/index.py`. `sh tools/deploy.sh` deploys the last commit from a `git archive` export, so nothing untracked is uploaded. It needs `NEBIUS_API_KEY`, `GLASSCREEN_SECRET` and, for traces, the spend cap and the receipts' readback, `SENTRY_DSN`, `SENTRY_ORG` and a read-only `SENTRY_AUTH_TOKEN`. `GLASSCREEN_DAILY_USD` caps a day's model spend, read from Sentry.
+The public table runs on Vercel from `api/index.py`. `sh tools/deploy.sh` deploys the last commit from a `git archive` export, so nothing untracked is uploaded. It needs `NEBIUS_API_KEY`, `GLASSCREEN_SECRET` and, for traces, the spend cap and the receipts' readback, `SENTRY_DSN`, `SENTRY_ORG` and a read-only `SENTRY_AUTH_TOKEN`. `GLASSCREEN_DAILY_USD` caps a day's model spend, read from Sentry. On Vercel the cap fails closed: when Sentry's figure cannot be read, the table starts no new turn, and every turn in flight holds back a worst-case cost until it ends. A Vercel firewall rule allows 8 turns a minute per address. From the server, Sentry only traces `POST /api/turn` and the game turns themselves, so a stranger's page loads and 404s spend no span quota.
 
 ## Releases
 

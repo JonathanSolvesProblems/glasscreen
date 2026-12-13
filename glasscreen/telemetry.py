@@ -87,6 +87,20 @@ class JsonlTransport(Transport):
         return None
 
 
+def sample(ctx: dict) -> float:
+    """Which traces are kept. A game turn always. A web request only when it plays a turn: the
+    page, a new table, a read-back or a stranger's 404 would each spend a span of the project's
+    quota, and a loop on them could use it up and silence the turns the cap and receipts read."""
+    tc = ctx.get("transaction_context") or {}
+    if tc.get("op") == "game.turn":
+        return 1.0
+    scope = ctx.get("asgi_scope")
+    if scope is not None:
+        return 1.0 if scope.get("type") == "http" and scope.get("method") == "POST" and scope.get("path") == "/api/turn" else 0.0
+    parent = ctx.get("parent_sampled")
+    return 1.0 if parent is None else float(parent)
+
+
 def init_sentry(release: str, environment: str = "dev") -> str | None:
     """Start Sentry. Returns "sentry" (SENTRY_DSN set), "local" (GLASSCREEN_SPAN_DUMP set) or None."""
     dsn = os.environ.get("SENTRY_DSN")
@@ -102,7 +116,7 @@ def init_sentry(release: str, environment: str = "dev") -> str | None:
         dsn=dsn,
         release=f"glasscreen@{__version__}+{release}",
         environment=environment,
-        traces_sample_rate=1.0,
+        traces_sampler=sample,
         # the prompts and replies are the record; a visitor's IP address is not, so it never leaves this server
         data_collection={"gen_ai": {"inputs": True, "outputs": True}, "user_info": False},
         # static files and health checks are not the game: on the local build they were 6,387 of 6,886 server spans.

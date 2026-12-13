@@ -157,6 +157,7 @@ def _sentry_span(monkeypatch, rows=None, error=None):
     monkeypatch.setenv("SENTRY_ORG", "org")
     monkeypatch.setenv("SENTRY_AUTH_TOKEN", "token")
     monkeypatch.setattr(web, "_span_cache", {})
+    monkeypatch.setattr(web, "_span_missing", {})
     monkeypatch.setattr(web, "_span_reads", [])
     return calls
 
@@ -180,9 +181,11 @@ def test_a_receipt_reads_its_span_back_from_sentry(monkeypatch):
 def test_a_span_sentry_does_not_hold_yet_is_not_an_error_and_not_a_failed_read(monkeypatch):
     import httpx
 
-    _sentry_span(monkeypatch, [])
+    calls = _sentry_span(monkeypatch, [])
     r = client.get(f"/api/span?trace={TRACE}&span={SPAN}")
     assert r.status_code == 200 and r.json()["found"] is False and "yet" in r.json()["why"]
+    client.get(f"/api/span?trace={TRACE}&span={SPAN}")
+    assert len(calls) == 1   # "not there yet" is kept for half a minute: open receipts re-ask every 30 s
     _sentry_span(monkeypatch, error=httpx.ConnectTimeout("no route"))
     r = client.get(f"/api/span?trace={TRACE}&span={SPAN}")
     assert r.status_code == 502 and "could not be read" in r.json()["detail"]
@@ -191,7 +194,8 @@ def test_a_span_sentry_does_not_hold_yet_is_not_an_error_and_not_a_failed_read(m
 def test_span_read_back_answers_only_for_tool_spans_and_well_formed_ids(monkeypatch):
     calls = _sentry_span(monkeypatch, [{**ROW, "span.op": "gen_ai.chat"}])
     assert client.get(f"/api/span?trace={TRACE}&span={SPAN}").json()["found"] is False   # a prompt is not a receipt
-    for trace, span in (("x" * 32, SPAN), (TRACE, "838ab294"), (TRACE + " OR 1", SPAN), (TRACE, SPAN.upper())):
+    for trace, span in (("x" * 32, SPAN), (TRACE, "838ab294"), (TRACE + " OR 1", SPAN), (TRACE, SPAN.upper()),
+                        (TRACE[:31] + "\n", SPAN), (TRACE, SPAN[:15] + "\n")):
         assert client.get("/api/span", params={"trace": trace, "span": span}).status_code == 422
     assert len(calls) == 1   # a malformed id never reaches Sentry
 
@@ -202,3 +206,93 @@ def test_span_read_back_is_limited_per_instance(monkeypatch):
     _sentry_span(monkeypatch, [])
     monkeypatch.setattr(web, "_span_reads", [time.time()] * web.SPAN_READS_PER_10S)
     assert client.get(f"/api/span?trace={TRACE}&span={SPAN}").status_code == 429
+
+
+# ---------- found by the security review of 13 Dec 2026 ----------
+
+def test_deployed_table_refuses_turns_when_sentry_spend_cannot_be_read(monkeypatch):
+    """On the deployed table the cap fails closed: no reading of today's spend, no new turn."""
+    import httpx
+
+    _sentry_answers(monkeypatch, httpx.ConnectTimeout("no route"))
+    monkeypatch.setattr(web, "DEPLOYED", True)
+    monkeypatch.setitem(web._sentry_spend, "ok_at", 0.0)
+    ok, _, _ = web.spend_ok()
+    assert not ok and client.get("/api/health").json()["spend_read_from_sentry"] is False
+    state = client.post("/api/table").json()["state"]
+    r = client.post("/api/turn", json={"state": state, "text": "Brannoc attacks."})
+    assert r.status_code == 503 and "cannot read today's model spend" in r.json()["detail"]
+
+
+def test_turns_in_flight_hold_back_their_worst_case_cost(monkeypatch):
+    _sentry_answers(monkeypatch, 2.9)
+    assert web.spend_ok()[0]   # $2.90 + one worst-case turn ($0.05) fits under $3
+    monkeypatch.setitem(web._reserved, "usd", 2 * web.WORST_TURN_USD)
+    ok, spent, _ = web.spend_ok()
+    assert not ok and abs(spent - 3.0) < 1e-9   # two turns already playing leave no room for a third
+
+
+def test_a_blank_move_is_refused_before_any_model_call():
+    state = client.post("/api/table").json()["state"]
+    assert client.post("/api/turn", json={"state": state, "text": "   "}).status_code == 422
+
+
+def test_a_turn_stopped_before_any_roll_is_not_used_up(monkeypatch):
+    """play_turn counts the turn before its first model call; a stop with nothing rolled hands it back."""
+    import asyncio
+
+    async def counts_then_hangs(t, gm, history, text, model, extra_attrs=None):
+        t.turn += 1
+        await asyncio.sleep(5)
+
+    monkeypatch.setattr(web, "play_turn", counts_then_hangs)
+    monkeypatch.setattr(web, "build_game_master", lambda *a, **k: None)
+    monkeypatch.setattr(web, "spend_ok", lambda: (True, 0.0, 3.0))
+    monkeypatch.setattr(web, "TURN_SECONDS", 0.05)
+    state = client.post("/api/table").json()["state"]
+    r = client.post("/api/turn", json={"state": state, "text": "Wisp listens at the stair"})
+    assert r.status_code == 504 and "before any die was rolled" in r.json()["detail"]
+
+
+def test_a_visitor_is_told_the_kind_of_provider_error_not_its_text():
+    assert web._public_error("APIError: Error code: 529 - {'detail': 'overloaded', 'host': 'n2'}") == \
+        "APIError: the model provider returned an error"
+    assert web._public_error("stopped after 90 s") == "stopped after 90 s"
+    assert web._public_error(None) is None
+
+
+def test_an_ipv6_visitor_counts_as_their_64():
+    from starlette.requests import Request
+
+    def req(addr):
+        return Request({"type": "http", "headers": [(b"x-forwarded-for", addr.encode())], "client": None})
+    assert web.visitor(req("2001:db8:1:2::a")) == web.visitor(req("2001:db8:1:2:ffff::9")) == "2001:db8:1:2::/64"
+    assert web.visitor(req("203.0.113.9")) == "203.0.113.9"
+
+
+def test_only_turns_are_traced_from_the_web_server():
+    from glasscreen.telemetry import sample
+
+    def http(method, path):
+        return {"asgi_scope": {"type": "http", "method": method, "path": path}, "transaction_context": {}}
+    assert sample(http("POST", "/api/turn")) == 1.0
+    assert sample(http("GET", "/")) == sample(http("POST", "/api/table")) == sample(http("GET", "/api/span")) == 0.0
+    assert sample({"transaction_context": {"op": "game.turn"}, "asgi_scope": {"type": "http", "path": "/x"}}) == 1.0
+    assert sample({"transaction_context": {"op": None}, "parent_sampled": None}) == 1.0   # the record runs
+
+
+def test_the_csp_allows_exactly_the_inline_theme_script():
+    import base64
+    import hashlib
+    import re
+
+    from glasscreen.config import ROOT
+
+    csp = next(h["value"] for h in json.loads((ROOT / "vercel.json").read_text())["headers"][0]["headers"]
+               if h["key"] == "Content-Security-Policy")
+    assert "'unsafe-inline'" not in csp.split("script-src", 1)[1].split(";", 1)[0]
+    for page in ("index.html", "replay.html", "404.html"):
+        html = (ROOT / "public" / page).read_text(encoding="utf-8")
+        for body in re.findall(r"<script>(.*?)</script>", html, re.S):
+            digest = base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
+            assert f"'sha256-{digest}'" in csp, page
