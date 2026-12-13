@@ -1,10 +1,12 @@
 """Write public/replay.json from a recorded session, so the replay page shows the record as committed.
 
     python -m eval.export_replay results/runs/v1/20261210T153831Z/gpt-oss-120b__s7.json --turns 6 7 8 \
-        --fix results/runs/v2/20261210T154801Z/gpt-oss-120b__s7.json 7
+        --fix results/runs/v2/20261210T154801Z/gpt-oss-120b__s7.json 7 \
+        --told results/runs/v2/20261210T154801Z/gpt-oss-120b__s8.json 21
 
 --fix adds the same turn from the other release (same model, seed and scripted line), so the page can
-show what release v2 did with it. Its failed word checks come from devpost/sentry/checks.json (saved
+show what release v2 did with it. --told adds a release v2 turn from another game where the game master
+ran out of calls and the scribe's telling reached the player, so the page shows the fix when it works. Its failed word checks come from devpost/sentry/checks.json (saved
 from Sentry by tools/sentry_checks.py): the turn record keeps no words that failed, Sentry's event does.
 
 A session from a traced run carries each roll's span and trace id and its hit point changes; an
@@ -53,6 +55,7 @@ if __name__ == "__main__":
     ap.add_argument("session")
     ap.add_argument("--turns", type=int, nargs="+", required=True)
     ap.add_argument("--fix", nargs=2, metavar=("SESSION", "TURN"), help="the same turn from the other release")
+    ap.add_argument("--told", nargs=2, metavar=("SESSION", "TURN"), help="a turn the scribe told, from another game")
     ap.add_argument("--out", default=str(ROOT / "public" / "replay.json"))
     a = ap.parse_args()
     data = export(Path(a.session).resolve(), a.turns)
@@ -65,6 +68,15 @@ if __name__ == "__main__":
                                   **{k: c.get(k) for k in ("kind", "name", "said", "table", "text")}}
                                  for e in here for c in e["claims"]]
         data["fix"]["checks_from"] = str(CHECKS.relative_to(ROOT)).replace("\\", "/")
+    if a.told:
+        told = export(Path(a.told[0]).resolve(), [int(a.told[1])])
+        if [c["name"] for c in told["creatures"]] != [c["name"] for c in data["creatures"]]:
+            raise SystemExit("the told turn's game has other creatures; its dice would land in the wrong panes")
+        seed = Path(a.told[0]).stem.rsplit("__s", 1)[-1]
+        data["told"] = {**told["turns"][0], "source": told["source"], "session": told["session"], "seed": int(seed)}
+        if data["told"]["recovered"] != "recap":
+            raise SystemExit(f"turn {a.told[1]} went out as {data['told']['recovered']!r}, not as the scribe's telling")
     Path(a.out).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{a.out}: {sum(len(t['rolls']) for t in data['turns'])} rolls in {len(data['turns'])} turns"
-          + (f", and {len(data['fix']['rolls'])} in the {data['fix']['release']} turn" if a.fix else ""))
+          + (f", and {len(data['fix']['rolls'])} in the {data['fix']['release']} turn" if a.fix else "")
+          + (f", and {len(data['told']['rolls'])} in the told turn" if a.told else ""))

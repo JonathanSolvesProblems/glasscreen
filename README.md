@@ -6,7 +6,7 @@ that rolled it, and the audit reads the traces for what the game master did, not
 
 Built for the DEV Sentry Agent Tracing Challenge (December 2026).
 
-Play it, no account: [glasscreen.jonathansolvesproblems.com](https://glasscreen.jonathansolvesproblems.com). The recorded silent turn is at [/replay.html](https://glasscreen.jonathansolvesproblems.com/replay.html), and the same turn played by release v2 at [/replay.html#v2](https://glasscreen.jonathansolvesproblems.com/replay.html#v2).
+Play it, no account: [glasscreen.jonathansolvesproblems.com](https://glasscreen.jonathansolvesproblems.com). The recorded silent turn is at [/replay.html](https://glasscreen.jonathansolvesproblems.com/replay.html), the same turn played by release v2 at [/replay.html#v2](https://glasscreen.jonathansolvesproblems.com/replay.html#v2), and a release v2 turn the scribe told in full, 11 dice after the game master ran out of calls, at [/replay.html#told](https://glasscreen.jonathansolvesproblems.com/replay.html#told).
 
 ## How to run it
 

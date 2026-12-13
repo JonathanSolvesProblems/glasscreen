@@ -24,6 +24,7 @@ The clips are in `broll/` (git-ignored). Each is 1920x1080 at 30 fps and runs lo
 | `die-record` | One die's record opening on the live table. |
 | `behind-the-screen` | The ledger per turn: rolls, hit point changes with the roll that paid for each, refusals. |
 | `replay-readback` | The recorded turn 7: a die opened and read back from Sentry. |
+| `replay-told` | Turn 21 of another release v2 game: the game master ran out of calls, and the scribe told all 11 dice; a damage die opens to the hit points it paid for. Fits the 0:54 beat. |
 | `09-fix` slide (`devpost/slides/out/09-fix.png`) | Release v2's turn 7 redrawn from Sentry: fifteen game master calls, the scribe's turned-down retelling, the ledger. |
 | `phone` | The table at 390 px, swiped along, with the note saying who stands off each side. |
 | `day-theme` | The same table in the day theme. |

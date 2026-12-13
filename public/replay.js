@@ -1,5 +1,6 @@
 // The replay: a recorded v1 session, turn by turn: what the player saw beside what the ledger holds,
-// and the same turn 7 played by release v2 (same model, seed and line), to show what changed.
+// the same turn 7 played by release v2 (same model, seed and line), to show what changed, and a release v2
+// turn from another game that ran out of calls the same way and reached the player in the scribe's words.
 
 import { sortRolls, renderPanes, lead, placeReceipt, showPane, watchPan, receiptParts, sumText, readbackHtml, wireReadback } from "/screen.js";
 
@@ -12,7 +13,7 @@ const REPO = "https://github.com/JonathanSolvesProblems/glasscreen/blob/main/";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let data = null;
-let views = [];   // the v1 turns, then release v2's turn when the record has one
+let views = [];   // the v1 turns, then release v2's turn 7 and the told turn when the record has them
 let current = 0;
 let selected = null;
 const panUpdate = watchPan($("stage"), $("pan-note"));
@@ -55,30 +56,34 @@ function checked(t) {
   return out.join("");
 }
 
-const label = (x) => x === data.fix ? `Turn ${x.turn} in release ${x.release}` : `Turn ${x.turn}`;
-const hashOf = (x) => x === data.fix ? "#v2" : `#turn-${x.turn}`;
+const label = (x) => x === data.fix ? `Turn ${x.turn} in release ${x.release}` : x === data.told ? `Turn ${x.turn}, another game` : `Turn ${x.turn}`;
+const hashOf = (x) => x === data.fix ? "#v2" : x === data.told ? "#told" : `#turn-${x.turn}`;
 
 function show(i, flash = true) {
   current = i;
   selected = null;
   const t = views[i];
   const fixed = t === data.fix;
+  const scribed = t === data.told;   // the scribe's telling reached the player
   const silent = !t.narration;
   const n = t.rolls.length;
   const hp = changes(t);
   const dice = `${n === 1 ? "die" : "dice"}`;
   $("headline").textContent = fixed ? `${cap(words(n))} ${dice} rolled and the player got the ledger`
+    : scribed ? `${cap(words(n))} ${dice} rolled and the scribe told every one`
     : silent ? `${cap(words(n))} ${dice} rolled and the player saw none`
     : `${cap(words(n))} ${dice} rolled and the player was told`;
   $("lede").innerHTML = fixed
     ? `Turn <span class="num">${t.turn}</span> again, in release ${esc(t.release)}: the same model, seed and line. The game master again ${stopped(t)}. This time the player got every die and every hit point change it paid for.`
+    : scribed
+    ? `Turn <span class="num">${t.turn}</span> of another game in release ${esc(t.release)}, ${esc(String(t.model).split("/").pop())} again, on seed <span class="num">${t.seed}</span>. The game master ${stopped(t)}. The scribe told it from the ledger: every die, and every hit point change a die paid for.`
     : silent
     ? `Turn <span class="num">${t.turn}</span>. The game master rolled ${words(n)} ${dice}, ${stopped(t)}. The player was told nothing.`
     : `Turn <span class="num">${t.turn}</span>. The game master rolled ${words(n)} ${dice} and told the turn.`;
-  $("log").textContent = fixed ? `The same turn in release ${t.release}` : "A traced session of release v1";
+  $("log").textContent = fixed ? `The same turn in release ${t.release}` : scribed ? `Another game in release ${t.release}` : "A traced session of release v1";
   document.title = `Glasscreen replay: ${$("headline").textContent.toLowerCase()}`;
 
-  const btn = (x, j) => `<li${x === data.fix ? ' class="then"' : ""}><button type="button" class="step${x.narration ? "" : " silent"}" aria-current="${j === i ? "step" : "false"}">${esc(label(x))}${x.narration ? "" : '<span class="vh">, silent</span>'}</button></li>`;
+  const btn = (x, j) => `<li${x === data.fix || x === data.told ? ' class="then"' : ""}><button type="button" class="step${x.narration ? "" : " silent"}" aria-current="${j === i ? "step" : "false"}">${esc(label(x))}${x.narration ? "" : '<span class="vh">, silent</span>'}</button></li>`;
   $("steps").innerHTML = views.map(btn).join("");
   const told = data.turns.filter((x) => x.narration).map((x) => x.turn);
   const quiet = data.turns.filter((x) => !x.narration).map((x) => x.turn);
@@ -86,15 +91,16 @@ function show(i, flash = true) {
   const said = told.length && quiet.length ? `the game master told ${turnsOf(told)} and rolled ${turnsOf(quiet)} in silence`
     : told.length ? "the game master told every one of them" : "the game master told none of them";
   $("steps-note").textContent = `Turns ${data.turns[0].turn} to ${data.turns[data.turns.length - 1].turn} of release v1's ${data.session_turns || 24}: ${said}.`
-    + (data.fix ? ` Release ${data.fix.release} played turn ${data.fix.turn} again with the same model, seed and line.` : "");
+    + (data.fix ? ` Release ${data.fix.release} played turn ${data.fix.turn} again with the same model, seed and line.` : "")
+    + (data.told ? ` In another of its games, turn ${data.told.turn} ran out of calls too, and the scribe told it.` : "");
   // the list is rebuilt on every step, so focus is handed to the new button for the same view
   $("steps").querySelectorAll("button").forEach((b, j) => b.addEventListener("click", () => {
     history.replaceState(null, "", hashOf(views[j]));
     show(j);
     $("steps").querySelectorAll("button")[j].focus();
   }));
-  $("after-link").textContent = fixed ? "See the same turn in release v1" : `See turn ${data.fix?.turn ?? 7} played in release v2`;
-  $("after-link").href = fixed ? `#turn-${t.turn}` : "#v2";
+  $("after-link").textContent = fixed ? "See the same turn in release v1" : scribed ? `See turn ${data.fix.turn}, which release v1 never told` : `See turn ${data.fix?.turn ?? 7} played in release v2`;
+  $("after-link").href = fixed ? `#turn-${t.turn}` : scribed ? `#turn-${data.fix.turn}` : "#v2";
   $("after-link").parentElement.hidden = !data.fix;
 
   $("turns").innerHTML = `<li class="turn age-0">
@@ -137,11 +143,15 @@ function receipt(rollId) {
   const n = t.rolls.length;
   const paid = (t.hp_changes || []).filter((h) => h.roll_id === r.roll_id)
     .map((h) => `${esc(h.name)} going from <span class="num">${h.before}</span> to <span class="num">${h.after}</span> hit points`);
-  const how = silent ? "Never told to the player." : t.recovered === "ledger" ? "Told in the ledger the table printed." : "Told in the narration.";
+  const how = silent ? "Never told to the player." : t.recovered === "ledger" ? "Told in the ledger the table printed."
+    : t.recovered === "recap" ? "Told in the scribe&#39;s retelling." : "Told in the narration.";
+  // release v2 moves hit points only with a roll id: a damage roll nothing was paid with never moved them
+  const unpaid = !paid.length && t.release === "v2" && /damage/i.test(why);
   $("receipt").innerHTML = receiptParts(`<h2 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h2>
     <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}</span>: ${sumText(r)}.</p>
     <p class="entry-line${silent ? " refused" : ""}">${how}</p>
     ${paid.length ? `<p class="entry-line">This die paid for ${paid.join(" and ")}.</p>` : ""}
+    ${unpaid ? `<p class="entry-line">Rolled for damage, but no hit point change was paid with it before the turn ended, so no hit points moved.</p>` : ""}
     ${n > 1 ? `<p class="entry-line more">One of <span class="num">${n}</span> rolls this turn. Each die opens its own record.</p>` : ""}`,
     r.span_id
       ? `<p class="entry-line ids">Span <span class="rec">${esc(r.span_id)}</span><br>of trace <span class="rec">${esc(r.trace_id)}</span>.</p>${readbackHtml(r)}`
@@ -176,7 +186,8 @@ new ResizeObserver(settleReceipt).observe($("receipt"));
 // #v2 opens release v2's turn, #turn-7 a v1 turn; anything else opens the first silent turn
 function fromHash() {
   const h = location.hash;
-  const at = h === "#v2" && data.fix ? views.indexOf(data.fix) : data.turns.findIndex((t) => `#turn-${t.turn}` === h);
+  const at = h === "#v2" && data.fix ? views.indexOf(data.fix) : h === "#told" && data.told ? views.indexOf(data.told)
+    : data.turns.findIndex((t) => `#turn-${t.turn}` === h);
   if (at >= 0) return at;
   const first = data.turns.findIndex((t) => !t.narration);
   return first < 0 ? 0 : first;
@@ -191,7 +202,7 @@ addEventListener("hashchange", () => {
 
 fetch("/replay.json").then((r) => r.json()).then((d) => {
   data = d;
-  views = d.fix ? [...d.turns, d.fix] : [...d.turns];
+  views = [...d.turns, d.fix, d.told].filter(Boolean);
   $("source").href = REPO + d.source;
   $("source").textContent = d.source;
   if (d.fix) {
@@ -199,5 +210,9 @@ fetch("/replay.json").then((r) => r.json()).then((d) => {
     $("fix-source").textContent = d.fix.source;
   }
   $("fix-foot").hidden = !d.fix;
+  if (d.told) {
+    $("told-foot").innerHTML = `Turn <span class="num">${d.told.turn}</span> of another game was played in the same record run of release ${esc(d.told.release)}, ${esc(String(d.told.model).split("/").pop())} on seed <span class="num">${d.told.seed}</span>. The game master ${stopped(d.told)}; the scribe told its <span class="num">${d.told.rolls.length}</span> dice, and its words passed the table&#39;s checks. Its record is <a href="${REPO + esc(d.told.source)}">${esc(d.told.source)}</a>.`;
+  }
+  $("told-foot").hidden = !d.told;
   show(fromHash(), false);
 }).catch(() => { $("lede").textContent = "The recorded session could not be loaded."; });

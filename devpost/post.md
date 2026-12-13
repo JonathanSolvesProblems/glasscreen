@@ -32,7 +32,7 @@ v2 also reads the narration against the ledger (the narration check). When the w
 ## Demo
 
 - Play the table, no account: [glasscreen.jonathansolvesproblems.com](https://glasscreen.jonathansolvesproblems.com)
-- Turn 7 on the replay, every die readable back from Sentry: [glasscreen.jonathansolvesproblems.com/replay.html](https://glasscreen.jonathansolvesproblems.com/replay.html), and the same turn in release v2 [one click over](https://glasscreen.jonathansolvesproblems.com/replay.html#v2).
+- Turn 7 on the replay, every die readable back from Sentry: [glasscreen.jonathansolvesproblems.com/replay.html](https://glasscreen.jonathansolvesproblems.com/replay.html), the same turn in release v2 [one click over](https://glasscreen.jonathansolvesproblems.com/replay.html#v2), and [a turn the scribe told in full](https://glasscreen.jonathansolvesproblems.com/replay.html#told).
 - Video: PENDING
 
 ## Code
@@ -82,7 +82,7 @@ These are the three traces I'd show someone first.
    ![The same turn in release v2: fifteen model calls again, and the player got the ledger](devpost/slides/out/09-fix.png)
    *Turn 7 in release v2, redrawn from Sentry's spans API. Both versions of the turn are on the replay, each die readable back from Sentry.*
 
-   When the scribe's telling passes, the player gets the story. In turn 21 of another gpt-oss-120b game, the game master rolled 11 dice before it ran out of calls, and the scribe told the player all 11, with the hit points the table held.
+   When the scribe's telling passes, the player gets the story. In turn 21 of another gpt-oss-120b game, the game master rolled 11 dice before it ran out of calls, and the scribe told the player all 11, with the hit points the table held. That turn is [on the replay](https://glasscreen.jonathansolvesproblems.com/replay.html#told) too.
 
 2. **The table refuses a die that didn't pay.** In turn 17 of a Qwen3-30B game, the model tried to take 20 hit points from Wisp, who had 12, by paying with `r58`, the d20 that only decided whether Grisk's club hit. The table answered "r58 is a d20 (attack on Wisp); it decides whether a hit lands, it is not damage." Qwen rolled the club's 1d8+1, got 8, and Wisp went from 12 to 4. Release v2 refused six hit point changes in all, two of them a d20 paid as damage like this one, and took 0 hit points without a roll behind them. Release v1 took 38, in 7 of 15 games.
 

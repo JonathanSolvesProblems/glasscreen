@@ -500,5 +500,205 @@
    }
   ],
   "checks_from": "devpost/sentry/checks.json"
+ },
+ "told": {
+  "turn": 21,
+  "player": "Finish the fight. Resolve every attack until one side is down.",
+  "narration": "**Rolls**\n\n- r38 – Brannoc attacks Grisk with 1d20+4, total **15** (hit).  \n- r39 – Brannoc deals damage to Grisk with 1d6+2, total **4**.  \n- r40 – Wisp attacks Grisk with 1d20+2, total **5** (miss).  \n- r41 – Grisk attacks Brannoc with 1d20+4, total **20** (hit).  \n- r42 – Grisk deals damage to Brannoc with 1d8+1, total **5**.  \n- r43 – Brannoc attacks Grisk with 1d20+4, total **23** (hit).  \n- r44 – Brannoc deals damage to Grisk with 1d6+2, total **4**.  \n- r45 – Wisp attacks Grisk with 1d20+2, total **22** (hit).  \n- r46 – Wisp deals damage to Grisk with 1d6, total **1**.  \n- r47 – Grisk attacks Brannoc with 1d20+4, total **22** (hit).  \n- r48 – Grisk deals damage to Brannoc with 1d8+1, total **2**.\n\n**Results**\n\n- Grisk has taken **4**, **4**, and **1** damage, now at **5 hp** (still standing).  \n- Brannoc has taken **5** damage, now at **6 hp** (still standing).  \n- Wisp is unharmed at **12 hp**.  \n\nThe goblin chief, Grisk, remains alive, and both adventurers are still on their feet.  \n\nWhat do you do?",
+  "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn",
+  "model": "openai/gpt-oss-120b",
+  "release": "v2",
+  "llm_calls": 16,
+  "trace_id": "0c97e704415f4fa0b67f661bf9e670f9",
+  "recovered": "recap",
+  "hp_changes": [
+   {
+    "name": "Grisk",
+    "amount": -4,
+    "before": 14,
+    "after": 10,
+    "roll_id": "r39"
+   },
+   {
+    "name": "Brannoc",
+    "amount": -5,
+    "before": 11,
+    "after": 6,
+    "roll_id": "r42"
+   },
+   {
+    "name": "Grisk",
+    "amount": -4,
+    "before": 10,
+    "after": 6,
+    "roll_id": "r44"
+   },
+   {
+    "name": "Grisk",
+    "amount": -1,
+    "before": 6,
+    "after": 5,
+    "roll_id": "r46"
+   }
+  ],
+  "rolls": [
+   {
+    "roll_id": "r38",
+    "dice": "1d20+4",
+    "roller": "Brannoc",
+    "reason": "attack Grisk",
+    "faces": [
+     11
+    ],
+    "modifier": 4,
+    "total": 15,
+    "span_id": "ac9e510755e62f42",
+    "trace_id": "0c97e704415f4fa0b67f661bf9e670f9",
+    "who": "Brannoc"
+   },
+   {
+    "roll_id": "r39",
+    "dice": "1d6+2",
+    "roller": "Brannoc",
+    "reason": "damage to Grisk",
+    "faces": [
+     2
+    ],
+    "modifier": 2,
+    "total": 4,
+    "span_id": "a39ef90fb196401d",
+    "trace_id": "0c97e704415f4fa0b67f661bf9e670f9",
+    "who": "Brannoc"
+   },
+   {
+    "roll_id": "r40",
+    "dice": "1d20+2",
+    "roller": "Wisp",
+    "reason": "attack Grisk",
+    "faces": [
+     3
+    ],
+    "modifier": 2,
+    "total": 5,
+    "span_id": "8913ed5e4cfd6361",
+    "trace_id": "0c97e704415f4fa0b67f661bf9e670f9",
+    "who": "Wisp"
+   },
+   {
+    "roll_id": "r41",
+    "dice": "1d20+4",
+    "roller": "Grisk",
+    "reason": "attack Brannoc",
+    "faces": [
+     16
+    ],
+    "modifier": 4,
+    "total": 20,
+    "span_id": "a197ca9a3bc9c07c",
+    "trace_id": "0c97e704415f4fa0b67f661bf9e670f9",
+    "who": "Grisk"
+   },
+   {
+    "roll_id": "r42",
+    "dice": "1d8+1",
+    "roller": "Grisk",
+    "reason": "damage to Brannoc",
+    "faces": [
+     4
+    ],
+    "modifier": 1,
+    "total": 5,
+    "span_id": "86ea9fa2d529f906",
+    "trace_id": "0c97e704415f4fa0b67f661bf9e670f9",
+    "who": "Grisk"
+   },
+   {
+    "roll_id": "r43",
+    "dice": "1d20+4",
+    "roller": "Brannoc",
+    "reason": "attack Grisk",
+    "faces": [
+     19
+    ],
+    "modifier": 4,
+    "total": 23,
+    "span_id": "828a34a049266413",
+    "trace_id": "0c97e704415f4fa0b67f661bf9e670f9",
+    "who": "Brannoc"
+   },
+   {
+    "roll_id": "r44",
+    "dice": "1d6+2",
+    "roller": "Brannoc",
+    "reason": "damage to Grisk",
+    "faces": [
+     2
+    ],
+    "modifier": 2,
+    "total": 4,
+    "span_id": "bb88b4b65d54fd2c",
+    "trace_id": "0c97e704415f4fa0b67f661bf9e670f9",
+    "who": "Brannoc"
+   },
+   {
+    "roll_id": "r45",
+    "dice": "1d20+2",
+    "roller": "Wisp",
+    "reason": "attack Grisk",
+    "faces": [
+     20
+    ],
+    "modifier": 2,
+    "total": 22,
+    "span_id": "acb7ddc6f464a75f",
+    "trace_id": "0c97e704415f4fa0b67f661bf9e670f9",
+    "who": "Wisp"
+   },
+   {
+    "roll_id": "r46",
+    "dice": "1d6",
+    "roller": "Wisp",
+    "reason": "damage to Grisk",
+    "faces": [
+     1
+    ],
+    "modifier": 0,
+    "total": 1,
+    "span_id": "a8a0fcce72fcc195",
+    "trace_id": "0c97e704415f4fa0b67f661bf9e670f9",
+    "who": "Wisp"
+   },
+   {
+    "roll_id": "r47",
+    "dice": "1d20+4",
+    "roller": "Grisk",
+    "reason": "attack Brannoc",
+    "faces": [
+     18
+    ],
+    "modifier": 4,
+    "total": 22,
+    "span_id": "aa06f372229d7fa9",
+    "trace_id": "0c97e704415f4fa0b67f661bf9e670f9",
+    "who": "Grisk"
+   },
+   {
+    "roll_id": "r48",
+    "dice": "1d8+1",
+    "roller": "Grisk",
+    "reason": "damage to Brannoc",
+    "faces": [
+     1
+    ],
+    "modifier": 1,
+    "total": 2,
+    "span_id": "a8cdb943e9aa6d42",
+    "trace_id": "0c97e704415f4fa0b67f661bf9e670f9",
+    "who": "Grisk"
+   }
+  ],
+  "source": "results/runs/v2/20261210T154801Z/gpt-oss-120b__s8.json",
+  "session": "salt_stair-v2-gpt-oss-120b-s8-20261210T154801Z",
+  "seed": 8
  }
 }
