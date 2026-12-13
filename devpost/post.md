@@ -64,7 +64,7 @@ On top of that:
 
 - Each turn runs inside my own `game.turn` span with the session, the turn, `game.rolls`, `game.gate_blocks`, the narration the player saw, and `game.recovered`, which says who finished the turn.
 - A refused `deal_damage` returns `isError` with a category, `isRetryable: false` and the table's reason, so its span fails with the reason on it and opens an issue named for the rule it broke.
-- Sentry prices a chat span by its model name, and Nebius's open-weight names came out at $0. A `before_send_span` hook writes the cost attributes from Nebius's published prices, cached input at the cached rate.
+- A `before_send_span` hook writes the cost attributes from Nebius's published prices, cached input at the cached rate, so every cost here is what Nebius charges. Sentry prices a chat span by its model name on its own too: with the hook off, it priced all ten Nebius models I tried, eight at exactly Nebius's rate, gpt-oss-120b 11% higher and one other 57% lower (`tools/sentry_own_prices.py`).
 - The grade reads Sentry's copy: `eval/from_sentry.py` pulls every turn's spans through Sentry's API, and my runner's own files are only compared against it. My runner saved 5 of the 720 turns with no trace id, exactly the turns whose code raised. The grade asks Sentry for every `game.turn` span, so it found them anyway.
 - An empty reply now raises its own warning, "The game master sent an empty reply", so a turn like turn 7 shows up in Issues and not only in Explore. I added it after the record runs, so I played three more release v1 games with gpt-oss-120b to turn 8, in their own Sentry environment. One went quiet after 14 model calls and 11 dice, and Sentry opened the warning, GLASSCREEN-G, on that turn's trace.
 

@@ -1,10 +1,11 @@
 """Sentry setup: Agent Tracing through the OpenAI Agents integration, plus Nebius prices.
 
-Sentry prices a chat span by matching its model name against models.dev and OpenRouter,
-and an unknown name costs $0. Nebius publishes its own per-token prices, so the
-before_send_span hook writes Sentry's custom cost attributes (USD) on every chat span
-from those prices. GLASSCREEN_COST_HOOK=off turns the hook off, to see what Sentry
-shows on its own.
+Sentry prices a chat span on its own by matching its model name against a price table built
+from other providers' lists, so a name can get another provider's price. Nebius publishes its
+own per-token prices, so the before_send_span hook writes Sentry's custom cost attributes (USD)
+on every chat span from those prices, and the cost is what Nebius charges.
+GLASSCREEN_COST_HOOK=off turns the hook off, to see what Sentry shows on its own:
+tools/sentry_own_prices.py measured that for ten Nebius models (results/sentry_own_prices.json).
 
 GLASSCREEN_SPAN_DUMP=<file.jsonl> with no SENTRY_DSN keeps everything on this machine: the
 SDK builds the same envelopes it would send, and JsonlTransport writes them to the file.

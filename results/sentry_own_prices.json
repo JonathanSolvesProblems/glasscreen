@@ -1,0 +1,143 @@
+{
+ "read_from": "GET /organizations/{org}/events/ (dataset=spans)",
+ "environments": [
+  "pricecheck",
+  "pricecheck2"
+ ],
+ "read_at": "2026-12-13T22:19:45Z",
+ "nebius_prices_read_on": "2026-12-09",
+ "priced_by_sentry": 10,
+ "models": 10,
+ "spans": [
+  {
+   "environment": "pricecheck",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "eval_model": true,
+   "trace": "bbc78b5b8b3b42d2bb04b0533f4d3fbc",
+   "hook": null,
+   "input_tokens": 21,
+   "cached_input_tokens": 0,
+   "output_tokens": 2,
+   "sentry_cost": 2.7000000000000004e-06,
+   "nebius_cost": 2.7e-06,
+   "sentry_over_nebius": 1.0
+  },
+  {
+   "environment": "pricecheck",
+   "model": "openai/gpt-oss-120b",
+   "eval_model": true,
+   "trace": "bbc78b5b8b3b42d2bb04b0533f4d3fbc",
+   "hook": null,
+   "input_tokens": 79,
+   "cached_input_tokens": 64,
+   "output_tokens": 50,
+   "sentry_cost": 4.275e-05,
+   "nebius_cost": 3.865e-05,
+   "sentry_over_nebius": 1.1061
+  },
+  {
+   "environment": "pricecheck",
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "eval_model": true,
+   "trace": "bbc78b5b8b3b42d2bb04b0533f4d3fbc",
+   "hook": null,
+   "input_tokens": 38,
+   "cached_input_tokens": 0,
+   "output_tokens": 22,
+   "sentry_cost": 3.78e-05,
+   "nebius_cost": 3.78e-05,
+   "sentry_over_nebius": 1.0
+  },
+  {
+   "environment": "pricecheck",
+   "model": "moonshotai/Kimi-K3",
+   "eval_model": true,
+   "trace": "bbc78b5b8b3b42d2bb04b0533f4d3fbc",
+   "hook": null,
+   "input_tokens": 104,
+   "cached_input_tokens": 64,
+   "output_tokens": 40,
+   "sentry_cost": 0.0007392000000000001,
+   "nebius_cost": 0.0007392,
+   "sentry_over_nebius": 1.0
+  },
+  {
+   "environment": "pricecheck",
+   "model": "zai-org/GLM-5.3-Flash",
+   "eval_model": true,
+   "trace": "bbc78b5b8b3b42d2bb04b0533f4d3fbc",
+   "hook": null,
+   "input_tokens": 21,
+   "cached_input_tokens": 0,
+   "output_tokens": 55,
+   "sentry_cost": 3.065e-05,
+   "nebius_cost": 3.065e-05,
+   "sentry_over_nebius": 1.0
+  },
+  {
+   "environment": "pricecheck2",
+   "model": "thinkingmachines/Inkling-2-Small",
+   "eval_model": false,
+   "trace": "e4b5303d0b7847ff91714533087bf600",
+   "hook": null,
+   "input_tokens": 26,
+   "cached_input_tokens": 0,
+   "output_tokens": 54,
+   "sentry_cost": 6.18e-05,
+   "nebius_cost": 6.18e-05,
+   "sentry_over_nebius": 1.0
+  },
+  {
+   "environment": "pricecheck2",
+   "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+   "eval_model": false,
+   "trace": "d631cd45e71948d291e93d031d9326bf",
+   "hook": null,
+   "input_tokens": 38,
+   "cached_input_tokens": 0,
+   "output_tokens": 32,
+   "sentry_cost": 9.96e-05,
+   "nebius_cost": 9.96e-05,
+   "sentry_over_nebius": 1.0
+  },
+  {
+   "environment": "pricecheck2",
+   "model": "meta-models/muse-spark-open",
+   "eval_model": false,
+   "trace": "417ccb4eb9fd4341ad411741d8fd0efc",
+   "hook": null,
+   "input_tokens": 152,
+   "cached_input_tokens": 16,
+   "output_tokens": 179,
+   "sentry_cost": 0.00093315,
+   "nebius_cost": 0.00093315,
+   "sentry_over_nebius": 1.0
+  },
+  {
+   "environment": "pricecheck2",
+   "model": "reflection/beam",
+   "eval_model": false,
+   "trace": "42e89d5c90994385bbe715f10c33692a",
+   "hook": null,
+   "input_tokens": 61,
+   "cached_input_tokens": 0,
+   "output_tokens": 39,
+   "sentry_cost": 2.3225000000000002e-05,
+   "nebius_cost": 5.425e-05,
+   "sentry_over_nebius": 0.4281
+  },
+  {
+   "environment": "pricecheck2",
+   "model": "nvidia/Nemotron-3_5-Lightning",
+   "eval_model": false,
+   "trace": "02ea0541cf824ef6a5c4ba4158cfd7f3",
+   "hook": null,
+   "input_tokens": 24,
+   "cached_input_tokens": 0,
+   "output_tokens": 141,
+   "sentry_cost": 3.5279999999999994e-05,
+   "nebius_cost": 3.528e-05,
+   "sentry_over_nebius": 1.0
+  }
+ ]
+}

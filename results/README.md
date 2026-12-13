@@ -127,3 +127,7 @@ The request was not the whole call. Nebius counted it at 4,869 input tokens; the
 ### The empty-reply warning, shown firing
 
 `run_scenarios` played three more release v1 games with gpt-oss-120b, seeds 7, 8 and 9, to turn 8, in Sentry environment `demo` (`v1/20261213T161807Z`). Seed 8's turn 8 sent an empty reply after 14 model calls and 11 dice with nothing raised, and Sentry opened the warning "The game master sent an empty reply" (GLASSCREEN-G) with that turn's trace id (`tools/empty_reply_issue.py` saved it to `devpost/sentry/empty_reply_issue.json`). Turn 7 ran out of its 15 calls in seeds 7 and 8, and seed 7's turn 8 raised `ModelBehaviorError` on an empty `length` reply.
+
+### What Sentry charges with the cost hook off
+
+The post used to say Sentry put no cost on Nebius's model names. I wrote that from Sentry's docs and never measured it, and it was wrong. `tools/sentry_own_prices.py` sent one call to each of ten Nebius models with `GLASSCREEN_COST_HOOK=off`, in Sentry environments `pricecheck` and `pricecheck2`, and read back the cost Sentry put on each span (`sentry_own_prices.json`, beside the cost at Nebius's prices). Sentry priced all ten: eight at exactly Nebius's rate, gpt-oss-120b 11% higher, reflection/beam 57% lower. The record's costs come from the hook, so they are Nebius's prices either way.

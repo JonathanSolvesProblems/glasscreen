@@ -561,6 +561,29 @@ CLAIMS += [
           lambda: {1: "once"}.get(true_midturn(), true_midturn())),
 ]
 
+# what Sentry charges for a Nebius call with the cost hook off (tools/sentry_own_prices.py, 13 Dec 2026)
+OWN = "results/sentry_own_prices.json"
+
+
+def own_ratio(model: str) -> float:
+    return next(s["sentry_over_nebius"] for s in load(OWN)["spans"] if s["model"] == model)
+
+
+def own_others() -> list[float]:
+    return [s["sentry_over_nebius"] for s in load(OWN)["spans"]
+            if s["model"] != "openai/gpt-oss-120b" and abs(s["sentry_over_nebius"] - 1) > 0.005]
+
+
+CLAIMS += [
+    Claim(POST, r"it priced all (\w+) Nebius models I tried", OWN, lambda: load(OWN)["priced_by_sentry"]),
+    Claim(POST, r"it priced all (\w+) Nebius models I tried", OWN, lambda: load(OWN)["models"]),
+    Claim(POST, r"Nebius models I tried, (\w+) at exactly Nebius's rate", OWN,
+          lambda: sum(1 for s in load(OWN)["spans"] if abs(s["sentry_over_nebius"] - 1) <= 0.005)),
+    Claim(POST, r"gpt-oss-120b (\d+)% higher", OWN, lambda: round(100 * (own_ratio("openai/gpt-oss-120b") - 1))),
+    Claim(POST, r"and (one) other \d+% lower", OWN, lambda: len(own_others())),
+    Claim(POST, r"and one other (\d+)% lower", OWN, lambda: round(100 * (1 - own_others()[0]))),
+]
+
 RETIRED = [
     ("public/index.html", r"engraving|photograph", IMAGE_MODEL),
     ("public/replay.html", r"engraving|photograph", IMAGE_MODEL),
@@ -580,6 +603,10 @@ RETIRED = [
     # the recorded narration said "full request" and the word was cut from the video (13 Dec 2026)
     *[(doc, r"full request|whole request", "Sentry's copy of the last call left out the model's reasoning")
       for doc in ("devpost/post.md", "devpost/demo-script.md", "README.md", "results/README.md")],
+    # written from Sentry's docs before it was measured: with the hook off, Sentry priced all ten Nebius
+    # models it was tried on (results/sentry_own_prices.json, 13 Dec 2026)
+    *[(doc, r"came out at \$0|names? (?:costs?|priced) (?:at )?\$0|unknown name costs", "Sentry priced every Nebius model it was tried on")
+      for doc in ("devpost/post.md", "README.md", "results/README.md", "glasscreen/telemetry.py", "devpost/demo-script.md")],
     # only two of v2's six refusals were a d20 used as damage
     ("devpost/post.md", r"refused \w+ changes like that", "v2's six refusals were of four kinds; two were a d20 used as damage"),
 ]
