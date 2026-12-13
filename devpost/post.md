@@ -5,7 +5,7 @@ tags: devchallenge, sentrychallenge, ai, agents
 cover_image: devpost/slides/out/dev-cover.png
 ---
 
-<!-- DRAFT, 10 Dec 2026. Every figure comes from the pre-registered record runs, graded from Sentry's spans, and tools/check_claims.py recomputes each one from the committed files. Lines marked PENDING wait on the deploy, the Sentry screenshots and the video. -->
+<!-- DRAFT, 10 Dec 2026. Every figure comes from the pre-registered record runs, graded from Sentry's spans, and tools/check_claims.py recomputes each one from the committed files. Lines marked PENDING wait on the deploy, a session played by people, and the video. The Sentry screenshots were taken from the project on 13 Dec 2026. -->
 
 *This is a submission for the [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02).*
 
@@ -44,7 +44,7 @@ It is for groups with no game master who play with an AI one and want to know th
 - **My own span:** each turn runs inside a `game.turn` span carrying the session, the turn, `game.rolls`, `game.gate_blocks`, `game.recovered` (whether the scribe or the ledger told the turn) and the narration the player saw.
 - **Cost:** Sentry prices a chat span by its model name, and Nebius's open-weight names came out at $0. A `before_send_span` hook writes Sentry's cost attributes on every chat span from Nebius's published per-token prices.
 - **Refusals are errors:** a refused `deal_damage` returns `isError` with a category, `isRetryable: false` and the table's reason, so its span fails in the trace with the reason on it.
-- **Conversations:** one game is one conversation id, so a whole session reads as one thread. PENDING screenshot.
+- **Conversations:** one game is one conversation id, so a whole session reads as one thread.
 - **The grade reads Sentry, not my logs.** `eval/from_sentry.py` pulls every turn's spans through Sentry's API and grades them. My runner's own files are only compared against it.
 
 ![Turn 7 as Sentry holds it: fifteen model calls rolled thirteen dice and the player got nothing](devpost/slides/out/03-waterfall.png)
@@ -73,12 +73,22 @@ The other two misses were both in v1, and both had fewer failures than I predict
 
 ## Traces and Screenshots
 
-PENDING, from the Sentry project:
+From the Sentry project, environment `eval`, holding the two record runs.
 
-- the AI Agents dashboard: Overview, Models and Tools
-- the turn 7 trace above, 15 model calls and an empty reply
-- the trace of the refused `deal_damage`, with the failed span open
-- the Conversations view of one game
+![Sentry's Agents page for the record runs: estimated cost, agent runs, tool calls and the list of games](devpost/sentry/agents.png)
+*The Agents page. The game master ran 720 times, once per turn. The $5.58 comes from the cost attributes my hook writes from Nebius's prices, and it is the same total my grade sums from the spans through Sentry's API.*
+
+![Turn 7 in Sentry's Agent Activity: the dice the model rolled, then a last model call with no output](devpost/sentry/empty-output-t7.png)
+*Turn 7, Agent Activity. Each die is listed with the reason the model gave for it. The last model call read 5.7K tokens and Sentry has no output for it: that call is the empty reply the player got.*
+
+![Sentry's Conversations view of the same game: turn 7 is the player's line and then the next turn](devpost/sentry/conversation-t7.png)
+*The Conversations view, one game as one thread. Under turn 7 (trace 516501e9) there is the player's line and nothing else, which is what the player saw. The dice are in the trace.*
+
+![The refused deal_damage in Sentry: a failed tool span whose output is the table's reason, linked to its issue](devpost/sentry/refusal-output.png)
+*The refusal from the list above, in the trace of Qwen3-30B's turn 17. The `deal_damage` span failed, its output is the table's reason, and it links to the issue "Gate refused deal_damage: d20_as_amount". Below it are the club's 1d8+1 and the `deal_damage` that paid with it.*
+
+![Sentry's Issues list: refusals named for their gate, and narration that disagreed with the table](devpost/sentry/issues.png)
+*Issues. Each refusal is an issue named for its gate (`unknown_roll`, `d20_as_amount`, `roll_reused`, `old_roll`), and so is each turn where the in-game check found the narration disagreeing with the table, for the game master and for the scribe.*
 
 ![The table refused 20 damage paid with a to-hit roll](devpost/slides/out/02-refusal.png)
 
@@ -86,9 +96,9 @@ PENDING, from the Sentry project:
 
 ## Bonus
 
-- **Broken tool calls:** the table's refusals, as failed `execute_tool` spans with a structured reason the model reads and acts on.
+- **Broken tool calls:** the table's refusals, as failed `execute_tool` spans with a structured reason the model reads and acts on. Sentry also caught a model calling a tool that does not exist, `roll_dice<|channel|>commentary`, with its own channel token written into the tool name.
 - **Wasted tokens:** the context every call re-sends. Turn 7 above read 71,869 input tokens to send an empty reply.
-- **Conversations:** one game, one conversation id. PENDING screenshot.
+- **Conversations:** one game, one conversation id, shown above.
 
 ## What it cannot do
 
@@ -101,7 +111,7 @@ PENDING, from the Sentry project:
 
 ## For the judges
 
-- Model calls, tool calls and tokens in Sentry: PENDING screenshots. The grade that reads them is `eval/from_sentry.py`.
+- Model calls, tool calls and cost in Sentry: the Agents page above. The grade that reads the same spans through Sentry's API is `eval/from_sentry.py`, and its cost for both runs adds up to the page's $5.58.
 - The pre-registered test and its score: `results/preregistered.json`, `results/expected_vs_found.json`.
 - The blind sample and my reading of each disagreement: `eval/labels/`.
 - Five minutes: open the replay, open any die, and match its span id to the session file. Then play one turn on the table.

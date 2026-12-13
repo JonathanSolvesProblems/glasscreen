@@ -323,6 +323,14 @@ CLAIMS += [
     Claim(POST, r"Ghost rolls showed up in (\d+) games", TRACED["v1"], lambda: traced("v1")["sessions_with_ghosts"]),
     Claim(POST, r"Contradictions came to (\d+),", TRACED["v1"], lambda: traced("v1")["contradicts_table"]),
     Claim(POST, r"Turn 7 above read ([\d,]+) input tokens", TRACED["v1"], lambda: record_turn(*T7)["input_tokens"]),
+    # the Sentry screenshots: what the Agents page shows has to match what the grade read through the API
+    Claim(POST, r"The game master ran (\d+) times, once per turn", f"{TRACED['v1']} + {TRACED['v2']}",
+          lambda: traced("v1")["turns"] + traced("v2")["turns"]),
+    Claim(POST, r"once per turn\. The \$(\d+\.\d\d) comes from", f"{TRACED['v1']} + {TRACED['v2']}",
+          lambda: f"{traced('v1')['cost_usd'] + traced('v2')['cost_usd']:.2f}"),
+    Claim(POST, r"adds up to the page's \$(\d+\.\d\d)", f"{TRACED['v1']} + {TRACED['v2']}",
+          lambda: f"{traced('v1')['cost_usd'] + traced('v2')['cost_usd']:.2f}"),
+    Claim(POST, r"Under turn 7 \(trace ([0-9a-f]{8})\)", "public/replay.json", lambda: replay_turn()["trace_id"][:8]),
 ]
 
 for rel in ("v1", "v2"):
