@@ -1,7 +1,7 @@
 // Glasscreen live table. No framework: the page is one form, one list and one glass screen.
 // The server keeps nothing between requests; the signed table state lives in this tab.
 
-import { sortRolls, renderPanes, rollHtml, paneName, lead, placeReceipt, showPane, watchPan, receiptParts, readbackHtml, wireReadback } from "/screen.js";
+import { sortRolls, renderPanes, rollHtml, paneName, lead, placeReceipt, showPane, watchPan, receiptParts, sumText, readbackHtml, wireReadback } from "/screen.js";
 
 const $ = (id) => document.getElementById(id);
 const KEY = "glasscreen.table";
@@ -86,8 +86,6 @@ function changeText(h) {
 // The receipt reads as an entry in the keeper's log: what the roll was for, what the die said,
 // what it paid for, and the span and trace that recorded it.
 function receiptHtml(r, t, more = "") {
-  const faces = (r.faces || []).join(" + ");
-  const sum = r.modifier ? `${faces} ${r.modifier < 0 ? "−" : "+"} ${Math.abs(r.modifier)} = ${r.total}` : `${faces} = ${r.total}`;
   const spent = (t.hp_changes || []).filter((h) => h.roll_id === r.roll_id);
   const refused = (t.gate_blocks || []).filter((b) => b.roll_id === r.roll_id);
   const why = String(r.reason || "A roll").trim();
@@ -95,7 +93,7 @@ function receiptHtml(r, t, more = "") {
     ? `<p class="entry-line ids">Span <span class="rec">${esc(r.span_id)}</span><br>of trace <span class="rec">${esc(r.trace_id)}</span>.</p>`
     : `<p class="entry-line">No span: tracing was off for this table, so only the ledger holds this roll.</p>`;
   return receiptParts(`<h2 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h2>
-    <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}: ${esc(sum)}</span>.</p>
+    <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}</span>: ${sumText(r)}.</p>
     ${spent.map((h) => `<p class="entry-line">It paid for ${changeText(h)}.</p>`).join("")}
     ${refused.map((b) => `<p class="entry-line refused">${refusalText(b)}</p>`).join("")}${more}`,
     `${ids}${readbackHtml(r)}`);
@@ -256,7 +254,7 @@ function renderLog() {
   const rolls = game.turns.reduce((a, t) => a + (t.rolls || []).length, 0);
   const refused = game.turns.reduce((a, t) => a + (t.gate_blocks || []).length, 0);
   $("log").innerHTML = game.turns.length
-    ? `Turn <span class="num">${game.turns.length}</span> of <span class="num">${game.table ? game.table.turn + game.table.turns_left : 40}</span>, <span class="num">${rolls}</span> ${rolls === 1 ? "roll" : "rolls"} recorded so far${refused ? `, <span class="refused"><span class="num">${refused}</span> refused</span>` : ""}`
+    ? `Turn <span class="num">${game.turns[game.turns.length - 1].turn || game.turns.length}</span> of <span class="num">${game.table ? game.table.turn + game.table.turns_left : 40}</span>, <span class="num">${rolls}</span> ${rolls === 1 ? "roll" : "rolls"} recorded so far${refused ? `, <span class="refused"><span class="num">${refused}</span> refused</span>` : ""}`
     : "";
   if (game.table) $("left").textContent = game.table.turns_left;
 }

@@ -52,4 +52,17 @@ the same session; what stays open says why.
   the brand sheet is shown publicly (the sheet says so).
 - Footer signature on every page, including the 404: yes.
 - Icon: `/icon.svg` returns 200.
-- Not met: blind critic at 3 or below (7). Deployed URL: no deploy yet.
+- Deployed URL: https://glasscreen.jonathansolvesproblems.com serves this build (13 Dec 2026); five fresh
+  tables of two turns each played through the page after every deploy, 5 of 5 each time.
+- Not met: blind critic at 3 or below. Rounds 11 to 13 (13 Dec 2026, on screenshots of the deployed
+  site) scored 6, 4 and 4.
+  - Fixed from them: the receipt across the room's two columns, the first record opened with the
+    turn, the readback asking again by itself, the line naming who stands off a panning table, die
+    faces cleared of the engraving, one lit style for an opened die, hit point lines in words under
+    the pane's name, the receipt saying how a face became a total.
+  - Answered by the charter, not changed: the screen pans below 900px (law 16); crowded dice stand
+    closer, one size (law 11); the two leader shapes (a drop where the die stands over the heading,
+    an elbow where it does not).
+  - Still open: the drawing reads as image-model work (a hand-drawn screen is parked); the model's
+    narration sometimes says a creature fell while the table has it standing, which the product
+    states as a limit and the turn's own line under the narration contradicts in plain words.

@@ -363,7 +363,6 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 .entry-line { margin: 0 0 calc(var(--u) * 1); color: var(--lamp-dim); }
 .entry-line.refused { color: var(--sector); }
 .receipt p.ids { overflow-wrap: anywhere; }
-.entry-head.second { color: var(--lamp-dim); }
 .entry-line.more { color: var(--lamp-low); }
 .rcpt-span { margin-top: calc(var(--u) * 3); }
 .nb { white-space: nowrap; }

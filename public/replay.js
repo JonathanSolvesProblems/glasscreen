@@ -1,6 +1,6 @@
 // The replay: a recorded v1 session, turn by turn: what the player saw beside what the ledger holds.
 
-import { sortRolls, renderPanes, lead, placeReceipt, showPane, watchPan, receiptParts, readbackHtml, wireReadback } from "/screen.js";
+import { sortRolls, renderPanes, lead, placeReceipt, showPane, watchPan, receiptParts, sumText, readbackHtml, wireReadback } from "/screen.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -90,12 +90,10 @@ function receipt(rollId) {
   const silent = !t.narration;
   const dice = $("panes").querySelectorAll(".die");
   dice.forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.roll === rollId)));
-  const faces = (r.faces || []).join(" + ");
-  const sum = r.modifier ? `${faces} ${r.modifier < 0 ? "−" : "+"} ${Math.abs(r.modifier)} = ${r.total}` : `${faces} = ${r.total}`;
   const why = String(r.reason || "A roll").trim();
   const n = t.rolls.length;
   $("receipt").innerHTML = receiptParts(`<h2 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h2>
-    <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}: ${esc(sum)}</span>.</p>
+    <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}</span>: ${sumText(r)}.</p>
     <p class="entry-line${silent ? " refused" : ""}">${silent ? "Never told to the player." : "Told in the narration."}</p>
     ${n > 1 ? `<p class="entry-line more">One of <span class="num">${n}</span> rolls this turn. Each die opens its own record.</p>` : ""}`,
     r.span_id

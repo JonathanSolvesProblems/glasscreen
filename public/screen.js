@@ -84,6 +84,18 @@ export function whoHtml(c) {
     ${tallyHtml(Math.max(0, c.hp), c.max_hp)}</p>`;
 }
 
+// What a roll came to, in the log's words: what the dice showed, then what the modifier made of it.
+// A die on the screen shows its own face, so the record says how the face became the total.
+export function sumText(r) {
+  const faces = r.faces && r.faces.length ? r.faces : [r.total];
+  const num = (v) => `<span class="num">${esc(v)}</span>`;
+  const shown = faces.length > 1
+    ? `the dice showed ${faces.slice(0, -1).map(num).join(", ")} and ${num(faces[faces.length - 1])}`
+    : `the die showed ${num(faces[0])}`;
+  if (r.modifier) return `${shown}, ${r.modifier < 0 ? "minus" : "plus"} ${num(Math.abs(r.modifier))} made ${num(r.total)}`;
+  return faces.length > 1 ? `${shown}, ${num(r.total)} in all` : shown;
+}
+
 // ---------- a receipt read back from Sentry ----------
 
 // The receipt's last line offers to read the span back. The server asks Sentry's API for that one
