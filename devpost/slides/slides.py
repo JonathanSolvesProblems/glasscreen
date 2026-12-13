@@ -129,6 +129,11 @@ def _refusal() -> dict:
 
 REF = _refusal()
 WF = load(WATERFALL)
+# the same turn 7 in release v2 (same model, seed and line), from Sentry; why the scribe was turned down
+# is Sentry's check event, carried in public/replay.json from devpost/sentry/checks.json
+WATERFALL_V2 = "results/runs/v2/20261210T154801Z/waterfall/salt_stair-v2-gpt-oss-120b-s7-20261210T154801Z__t7.json"
+WF2 = load(WATERFALL_V2)
+FIX = load("public/replay.json")["fix"]
 
 
 # ---------------------------------------------------------------- drawing helpers
@@ -335,18 +340,17 @@ def s_sponsor_off() -> dict:
 
 
 def s_receipt() -> dict:
-    sp = load(Path(__file__).parent / "captures" / "receipt_span.json")
-    a = sp["attributes"]
-    rows = "".join(f'<p class="rb"><span class="k">{rid(k)}</span><span class="v">{rid(a[k])}</span></p>'
-                   for k in ("gen_ai.tool.call.arguments", "gen_ai.tool.call.result") if k in a)
+    f = Path(__file__).parent / "captures" / "live_receipt.json"   # written by build.py --capture-live
+    live = load(f) if f.exists() else {"returned_at": None}
+    day = re.search(r"on (\d+ \w+ \d{4})", live["returned_at"] or "")
     return {
         "id": "receipt",
-        "badge": "Local build, traced to Sentry · 10 Dec 2026",
+        "badge": f"The live replay page, read back from Sentry · {day.group(1) if day else ''}".rstrip(" ·"),
         "html": f"""
-<h1>Every die on the table opens to the Sentry span that recorded it</h1>
-<img class="cap cap-play" src="{{cap:play_receipt}}" alt="">
-<div class="readback"><p class="rbh">The same die read back from Sentry’s spans API: {rid(sp["name"])}, one of {sp["spans_in_trace"]} spans in its trace</p>{rows}</div>""",
-        "caption": "The live table: each die stands in the pane of whoever rolled it. Open one for its roll id, faces, total, span id and trace id.",
+<h1>Every die opens to the Sentry span that recorded it</h1>
+<img class="cap cap-play" src="{{cap:live_receipt}}" alt="">""",
+        "caption": ("Release v2's turn 7 on the live replay page. The die that took Grisk from 14 to 8 hit points, "
+                    "and the span the page read back from Sentry when asked."),
     }
 
 
@@ -402,10 +406,15 @@ def waterfall(wf: dict, note: str = "", dense: bool = False) -> str:
     return f'<div class="waterfall{" dense" if dense else ""}">' + "".join(out) + "</div>"
 
 
-def by_call(wf: dict) -> str:
-    """One row per model call, with the tool call it asked for drawn after it: a ghost roll is red."""
+def by_call(wf: dict, told: bool = False, scribe: str = "", ending: str = "") -> str:
+    """One row per model call, with the tool call it asked for drawn after it: a ghost roll is red.
+
+    told: the turn reached the player, so no roll is a ghost. scribe: the label of a call made by the
+    scribe (the calls after the turn's second agent run). ending: a last row for what the player got."""
+    runs = sorted((s for s in wf["spans"] if s.get("sentry.op") == "gen_ai.invoke_agent"), key=lambda s: s["start_ms"])
+    scribe_from = runs[1]["start_ms"] if scribe and len(runs) > 1 else None
     spans = [s for s in wf["spans"] if s.get("sentry.op") in ("gen_ai.chat", "gen_ai.execute_tool")]
-    total = wf["spans"][0]["ms"]
+    total = next(s for s in wf["spans"] if s.get("sentry.op") == "game.turn")["ms"]   # the turn is the scale
     pos = lambda s: (s["start_ms"] / total * 100, max(s["ms"] / total * 100, 0))
     calls: list[tuple[dict, list[dict]]] = []
     for s in spans:
@@ -419,9 +428,11 @@ def by_call(wf: dict) -> str:
     for n, (chat, tools) in enumerate(calls, 1):
         left, width = pos(chat)
         bars = f'<i class="cbar chat" style="left:{left:.2f}%;width:{width:.2f}%"></i>'
-        if tools:
+        if scribe_from is not None and chat["start_ms"] >= scribe_from:
+            lab = f'{rid("Scribe")} <span class="ww">{e(scribe)}</span>'
+        elif tools:
             ident, words, _ = _wf_label(tools[0])
-            ghost = tools[0].get("gen_ai.tool.name") == "roll_dice"
+            ghost = not told and tools[0].get("gen_ai.tool.name") == "roll_dice"
             for t in tools:
                 tl, _w = pos(t)
                 bars += f'<i class="cbar tool{" ghost" if ghost else ""}" style="left:{tl:.2f}%"></i>'
@@ -432,7 +443,10 @@ def by_call(wf: dict) -> str:
             bars += f'<span class="cend" style="right:{100 - left + .6:.2f}%">empty reply</span>'
         out.append(f'<div class="crow"><span class="clab"><span class="cn num">{n}</span>{lab}</span>'
                    f'<span class="ctrack">{bars}</span></div>')
-    return '<div class="calls">' + "".join(out) + "</div>"
+    if ending:
+        out.append(f'<div class="crow"><span class="clab"><span class="cn num"></span><span class="ww end">{e(ending)}</span></span>'
+                   f'<span class="ctrack"></span></div>')
+    return f'<div class="calls{" dense" if ending else ""}">' + "".join(out) + "</div>"
 
 
 def s_waterfall() -> dict:
@@ -453,6 +467,27 @@ def s_waterfall() -> dict:
 {by_call(wf)}""",
         "caption": (f"Turn {turn['game.turn']} in Sentry: {len(chats)} model calls, {len(tools)} tool calls, {len(dice)} dice, "
                     f"input growing from {first:,} to {last:,} tokens a call, and an empty reply."),
+    }
+
+
+def s_fix() -> dict:
+    wf = WF2
+    turn = next(s for s in wf["spans"] if s.get("sentry.op") == "game.turn")
+    chats = [s for s in wf["spans"] if s.get("sentry.op") == "gen_ai.chat"]
+    runs = sorted((s for s in wf["spans"] if s.get("sentry.op") == "gen_ai.invoke_agent"), key=lambda s: s["start_ms"])
+    gm = [c for c in chats if c["start_ms"] < runs[1]["start_ms"]]
+    check = next(c for c in FIX["checks"] if c["where"] == "scribe")
+    held = check["table"].split("/")
+    dice = len(FIX["rolls"])
+    return {
+        "id": "fix",
+        "badge": f'Sentry trace {rid(wf["trace_id"][:8])} · 10 Dec 2026',
+        "html": f"""
+<h1>The same turn in release v2: {e(word(len(gm)))} model calls again, and the player got the ledger</h1>
+<p class="kicker">Same model, seed and line, read back from Sentry. The game master ran out of calls, the scribe retold the turn, and the check turned it down for one figure. So the table printed its ledger.</p>
+{by_call(wf, told=True, scribe=f"said {check['name']} dropped to {check['said']}; the table had {held[0]} of {held[1]}", ending=f"the table printed its ledger: {dice} dice and every hit point change")}""",
+        "caption": (f"Turn 7 in release v2: {len(gm)} game master calls, the scribe's retelling turned down for one figure, "
+                    f"and the player got the ledger of all {dice} dice."),
     }
 
 
@@ -489,4 +524,4 @@ def s_honesty() -> dict:
     }
 
 
-SLIDES = [s_cover(), s_refusal(), s_waterfall(), s_models(), s_sponsor_off(), s_receipt(), s_scorecard(), s_honesty()]
+SLIDES = [s_cover(), s_refusal(), s_waterfall(), s_models(), s_sponsor_off(), s_receipt(), s_scorecard(), s_honesty(), s_fix()]

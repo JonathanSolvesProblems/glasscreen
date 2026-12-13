@@ -36,7 +36,7 @@ Sentry off: v1's 69 silent dice read as 8 empty replies, and its 38 unpaid hit p
 ## 06-receipt.png
 
 ```
-The live table: each die stands in the pane of whoever rolled it. Open one for its roll id, faces, total, span id and trace id.
+Release v2's turn 7 on the live replay page. The die that took Grisk from 14 to 8 hit points, and the span the page read back from Sentry when asked.
 ```
 
 ## 07-scorecard.png
@@ -48,5 +48,11 @@ Ten outcomes committed before the record games, scored from Sentry's spans: 6 he
 ## 08-honesty.png
 
 ```
-tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 199 checked, 0 failed.
+tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 210 checked, 0 failed.
+```
+
+## 09-fix.png
+
+```
+Turn 7 in release v2: 15 game master calls, the scribe's retelling turned down for one figure, and the player got the ledger of all 11 dice.
 ```

@@ -1,0 +1,6 @@
+{
+ "url": "https://glasscreen.jonathansolvesproblems.com/replay.html#v2",
+ "roll": "r17",
+ "sentry_said": "Sentry returned this at 14:22:31 UTC on 13 December 2026: execute_tool roll_dice, status ok, 0.62 ms, begun 15:48:30 UTC on 10 December 2026, environment eval, release glasscreen@1.0.0+v2.\n\nIt was asked for dice \u201c1d6+2\u201d, roller \u201cBrannoc\u201d, reason \u201cdamage to Grisk\u201d.\n\nIt answered roll_id r17, dice \u201c1d6+2\u201d, faces 4, modifier 2, total 6.",
+ "returned_at": "14:22:31 UTC on 13 December 2026"
+}

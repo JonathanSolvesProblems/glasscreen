@@ -2,6 +2,7 @@
 
     py devpost/slides/build.py                         # render from the captures already on disk
     py devpost/slides/build.py --capture [BASE_URL]    # take fresh captures first (default the local server)
+    py devpost/slides/build.py --capture-live          # the receipt slide's capture, from the live site
     py devpost/slides/build.py --only refusal          # one slide
 
 Slides are 1500x1000 at device scale 1, in the brand's night palette. The captures are taken
@@ -195,6 +196,7 @@ h1 {{ font-weight: 500; font-variation-settings: "opsz" 72; letter-spacing: -.01
 .calls {{ margin-top: 26px; display: flex; flex-direction: column; }}
 .crow {{ display: grid; grid-template-columns: 640px 1fr; align-items: center; height: 33px; }}
 .crow.axis {{ height: 26px; }}
+.calls.dense .crow {{ height: 30.5px; }} .calls.dense .crow.axis {{ height: 24px; }}
 .clab {{ font-size: 21px; color: var(--lamp-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 .clab .id {{ color: var(--lamp); font-size: 18px; }}
 .clab .cn {{ display: inline-block; width: 34px; color: var(--lamp-low); }}
@@ -293,6 +295,37 @@ def capture(base: str) -> None:
         b.close()
 
 
+def capture_live() -> None:
+    """The receipt slide's capture, from the live site: release v2's turn 7 on the replay page, the die
+    that took Grisk from 14 to 8, and the span the page read back from Sentry when asked."""
+    CAPS.mkdir(exist_ok=True)
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        ctx = b.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=2)
+        ctx.add_init_script("localStorage.setItem('glasscreen.theme','night');")
+        pg = ctx.new_page()
+        pg.goto(f"https://{S.SITE}/replay.html#v2"); pg.wait_for_timeout(2500)
+        pg.locator('.die[data-roll="r17"]').click(); pg.wait_for_timeout(500)
+        pg.get_by_role("button", name="Read it back from Sentry").click()
+        for _ in range(120):   # the live page's CSP refuses wait_for_function's string eval, so poll the text
+            if "Sentry returned" in pg.locator(".readback-out").inner_text():
+                break
+            pg.wait_for_timeout(500)
+        pg.wait_for_timeout(600); pg.evaluate("window.scrollTo(0,0)")
+        said = pg.locator(".readback-out").inner_text()
+        st = pg.locator(".stage").bounding_box()
+        rc = pg.locator(".receipt").bounding_box()
+        x0 = min(st["x"], rc["x"]) - 12
+        pg.screenshot(path=str(CAPS / "live_receipt.png"),
+                      clip={"x": x0, "y": st["y"] - 6, "width": max(st["x"] + st["width"], rc["x"] + rc["width"]) + 12 - x0,
+                            "height": rc["y"] + rc["height"] - st["y"] + 24})
+        m = re.search(r"Sentry returned this at (.+? on \d+ \w+ \d{4})", said)
+        (CAPS / "live_receipt.json").write_text(json.dumps(
+            {"url": pg.url, "roll": "r17", "sentry_said": said, "returned_at": m.group(1) if m else None}, indent=1) + "\n",
+            encoding="utf-8")
+        b.close()
+
+
 CHECK = """() => {
   const s = document.querySelector('.slide') || document.querySelector('.devcover');
   const box = s.getBoundingClientRect(); const bad = [];
@@ -362,6 +395,9 @@ def render(only: str | None = None) -> int:
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if "--capture-live" in args:
+        capture_live()
+        args.remove("--capture-live")
     if "--capture" in args:
         i = args.index("--capture")
         base = args[i + 1] if i + 1 < len(args) and not args[i + 1].startswith("--") else "http://127.0.0.1:8123/"

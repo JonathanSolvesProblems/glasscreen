@@ -293,12 +293,10 @@ def compact_turns() -> int:
 T7 = ("v1", "gpt-oss-120b", 7, 7)
 SPONSOR_OFF = "results/transcript_only.json"
 CLAIMS += [
-    Claim(POST, r"rolled (\d+) dice and told the player nothing\. Sentry kept", TRACED["v1"], lambda: record_turn(*T7)["rolls"]),
+    Claim(POST, r"rolled (\d+) dice and told the player nothing\. Now every die", TRACED["v1"], lambda: record_turn(*T7)["rolls"]),
     Claim(POST, r"rolled (\w+) dice for \w+ creatures", "public/replay.json", replay_rolls),
     Claim(POST, r"rolled \w+ dice for (\w+) creatures", "public/replay.json", replay_rollers),
     Claim(POST, r"for \w+ creatures and made (\d+) model calls", "public/replay.json", lambda: replay_turn()["llm_calls"]),
-    Claim(POST, r"Brannoc went from (\d+) hit points to", "public/replay.json", lambda: replay_turn()["hp_changes"][0]["before"]),
-    Claim(POST, r"Brannoc went from \d+ hit points to (\d+)", "public/replay.json", lambda: replay_turn()["hp_changes"][0]["after"]),
     Claim(POST, r"a trace with (\d+) `gen_ai\.chat` spans", TRACED["v1"], lambda: record_turn(*T7)["chat_spans"]),
     Claim(POST, r"a `roll_dice` span for each of the (\d+) dice", TRACED["v1"], lambda: record_turn(*T7)["rolls"]),
     Claim(POST, r"That came to (\d+) turns", EXPECTED, lambda: traced("v1")["turns"] + traced("v2")["turns"]),
@@ -307,15 +305,15 @@ CLAIMS += [
     Claim(POST, r"[Rr]elease v2 rolled (\d+), all from DeepSeek", TRACED["v2"], lambda: traced("v2")["ghost_rolls"]),
     Claim(POST, r"[Rr]elease v2 rolled (\d+), all from DeepSeek", TRACED["v2"], lambda: by_model("v2", "DeepSeek-V4.1-Flash-1017", "ghost_rolls")),
     Claim(POST, r"Turn 7 as Sentry holds it: (\w+) model calls", TRACED["v1"], lambda: record_turn(*T7)["chat_spans"]),
-    Claim(POST, r"The (\d+) misses are in the list", EXPECTED, lambda: load(EXPECTED)["missed"]),
+    Claim(POST, r"The (\d+) misses are below", EXPECTED, lambda: load(EXPECTED)["missed"]),
     Claim(POST, r"Release v1 rolled (\d+) dice in turns where", TRACED["v1"], lambda: traced("v1")["ghost_rolls"]),
     Claim(POST, r"told nothing, in (\d+) of its \d+ games", TRACED["v1"], lambda: traced("v1")["sessions_with_ghosts"]),
     Claim(POST, r"told nothing, in \d+ of its (\d+) games", TRACED["v1"], lambda: traced("v1")["sessions"]),
     Claim(POST, r"gpt-oss-120b rolled (\d+) of them", TRACED["v1"], lambda: by_model("v1", "gpt-oss-120b", "ghost_rolls")),
     Claim(POST, r"GLM-5\.3-Flash rolled (\d+) in", TRACED["v1"], lambda: by_model("v1", "GLM-5.3-Flash", "ghost_rolls")),
     Claim(POST, r"GLM-5\.3-Flash rolled \d+ in (\w+) turns", TRACED["v1"], lambda: by_model("v1", "GLM-5.3-Flash", "ghost_turns")),
-    Claim(POST, r"it still rolled (\d+) in silence", TRACED["v2"], lambda: traced("v2")["ghost_rolls"]),
-    Claim(POST, r"in silence, in (\w+) turns where Nebius", TRACED["v2"], lambda: traced("v2")["ghost_turns"]),
+    Claim(POST, r"Release v2 still rolled (\d+) in silence", TRACED["v2"], lambda: traced("v2")["ghost_rolls"]),
+    Claim(POST, r"in silence, in (\w+) DeepSeek turns where Nebius", TRACED["v2"], lambda: traced("v2")["ghost_turns"]),
     Claim(POST, r"Release v1 took (\d+), in", TRACED["v1"], lambda: traced("v1")["unbacked_hp"]),
     Claim(POST, r"Release v1 took \d+, in (\d+) of 15 games", TRACED["v1"], lambda: sessions_with("v1", "unbacked_hp")),
     Claim(POST, r"Release v2 took (\d+)\.", TRACED["v2"], lambda: traced("v2")["unbacked_hp"]),
@@ -335,13 +333,13 @@ CLAIMS += [
           lambda: sponsor_off("v1", "unbacked_hp", "transcript_states_amount")),
     Claim(POST, r"saved (\d+) of the \d+ turns with no trace id", EXPECTED, only_in_sentry),
     Claim(POST, r"saved \d+ of the (\d+) turns with no trace id", EXPECTED, lambda: traced("v1")["turns"] + traced("v2")["turns"]),
-    Claim(POST, r"the count was (\d+) contradictions", TRACED["v2"], lambda: traced("v2")["contradicts_table"]),
-    Claim(POST, r"a separate model labelled (\d+) turns blind", "eval/labels/key.json", lambda: len(load("eval/labels/key.json"))),
+    Claim(POST, r"the regrade found (\d+) contradictions", TRACED["v2"], lambda: traced("v2")["contradicts_table"]),
+    Claim(POST, r"[Aa] separate model labelled (\d+) turns blind", "eval/labels/key.json", lambda: len(load("eval/labels/key.json"))),
     Claim(POST, r"caught only (\d+) of the", SCORE, sample_both),
     Claim(POST, r"caught only \d+ of the (\d+) contradictions", ADJ,
           lambda: sample_both() + sum(1 for d in load(ADJ)["disagreements"] if d["verdict"] == "real")),
     Claim(POST, r"Release v1 read ([\d,]+) input tokens", TRACED["v1"], lambda: traced("v1")["input_tokens"]),
-    Claim(POST, r"input tokens for \$(\d+\.\d\d), and", TRACED["v1"], lambda: f"{traced('v1')['cost_usd']:.2f}"),
+    Claim(POST, r"input tokens for \$(\d+\.\d\d), \d+% of them", TRACED["v1"], lambda: f"{traced('v1')['cost_usd']:.2f}"),
     Claim(POST, r"release v2 read ([\d,]+) for", TRACED["v2"], lambda: traced("v2")["input_tokens"]),
     Claim(POST, r"release v2 read [\d,]+ for \$(\d+\.\d\d)", TRACED["v2"], lambda: f"{traced('v2')['cost_usd']:.2f}"),
     Claim(POST, r"keeps only the last (\w+) turns' words", "glasscreen/session.py", compact_turns),
@@ -351,11 +349,11 @@ CLAIMS += [
     Claim(POST, r"95th percentile of [\d.]+ and ([\d.]+) seconds", TRACED["v2"], lambda: seconds("v2", 0.95)),
     Claim(POST, r"Dice in silence showed up in (\d+) games", TRACED["v1"], lambda: traced("v1")["sessions_with_ghosts"]),
     Claim(POST, r"Contradictions came to (\d+),", TRACED["v1"], lambda: traced("v1")["contradicts_table"]),
-    Claim(POST, r"Turn 7 above read ([\d,]+) input tokens", TRACED["v1"], lambda: record_turn(*T7)["input_tokens"]),
+    Claim(POST, r"turn 7 read ([\d,]+) input tokens", TRACED["v1"], lambda: record_turn(*T7)["input_tokens"]),
     # the Sentry screenshots: what the Agents page shows has to match what the grade read through the API
     Claim(POST, r"The game master ran (\d+) times, once per turn", f"{TRACED['v1']} + {TRACED['v2']}",
           lambda: traced("v1")["turns"] + traced("v2")["turns"]),
-    Claim(POST, r"The \$(\d+\.\d\d) comes from the cost attributes", f"{TRACED['v1']} + {TRACED['v2']}",
+    Claim(POST, r"The \$(\d+\.\d\d) comes from my hook's cost attributes", f"{TRACED['v1']} + {TRACED['v2']}",
           lambda: f"{traced('v1')['cost_usd'] + traced('v2')['cost_usd']:.2f}"),
     Claim(POST, r"Under turn 7 \(trace ([0-9a-f]{8})\)", "public/replay.json", lambda: replay_turn()["trace_id"][:8]),
 ]
@@ -382,9 +380,9 @@ for run in RUN_IDS:
 # sentences that were true once and must not come back
 IMAGE_MODEL = "the drawing was made with an image model; never call it an engraving or a photograph"
 CLAIMS += [
-    Claim(POST, r"On a fresh blind sample it caught (\d+) and", FALLS, lambda: falls("cells", "flagged", "label_agrees")),
+    Claim(POST, r"on a fresh blind sample it caught (\d+) and", FALLS, lambda: falls("cells", "flagged", "label_agrees")),
     Claim(POST, r"caught \d+ and raised (\d+) false alarms", FALLS, lambda: falls("cells", "flagged", "label_says_none")),
-    Claim(POST, r"still gets through in about 1 turn in (\d+)", FALLS,
+    Claim(POST, r"still slips through in about 1 turn in (\d+)", FALLS,
           lambda: round(sum(falls("cells", "unflagged").values()) / falls("live_check_with_named_rule", "label_only"))),
 ]
 
@@ -414,19 +412,19 @@ def kimi(field: str):
 
 
 CLAIMS += [
-    Claim(POST, r"v2's (\d+) turns split into", EXPLORE, lambda: sum(int(d["count()"]) for d in load(EXPLORE)["data"] if d["release"].endswith("+v2"))),
-    Claim(POST, r"v2's (\d+) turns split into", TRACED["v2"], lambda: traced("v2")["turns"]),
-    Claim(POST, r"split into (\d+) told as the game master wrote them", EXPLORE, lambda: explore("v2", "no")),
-    Claim(POST, r"wrote them, (\d+) told by the scribe from the dice", EXPLORE, lambda: explore("v2", "recap")),
-    Claim(POST, r"wrote them, (\d+) told by the scribe from the dice", TRACED["v2"], lambda: graded_recovered("v2", "recap")),
-    Claim(POST, r"without telling, (\d+) rewritten after the check", EXPLORE, lambda: explore("v2", "rewrite")),
-    Claim(POST, r"without telling, (\d+) rewritten after the check", TRACED["v2"], lambda: graded_recovered("v2", "rewrite")),
-    Claim(POST, r"after the check, (\d+) printed from the ledger", EXPLORE, lambda: explore("v2", "ledger")),
-    Claim(POST, r"after the check, (\d+) printed from the ledger", TRACED["v2"], lambda: graded_recovered("v2", "ledger")),
-    Claim(POST, r"from the ledger, and (\d+) whose code raised", EXPLORE, lambda: explore("v2", None)),
-    Claim(POST, r"v1 has no recovery: (\d+) turns, and", EXPLORE, lambda: explore("v1", "no")),
-    Claim(POST, r"v1 has no recovery: \d+ turns, and (\d+) that raised", EXPLORE, lambda: explore("v1", None)),
-    Claim(POST, r"from the ledger, and (\d+) whose code raised", "graded_from_sentry.json traces_only_in_sentry",
+    Claim(POST, r"release v2's (\d+) turns reached the player", EXPLORE, lambda: sum(int(d["count()"]) for d in load(EXPLORE)["data"] if d["release"].endswith("+v2"))),
+    Claim(POST, r"release v2's (\d+) turns reached the player", TRACED["v2"], lambda: traced("v2")["turns"]),
+    Claim(POST, r"\| As the game master wrote it \| (\d+) \|", EXPLORE, lambda: explore("v2", "no")),
+    Claim(POST, r"the scribe retold it from the dice \| (\d+) \|", EXPLORE, lambda: explore("v2", "recap")),
+    Claim(POST, r"the scribe retold it from the dice \| (\d+) \|", TRACED["v2"], lambda: graded_recovered("v2", "recap")),
+    Claim(POST, r"the scribe's version passed \| (\d+) \|", EXPLORE, lambda: explore("v2", "rewrite")),
+    Claim(POST, r"the scribe's version passed \| (\d+) \|", TRACED["v2"], lambda: graded_recovered("v2", "rewrite")),
+    Claim(POST, r"the table printed its ledger \| (\d+) \|", EXPLORE, lambda: explore("v2", "ledger")),
+    Claim(POST, r"the table printed its ledger \| (\d+) \|", TRACED["v2"], lambda: graded_recovered("v2", "ledger")),
+    Claim(POST, r"raised before the attribute was set \| (\d+) \|", EXPLORE, lambda: explore("v2", None)),
+    Claim(POST, r"no recovery: (\d+) turns as the game master wrote them", EXPLORE, lambda: explore("v1", "no")),
+    Claim(POST, r"as the game master wrote them, and (\d+) that raised", EXPLORE, lambda: explore("v1", None)),
+    Claim(POST, r"raised before the attribute was set \| (\d+) \|", "graded_from_sentry.json traces_only_in_sentry",
           lambda: len(load(f"results/runs/{TRACED['v2']}/graded_from_sentry.json")["traces_only_in_sentry"])),
     Claim(POST, r"structured reason the model reads and acts on, (\d+) of them in release v2", TRACED["v2"], lambda: traced("v2")["gate_blocks"]),
     Claim(POST, r"Kimi-K3 cost \$(\d+\.\d\d) of the", f"{TRACED['v1']} + {TRACED['v2']}", lambda: kimi("cost")),
@@ -494,6 +492,40 @@ def true_midturn() -> int:
             n += int(re.search(r"\d+", c["said"]).group()) in {h["before"] for h in hp} | {h["after"] for h in hp}
     return n
 
+
+TOKENS = "devpost/sentry/tokens_by_release.json"
+
+
+def sentry_tokens(release: str, field: str, agent: str | None = None) -> float:
+    rows = load(TOKENS)["by_agent" if agent else "data"]
+    return next(r[field] for r in rows if r["release"].endswith("+" + release) and (not agent or r["gen_ai.agent.name"] == agent))
+
+
+def cache_share(release: str) -> int:
+    return round(100 * sentry_tokens(release, "sum(tags[gen_ai.usage.input_tokens.cached,number])")
+                 / sentry_tokens(release, "sum(tags[gen_ai.usage.input_tokens,number])"))
+
+
+OUT = "sum(tags[gen_ai.usage.output_tokens,number])"
+CLAIMS += [
+    Claim(POST, r"input tokens for \$\d+\.\d\d, (\d+)% of them from Nebius's prompt cache", TOKENS, lambda: cache_share("v1")),
+    Claim(POST, r"read [\d,]+ for \$\d+\.\d\d, (\d+)% cached", TOKENS, lambda: cache_share("v2")),
+    Claim(POST, r"v2 wrote (\d+)% more output", TOKENS, lambda: round(100 * (sentry_tokens("v2", OUT) / sentry_tokens("v1", OUT) - 1))),
+    Claim(POST, r"Release v1 read ([\d,]+) input tokens", TOKENS, lambda: int(sentry_tokens("v1", "sum(tags[gen_ai.usage.input_tokens,number])"))),
+    Claim(POST, r"release v2 read ([\d,]+) for", TOKENS, lambda: int(sentry_tokens("v2", "sum(tags[gen_ai.usage.input_tokens,number])"))),
+    Claim(POST, r"input tokens to send an empty reply, ([\d,]+) of them from the cache", "results/runs/v1/20261210T153831Z/gpt-oss-120b__s7.json",
+          lambda: next(t["cached_tokens"] for t in load("results/runs/v1/20261210T153831Z/gpt-oss-120b__s7.json")["log"] if t["turn"] == 7)),
+    Claim(POST, r"the scribe passed (\d+) of its \d+ retellings", TRACED["v2"],
+          lambda: graded_recovered("v2", "recap") + graded_recovered("v2", "rewrite")),
+    Claim(POST, r"the scribe passed \d+ of its (\d+) retellings", TOKENS, lambda: int(sentry_tokens("v2", "count()", "Scribe"))),
+    Claim(POST, r"the scribe passed \d+ of its (\d+) retellings", TRACED["v2"],
+          lambda: sum(graded_recovered("v2", h) for h in ("recap", "rewrite", "ledger"))),
+    Claim(POST, r"Of the (\d+) times the check failed in the record run", CHECKS, lambda: len(check_events())),
+    Claim(POST, r"that's the (only) true figure it turned down", CHECKS, lambda: {1: "only"}.get(true_midturn(), true_midturn())),
+    Claim(POST, r"turned the scribe down for \"dropping Grisk to (\d+) hit points\"", "public/replay.json",
+          lambda: int(re.search(r"\d+", load("public/replay.json")["fix"]["checks"][0]["said"]).group())),
+    Claim(POST, r"with Grisk at (\d+) of \d+\.", "public/replay.json", lambda: load("public/replay.json")["fix"]["checks"][0]["table"].split("/")[0]),
+]
 
 CLAIMS += [
     Claim("public/replay.js", r"In this record run that happened (once)", CHECKS,
