@@ -277,7 +277,7 @@ def capture(base: str) -> None:
         pg.screenshot(path=str(CAPS / "replay_screen.png"),
                       clip={"x": st["x"] + 60, "y": st["y"], "width": st["width"] - 120, "height": st["height"] + 2})
         ctx.close()
-        ctx = b.new_context(viewport={"width": 1040, "height": 900}, device_scale_factor=2)   # narrower: the receipt reads larger
+        ctx = b.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=2)   # wide: the record stands on the room's two edges
         ctx.add_init_script("localStorage.setItem('glasscreen.theme','night');"
                             f"sessionStorage.setItem('glasscreen.table', {json.dumps(state)});")
         pg = ctx.new_page()
@@ -286,10 +286,9 @@ def capture(base: str) -> None:
         die.click(); pg.wait_for_timeout(500); pg.evaluate("window.scrollTo(0,0)")
         st = pg.locator(".stage").bounding_box()
         rc = pg.locator(".receipt").bounding_box()
-        first, last = pg.locator(".pane").first.bounding_box(), pg.locator(".pane").last.bounding_box()
-        x0 = min(first["x"], rc["x"]) - 12
-        pg.screenshot(path=str(CAPS / "play_receipt.png"),   # all five panes, the receipt under them
-                      clip={"x": x0, "y": st["y"] - 6, "width": last["x"] + last["width"] + 12 - x0,
+        x0 = min(st["x"], rc["x"]) - 12
+        pg.screenshot(path=str(CAPS / "play_receipt.png"),   # the whole table, the receipt under it on both edges
+                      clip={"x": x0, "y": st["y"] - 6, "width": max(st["x"] + st["width"], rc["x"] + rc["width"]) + 12 - x0,
                             "height": rc["y"] + rc["height"] - st["y"] + 24})
         b.close()
 

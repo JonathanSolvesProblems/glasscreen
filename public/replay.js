@@ -99,7 +99,7 @@ function receipt(rollId) {
     <p class="entry-line${silent ? " refused" : ""}">${silent ? "Never told to the player." : "Told in the narration."}</p>
     ${n > 1 ? `<p class="entry-line more">One of <span class="num">${n}</span> rolls this turn. Each die opens its own record.</p>` : ""}`,
     r.span_id
-      ? `<p class="entry-line ids">Span <span class="rec">${esc(r.span_id)}</span> of trace <span class="rec">${esc(r.trace_id)}</span>.</p>${readbackHtml(r)}`
+      ? `<p class="entry-line ids">Span <span class="rec">${esc(r.span_id)}</span><br>of trace <span class="rec">${esc(r.trace_id)}</span>.</p>${readbackHtml(r)}`
       : `<p class="entry-line">No span: this pilot ran before tracing was switched on, so only the ledger holds this roll.</p>`);
   wireReadback($("receipt"));
   $("receipt").hidden = false;

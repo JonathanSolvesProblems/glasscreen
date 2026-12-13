@@ -140,7 +140,7 @@ export function wireReadback(host) {
       }
       else {
         const s = j.span, at = new Date(s.started * 1000);
-        line = `<p class="entry-line">Sentry returned this at <span class="num">${clock(new Date(j.read_at))}</span>: ${esc(s.name)}, status ${esc(s.status)}, <span class="nb"><span class="num">${Number(s.duration_ms).toFixed(2)}</span> ms</span>, begun <span class="num">${clock(at)}</span> on <span class="num">${day(at)}</span>, environment ${esc(s.environment)}, release ${esc(s.release)}.</p>
+        line = `<p class="entry-line">Sentry returned this at <span class="num">${clock(new Date(j.read_at))}</span> on <span class="num">${day(new Date(j.read_at))}</span>: ${esc(s.name)}, status ${esc(s.status)}, <span class="nb"><span class="num">${Number(s.duration_ms).toFixed(2)}</span> ms</span>, begun <span class="num">${clock(at)}</span> on <span class="num">${day(at)}</span>, environment ${esc(s.environment)}, release ${esc(s.release)}.</p>
           <p class="entry-line">It was asked for ${said(s.arguments || "")}.</p>
           <p class="entry-line">It answered ${said(s.result || "")}.</p>`;
         b.closest(".entry-line").hidden = true;

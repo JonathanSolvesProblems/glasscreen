@@ -310,13 +310,19 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 }
 /* the solid is a shade off the night, so its outline holds against the table's grain */
 .die .body { background: color-mix(in oklab, var(--night) 90%, var(--line)); -webkit-mask: var(--body) center / contain no-repeat; mask: var(--body) center / contain no-repeat; }
-.die .ink { background: var(--line); -webkit-mask: var(--ink) center / contain no-repeat; mask: var(--ink) center / contain no-repeat; transition: background-color var(--state) var(--ease); }
+/* the engraving stops short of the face the number is written on, so no drawn line reads as a digit */
+.die .ink {
+  background: var(--line); transition: background-color var(--state) var(--ease);
+  --clear: radial-gradient(circle closest-side at var(--fx, 50%) var(--fy, 56%), transparent 0 50%, #000 70%);
+  -webkit-mask: var(--ink) center / contain no-repeat, var(--clear); -webkit-mask-composite: source-in;
+  mask: var(--ink) center / contain no-repeat, var(--clear); mask-composite: intersect;
+}
 /* the -cut drawings are the engravings with their firm lines thickened for a die about 60px wide;
    at that size the full drawings' lines land under one pixel and the die fades into the table */
-.die.d20 { --ink: url(/art/d20-cut.webp); --body: url(/art/d20-body.webp); }
-.die.d6 { --ink: url(/art/d6-cut.webp); --body: url(/art/d6-body.webp); }
-.die.d8 { --ink: url(/art/d8-cut.webp); --body: url(/art/d8-body.webp); }
-.die.d4 { --ink: url(/art/d4-cut.webp); --body: url(/art/d4-body.webp); }
+.die.d20 { --ink: url(/art/d20-cut.webp); --body: url(/art/d20-body.webp); --fx: 50%; --fy: 56%; }
+.die.d6 { --ink: url(/art/d6-cut.webp); --body: url(/art/d6-body.webp); --fx: 62%; --fy: 60%; }
+.die.d8 { --ink: url(/art/d8-cut.webp); --body: url(/art/d8-body.webp); --fx: 50%; --fy: 38%; }
+.die.d4 { --ink: url(/art/d4-cut.webp); --body: url(/art/d4-body.webp); --fx: 55%; --fy: 66%; }
 /* the number is cut clear of the engraving in the solid's own shade, so no drawn line crosses a digit */
 .die .face { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .die .face text { font-family: var(--serif); font-weight: 600; font-variant-numeric: lining-nums; font-size: 40px; fill: var(--die-num); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: color-mix(in oklab, var(--night) 90%, var(--line)); stroke-width: 14px; stroke-linejoin: round; }
@@ -329,7 +335,11 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 .die.refused { width: calc(var(--die, 5.3cqi) * 1.18); }
 /* a die the player was never told about (the replay's silent turns) is red at the same size as the rest */
 .die.refused .ink, .die.untold .ink { background-color: var(--sector); }
-.die.refused .face text, .die.untold .face text { fill: var(--sector); }
+.die.refused .face text, .die.untold .face text,
+[data-theme="night"] .die.refused[aria-expanded="true"] .face text, [data-theme="night"] .die.untold[aria-expanded="true"] .face text { fill: var(--sector); }
+/* opened, a red die is lit like any other: its lines take the lamp's colour and its number stays red */
+.die.refused[aria-expanded="true"] .ink, .die.untold[aria-expanded="true"] .ink { background-color: var(--flame); }
+[data-theme="day"] .die.refused[aria-expanded="true"] .ink, [data-theme="day"] .die.untold[aria-expanded="true"] .ink { background-color: var(--flame-ink); }
 .die:focus-visible { outline: 2px solid var(--fringe); outline-offset: 2px; }
 .die.lit { animation: land 520ms var(--ease) both; animation-delay: var(--d, 0ms); }
 @keyframes land { from { opacity: 0; translate: 0 -45%; } to { opacity: 1; translate: 0 0; } }
@@ -362,7 +372,8 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 
 /* a phone keeps each turn's dice under its narration */
 .strip { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: calc(var(--u) * 4) 0 0; --die: 40px; }
-.strip .roll { gap: 3px; }
+.strip .roll { gap: 3px; align-items: center; }
+.strip-who { font-size: var(--s-1); color: var(--lamp-low); margin: 0 6px 0 3px; }
 .strip-receipt { margin-top: calc(var(--u) * 3); font-size: var(--s-1); }
 
 /* the turns before this one: a quieter record below the move */
@@ -386,7 +397,6 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
   .strip, .strip-receipt { display: none !important; }
   .rcpt-span { margin-top: 0; }
   .room { display: grid; grid-template-columns: calc(59.7% - var(--gap)) minmax(0, 1fr); column-gap: var(--gap); align-items: start; }
-  .act { max-width: 25em; }
   .room > .now, .room > .earlier, .room > .ledger { grid-column: 1; }
   .room > .act { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 24px; margin-top: calc(var(--u) * 4); }
   .room > .foot { grid-column: 1 / -1; }
@@ -457,7 +467,7 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 .after h2 { font-size: var(--s2); color: var(--lamp); }
 .after p { margin: 0 0 .8em; }
 @media (min-width: 1100px) {
-  .replay > .after { grid-column: 2; grid-row: 1 / span 2; margin-top: calc(var(--u) * 4); position: sticky; top: 24px; }
+  .replay > .after { grid-column: 2; grid-row: 1 / span 2; margin-top: calc(var(--u) * 2); position: sticky; top: 24px; }
   .headline h1 { font-size: 52px; max-width: none; }
   .steps { margin-top: calc(var(--u) * 2); }
 }

@@ -1,7 +1,7 @@
 // Glasscreen live table. No framework: the page is one form, one list and one glass screen.
 // The server keeps nothing between requests; the signed table state lives in this tab.
 
-import { sortRolls, renderPanes, rollHtml, lead, placeReceipt, showPane, watchPan, receiptParts, readbackHtml, wireReadback } from "/screen.js";
+import { sortRolls, renderPanes, rollHtml, paneName, lead, placeReceipt, showPane, watchPan, receiptParts, readbackHtml, wireReadback } from "/screen.js";
 
 const $ = (id) => document.getElementById(id);
 const KEY = "glasscreen.table";
@@ -35,7 +35,6 @@ function prose(text) {
     return `<p>${inline(lines.join("<br>"))}</p>`;
   }).join("");
 }
-function signed(n) { return n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0"; }
 function el(html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; }
 const creatures = () => (game.table ? [...game.table.party, ...game.table.foes] : []);
 
@@ -64,7 +63,7 @@ async function api(path, body) {
 // A refusal in the player's words. The message the table gave the game master is kept in the ledger.
 function refusalText(b) {
   const id = b.roll_id ? `<span class="rec">${esc(b.roll_id)}</span>` : "a roll";
-  const to = esc(b.name || "nobody");
+  const to = esc(paneName(b.name || "nobody"));
   const verb = b.tool === "heal" ? "heal" : "damage";
   const what = {
     unknown_roll: `The game master tried to ${verb} ${to} with ${id}, a roll that was never made.`,
@@ -73,6 +72,13 @@ function refusalText(b) {
     roll_reused: `The game master tried to spend ${id} a second time, on ${to}. One roll pays once.`,
   }[b.kind] || `The game master tried to ${verb} ${to} with ${id}.`;
   return `${what} The table refused, and no hit point changed.`;
+}
+
+// A hit point change in the log's words: who, how much, and where it left them.
+function changeText(h) {
+  const n = Math.abs(h.change), pts = `<span class="num">${n}</span> hit ${n === 1 ? "point" : "points"}`;
+  const left = h.hp_after <= 0 ? "is down" : `stands at <span class="num">${h.hp_after}</span>`;
+  return `${esc(paneName(h.name))} ${h.change < 0 ? "lost" : "gained"} ${pts} and ${left}`;
 }
 
 // ---------- the receipt ----------
@@ -86,11 +92,11 @@ function receiptHtml(r, t, more = "") {
   const refused = (t.gate_blocks || []).filter((b) => b.roll_id === r.roll_id);
   const why = String(r.reason || "A roll").trim();
   const ids = r.span_id
-    ? `<p class="entry-line ids">Span <span class="rec">${esc(r.span_id)}</span> of trace <span class="rec">${esc(r.trace_id)}</span>.</p>`
+    ? `<p class="entry-line ids">Span <span class="rec">${esc(r.span_id)}</span><br>of trace <span class="rec">${esc(r.trace_id)}</span>.</p>`
     : `<p class="entry-line">No span: tracing was off for this table, so only the ledger holds this roll.</p>`;
   return receiptParts(`<h2 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h2>
     <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}: ${esc(sum)}</span>.</p>
-    ${spent.map((h) => `<p class="entry-line">It paid for <span class="num">${signed(h.change)}</span> hit points to ${esc(h.name)}.</p>`).join("")}
+    ${spent.map((h) => `<p class="entry-line">It paid for ${changeText(h)}.</p>`).join("")}
     ${refused.map((b) => `<p class="entry-line refused">${refusalText(b)}</p>`).join("")}${more}`,
     `${ids}${readbackHtml(r)}`);
 }
@@ -149,7 +155,7 @@ function showReceipt(rollId, chosen) {
 function notesFor(t, ledger = false) {
   const out = [];
   for (const h of t.hp_changes || []) {
-    out.push(`<li class="hp">${esc(h.name)} <span class="num">${signed(h.change)}</span> to <span class="num">${h.hp_after}</span> hit points, paid by ${h.roll_id ? `<span class="rec">${esc(h.roll_id)}</span>` : "no roll"}${h.dice ? ` <span class="num">${esc(h.dice)}</span>` : ""}</li>`);
+    out.push(`<li class="hp">${changeText(h)}, paid by ${h.roll_id ? `<span class="rec">${esc(h.roll_id)}</span>` : "no roll"}${h.dice ? ` <span class="num">${esc(h.dice)}</span>` : ""}</li>`);
   }
   for (const b of t.gate_blocks || []) {
     out.push(`<li class="refused">${refusalText(b)}${ledger ? ` <span class="why">The table told the game master: ${esc(b.message)}</span>` : ""}</li>`);
@@ -170,7 +176,9 @@ function notesFor(t, ledger = false) {
 function stripHtml(t) {
   if (!(t.rolls || []).length) return "";
   const refusedIds = new Set((t.gate_blocks || []).map((b) => b.roll_id).filter(Boolean));
-  return `<ol class="strip dice" aria-label="Dice rolled in turn ${t.turn}">${t.rolls.map((r) => rollHtml(r, { refused: refusedIds.has(r.roll_id) })).join("")}</ol>
+  // each roll carries its roller's name: under a turn there is no pane to say whose die it is
+  const who = (r) => `<span class="strip-who" aria-hidden="true">${esc(paneName(r.who || r.roller || ""))}</span></li>`;
+  return `<ol class="strip dice" aria-label="Dice rolled in turn ${t.turn}">${t.rolls.map((r) => rollHtml(r, { refused: refusedIds.has(r.roll_id) }).replace(/<\/li>$/, who(r))).join("")}</ol>
     <div class="strip-receipt" hidden></div>`;
 }
 
@@ -223,6 +231,7 @@ function renderBeam() {
   $("title").classList.toggle("vh", n > 0);
   $("opening").classList.toggle("playing", n > 0);
   $("earlier").hidden = n < 2;
+  $("fresh").parentElement.hidden = n === 0; // a table with no turn has nothing to throw away
 }
 
 function renderLedger() {
