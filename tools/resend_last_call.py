@@ -7,8 +7,9 @@ call, and Sentry records no finish reason for it. Sentry did keep that call's re
 prompt, the 73 items of history and the tool list (span a8964a8eda08b768). This rebuilds the Chat
 Completions request from them with the Agents SDK's own converter, sends it to the same model on
 Nebius with release v1's settings (max_tokens 1200), and keeps every answer's finish reason, text,
-tool calls and token counts in results/turn7_last_call.json. Sampling varies, so it sends the call
-n times and reports how many came back empty.
+tool calls with their arguments, and token counts in results/turn7_last_call.json, beside the
+original call's counts, so the rebuilt request's input tokens can be held against the original's.
+Sampling varies, so it sends the call n times and reports how many came back empty.
 
 It reads Sentry with the read-only token and spends a few cents on Nebius.
 """
@@ -36,6 +37,8 @@ TRACE, SPAN = "516501e9a58a4fe29c5f8fa8676787f4", "a8964a8eda08b768"
 WINDOW = [("start", "2026-12-10T00:00:00"), ("end", "2026-12-11T00:00:00")]
 FIELDS = ("gen_ai.request.model", "gen_ai.system_instructions", "gen_ai.request.messages", "gen_ai.request.available_tools")
 OUT = ROOT / "results" / "turn7_last_call.json"
+WATERFALL = ROOT / "results/runs/v1/20261210T153831Z/waterfall/salt_stair-v1-gpt-oss-120b-s7-20261210T153831Z__t7.json"
+MAX_TOKENS = 1200   # release v1's game master: ModelSettings(max_tokens=1200) in glasscreen/gm_agent.py
 
 
 def from_sentry() -> dict:
@@ -65,6 +68,13 @@ def items(messages: list[dict]) -> list[dict]:
     return out
 
 
+def original_usage() -> dict:
+    """The original call's token counts, as the grade saved them from Sentry (the turn's waterfall file)."""
+    w = json.loads(WATERFALL.read_text(encoding="utf-8"))
+    span = next(x for x in w["spans"] if x["span_id"] == SPAN)
+    return {"input_tokens": int(span["gen_ai.usage.input_tokens"]), "output_tokens": int(span["gen_ai.usage.output_tokens"])}
+
+
 async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=50)
@@ -72,44 +82,63 @@ async def main() -> None:
     req = from_sentry()
     system = "".join(p["content"] for p in json.loads(req["gen_ai.system_instructions"]))
     history = items(json.loads(req["gen_ai.request.messages"]))
-    tools = [{"type": "function", "function": {k: t[k] for k in ("name", "description", "parameters") if k in t}}
-             for t in json.loads(req["gen_ai.request.available_tools"])]
+    stored = json.loads(req["gen_ai.request.available_tools"])
+    missing = [t.get("name") for t in stored if not {"name", "parameters"} <= set(t)]
+    if missing:   # a tool sent without its schema would not be the call the game master made
+        raise SystemExit(f"Sentry's tool list has no name or parameters for {missing}; keys seen: {sorted({k for t in stored for k in t})}")
+    tools = [{"type": "function", "function": {k: t[k] for k in ("name", "description", "parameters") if k in t}} for t in stored]
     messages = [{"role": "system", "content": system}, *Converter.items_to_messages(history)]
     client = nebius_client()
 
     async def once(i: int) -> dict:
-        r = await client.chat.completions.create(model=req["gen_ai.request.model"], messages=messages, tools=tools,
-                                                 max_tokens=1200)
+        try:
+            r = await client.chat.completions.create(model=req["gen_ai.request.model"], messages=messages, tools=tools,
+                                                     max_tokens=MAX_TOKENS)
+        except Exception as e:   # a provider error is kept as one, never as an empty answer
+            return {"i": i, "error": f"{type(e).__name__}: {str(e)[:200]}"}
         ch, u = r.choices[0], r.usage
         msg = ch.message
         extra = msg.model_extra or {}
+        details = getattr(u, "completion_tokens_details", None) if u else None
         return {"i": i, "finish_reason": ch.finish_reason, "text": msg.content or "",
                 "tool_calls": [t.function.name for t in (msg.tool_calls or [])],
+                "arguments": [t.function.arguments for t in (msg.tool_calls or [])],
                 "reasoning": extra.get("reasoning_content") or extra.get("reasoning") or "",
+                "input_tokens": u.prompt_tokens if u else None,
                 "output_tokens": u.completion_tokens if u else None,
-                "reasoning_tokens": getattr(getattr(u, "completion_tokens_details", None), "reasoning_tokens", None) if u else None}
+                "reasoning_tokens": getattr(details, "reasoning_tokens", None)}
 
-    answers = []
-    for start in range(0, a.n, 5):   # five at a time
+    answers: list[dict] = []
+    for start in range(0, a.n, 5):   # five at a time; the file is rewritten after each five, so a crash keeps what was paid for
         answers += await asyncio.gather(*(once(i) for i in range(start, min(a.n, start + 5))))
-    empty = [x for x in answers if not x["text"].strip() and not x["tool_calls"]]
+        write(req, history, messages, tools, answers)
+    s = write(req, history, messages, tools, answers)
+    print({k: v for k, v in s.items() if k != "answers"})
+
+
+def write(req: dict, history: list, messages: list, tools: list, answers: list[dict]) -> dict:
+    ok = [x for x in answers if "error" not in x]
+    empty = [x for x in ok if not x["text"].strip() and not x["tool_calls"]]
+    out_tokens = [x["output_tokens"] for x in ok if x["output_tokens"] is not None]
     summary = {
-        "span": SPAN, "trace": TRACE, "model": req["gen_ai.request.model"], "sent": len(answers),
+        "span": SPAN, "trace": TRACE, "model": req["gen_ai.request.model"], "sent": len(answers), "errors": len(answers) - len(ok),
         "history_items": len(history), "chat_messages": len(messages), "tools": [t["function"]["name"] for t in tools],
-        "max_tokens": 1200,
+        "max_tokens": MAX_TOKENS,
+        "original": original_usage(),
+        "input_tokens": sorted(set(x["input_tokens"] for x in ok if x["input_tokens"] is not None)),
         "empty": len(empty),
         "empty_finish_reasons": dict(Counter(x["finish_reason"] for x in empty)),
         "empty_output_tokens": sorted(x["output_tokens"] for x in empty if x["output_tokens"] is not None),
         "empty_with_reasoning": sum(1 for x in empty if x["reasoning"].strip()),
-        "output_tokens_range": [min(x["output_tokens"] for x in answers), max(x["output_tokens"] for x in answers)],
-        "reasoning_tokens_reported": sum(1 for x in answers if x["reasoning_tokens"]),
-        "told": sum(1 for x in answers if x["text"].strip() and not x["tool_calls"]),
-        "tool_call": sum(1 for x in answers if x["tool_calls"]),
-        "tools_called": dict(Counter(n for x in answers for n in x["tool_calls"])),
+        "output_tokens_range": [min(out_tokens), max(out_tokens)] if out_tokens else None,
+        "reasoning_tokens_reported": sum(1 for x in ok if x["reasoning_tokens"] is not None),
+        "told": sum(1 for x in ok if x["text"].strip() and not x["tool_calls"]),
+        "tool_call": sum(1 for x in ok if x["tool_calls"]),
+        "tools_called": dict(Counter(n for x in ok for n in x["tool_calls"])),
         "answers": answers,
     }
     OUT.write_text(json.dumps(summary, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print({k: v for k, v in summary.items() if k != "answers"})
+    return summary
 
 
 if __name__ == "__main__":

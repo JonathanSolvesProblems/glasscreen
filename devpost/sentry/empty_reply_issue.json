@@ -1,0 +1,46 @@
+{
+ "title": "The game master sent an empty reply",
+ "environment": "demo",
+ "run": "results/runs/v1/20261213T161807Z",
+ "release": "v1",
+ "models": [
+  "openai/gpt-oss-120b"
+ ],
+ "seeds": [
+  7,
+  8,
+  9
+ ],
+ "turns_per_session": 8,
+ "issue": {
+  "id": "7897719443",
+  "shortId": "GLASSCREEN-G",
+  "level": "warning",
+  "count": "1",
+  "firstSeen": "2026-12-13T16:18:41Z",
+  "lastSeen": "2026-12-13T16:18:41Z"
+ },
+ "events": [
+  {
+   "event_id": "d70f9faece114744a7b0dbfcbf375b90",
+   "date": "2026-12-13T16:18:41Z",
+   "trace_id": "5d7f1801317d435294639710482e5abe",
+   "turn": {
+    "rolls": 11,
+    "turn": 8,
+    "type": "default"
+   },
+   "session": "salt_stair-v1-gpt-oss-120b-s8-20261213T161807Z"
+  }
+ ],
+ "quiet_turns": [
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s8-20261213T161807Z",
+   "file": "results/runs/v1/20261213T161807Z/gpt-oss-120b__s8.json",
+   "turn": 8,
+   "llm_calls": 14,
+   "rolls": 11,
+   "trace_id": "5d7f1801317d435294639710482e5abe"
+  }
+ ]
+}

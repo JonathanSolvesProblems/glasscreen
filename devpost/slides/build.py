@@ -333,13 +333,29 @@ def capture_live() -> None:
         b.close()
 
 
+def receipt_for_post() -> None:
+    """The post's picture of a die read back from Sentry: the live receipt capture (2x), cut into two pieces set side by
+    side, never scaled: the left of the table with the open die, its leader and its record, then Sentry's record of it
+    at the height it stands on the page. The far panes and the empty middle are left out, so it reads at DEV's 800 px."""
+    from PIL import Image
+    im = Image.open(CAPS / "live_receipt.png").convert("RGB")
+    if im.size != (2054, 1054):
+        raise SystemExit(f"live_receipt.png is {im.size}; the boxes here are for 2054x1054")
+    left, right = im.crop((0, 0, 860, 720)), im.crop((1200, 510, 2054, 1010))
+    gap = 40
+    out = Image.new("RGB", (left.width + gap + right.width, max(left.height, 510 + right.height)), im.getpixel((4, 4)))
+    out.paste(left, (0, 0)); out.paste(right, (left.width + gap, 510))
+    out.save(CAPS / "live_receipt_post.png", optimize=True)
+    print(f"live_receipt_post.png: {out.width}x{out.height}")
+
+
 def capture_told(base: str | None = None) -> None:
     """The post's picture of the fix working, from the live site: release v2's turn 21 on the replay (#told),
     the headline and the table with its dice, then the player's line and the scribe's telling under it.
     Two pieces of the one page, each cut whole and never scaled, stacked like the Sentry captures."""
     from PIL import Image
     CAPS.mkdir(exist_ok=True)
-    url = (base or f"https://{S.SITE}/") + "replay.html#told"
+    url = (base or f"https://{S.SITE}/").rstrip("/") + "/replay.html#told"
     with sync_playwright() as p:
         b = p.chromium.launch()
         ctx = b.new_context(viewport={"width": 1100, "height": 1000}, device_scale_factor=1)   # 1:1, so the page's own type size reaches DEV's column
@@ -439,6 +455,9 @@ def render(only: str | None = None) -> int:
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if "--receipt-post" in args:   # recut the post's receipt picture from the capture on disk
+        receipt_for_post()
+        sys.exit(0)
     if "--capture-told" in args:   # the post's picture of turn 21; pass a base URL to capture a local server instead
         i = args.index("--capture-told")
         capture_told(args[i + 1] if i + 1 < len(args) and not args[i + 1].startswith("--") else None)
@@ -446,6 +465,7 @@ if __name__ == "__main__":
     if "--capture-live" in args:
         capture_live()
         capture_told()
+        receipt_for_post()
         args.remove("--capture-live")
         importlib.reload(S)   # the slide list was built at import, from the capture this run replaced
     if "--capture" in args:

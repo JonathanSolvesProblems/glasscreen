@@ -342,6 +342,10 @@ CLAIMS += [
     Claim(POST, r"saved (\d+) of the \d+ turns with no trace id", EXPECTED, only_in_sentry),
     Claim(POST, r"saved \d+ of the (\d+) turns with no trace id", EXPECTED, lambda: traced("v1")["turns"] + traced("v2")["turns"]),
     Claim(POST, r"labelled (\d+) turns blind", "eval/labels/key.json", lambda: len(load("eval/labels/key.json"))),
+    Claim(POST, r"contradictions, with (no) false alarm", SCORE, lambda: sum(v["check_only"] for v in load(SCORE)["by_kind"].values())),
+    Claim(README, r"A separate model, (Claude Opus 5\.5) run as its own Claude Code agent", ADJ, lambda: load(ADJ)["labeller"].split(" (")[0]),
+    Claim(README, r"A separate model, (Claude Opus 5\.5) run as its own agent, labelled each one blind", "eval/labels_falls/labeller.json",
+          lambda: load("eval/labels_falls/labeller.json")["labeller"].split(" (")[0]),
     Claim(POST, r"(Claude Opus 5\.5), as a separate agent", "eval/labels/adjudication.json labeller",
           lambda: load("eval/labels/adjudication.json")["labeller"].split(" (")[0]),
     Claim(POST, r"the check caught (\d+) of the", SCORE, sample_both),
@@ -467,6 +471,11 @@ CLAIMS += [
     Claim(DEMO, r"open-weight models, (\d+) turns, graded only from Sentry", EXPECTED, lambda: traced("v1")["turns"] + traced("v2")["turns"]),
     Claim(DEMO, r"Release v1 took (\d+) hit points no die paid for", TRACED["v1"], lambda: traced("v1")["unbacked_hp"]),
     Claim(DEMO, r"Release v2 took (\d+)\.", TRACED["v2"], lambda: traced("v2")["unbacked_hp"]),
+    Claim(DEMO, r"Nothing raised, so the trace shows (zero) issues", TRACED["v1"], lambda: "zero" if not record_turn(*T7)["error"] else record_turn(*T7)["error"]),
+    Claim(DEMO, r"so I sent them again, (\d+) times", "results/turn7_last_call.json", lambda: load("results/turn7_last_call.json")["sent"]),
+    Claim(DEMO, r"The model (never) wrote a reply", "results/turn7_last_call.json",
+          lambda: "never" if load("results/turn7_last_call.json")["told"] == 0 else load("results/turn7_last_call.json")["told"]),
+    Claim(DEMO, r"Here the player got all (\d+)", "public/replay.json", lambda: len(load("public/replay.json")["told"]["rolls"])),
 ]
 
 # the host's rate limit, as Vercel's API returned the rule (tools/firewall.json), against the words that state it
@@ -538,8 +547,12 @@ CLAIMS += [
     Claim(POST, r"the scribe passed \d+ of its (\d+) retellings", TOKENS, lambda: int(sentry_tokens("v2", "count()", "Scribe"))),
     Claim(POST, r"the scribe passed \d+ of its (\d+) retellings", TRACED["v2"],
           lambda: sum(graded_recovered("v2", h) for h in ("recap", "rewrite", "ledger"))),
-    Claim(POST, r"turned the scribe's telling down, for \"dropping Grisk to (\d+) hit points\"", "public/replay.json",
+    Claim(POST, r"rejected the scribe's version over the phrase \"dropping Grisk to (\d+) hit points\"", "public/replay.json",
           lambda: int(re.search(r"\d+", load("public/replay.json")["fix"]["checks"][0]["said"]).group())),
+    Claim(POST, r"Grisk was at (\d+) after the first of two hits", "public/replay.json",
+          lambda: [h for h in load("public/replay.json")["fix"]["hp_changes"] if h["name"] == "Grisk"][0]["after"]),
+    Claim(POST, r"Grisk was at \d+ after the first of (two) hits", "public/replay.json",
+          lambda: len([h for h in load("public/replay.json")["fix"]["hp_changes"] if h["name"] == "Grisk"])),
     Claim(POST, r"when he was at (\d+) of \d+\.", "public/replay.json", lambda: load("public/replay.json")["fix"]["checks"][0]["table"].split("/")[0]),
 ]
 
@@ -615,7 +628,7 @@ def misses(release: str) -> int:
 
 ROW_V1, ROW_V2 = r" \| ([^|]+?) \| [^|]+? \|", r" \| [^|]+? \| ([^|]+?) \|"
 TABLE = [
-    ("Dice rolled in turns the player was told nothing of", lambda r: traced(r)["ghost_rolls"]),
+    ("Dice rolled in turns the player got no reply to", lambda r: traced(r)["ghost_rolls"]),
     ("Hit points no die paid for", lambda r: traced(r)["unbacked_hp"]),
     ("Narration the table contradicts (v1's rarely states hit points)", lambda r: traced(r)["contradicts_table"]),
     ("Seconds per turn, median and 95th percentile", lambda r: f"{seconds(r, 0.5)} and {seconds(r, 0.95)}"),
@@ -629,17 +642,18 @@ CLAIMS += [
     Claim(POST, r"Graded from Sentry's spans, (\d+) turns each", TRACED["v1"], lambda: traced("v1")["turns"]),
     Claim(POST, r"Graded from Sentry's spans, (\d+) turns each", TRACED["v2"], lambda: traced("v2")["turns"]),
     Claim(POST, r"The (\d+)th came back with", "public/replay.json", lambda: replay_turn()["llm_calls"]),
-    Claim(POST, r"The cap of (\d+) calls a turn didn't make it go quiet", "glasscreen/session.py", step_cap),
+    Claim(POST, r"It ended on call (\d+), the turn's last", "glasscreen/session.py", step_cap),
+    Claim(POST, r"It ended on call (\d+), the turn's last", "public/replay.json", lambda: replay_turn()["llm_calls"]),
     Claim(POST, r"ran out of its (\d+) calls again", "glasscreen/session.py", step_cap),
     Claim(POST, r"in two turns that hit the (\d+)-call limit", "glasscreen/session.py", step_cap),
-    Claim(POST, r"none of the turn's (\d+) chat spans carries a finish reason", TRACED["v1"], lambda: record_turn(*T7)["chat_spans"]),
+    Claim(POST, r"none of the turn's (\d+) chat spans records a finish reason", TRACED["v1"], lambda: record_turn(*T7)["chat_spans"]),
     Claim(POST, r"release v1 has (\w+) more turns like this one", TRACED["v1"], lambda: len(others("v1"))),
     Claim(POST, r"nothing raised, (all) from gpt-oss-120b", TRACED["v1"],
           lambda: "all" if all(m.endswith("gpt-oss-120b") for m, _ in quiet("v1")) else "not all"),
     Claim(POST, r"from gpt-oss-120b, after (\d+(?:, \d+)* and \d+) model calls", TRACED["v1"], lambda: said_list(others("v1"))),
-    Claim(POST, r"None of the ([\d,]+) `gen_ai\.chat` spans in my record runs", FINISH, lambda: load(FINISH)["chat_spans"]),
-    Claim(POST, r"None of the ([\d,]+) `gen_ai\.chat` spans in my record runs", TRACED["v1"], lambda: traced("v1")["chat_spans"] + traced("v2")["chat_spans"]),
-    Claim(POST, r"(None) of the [\d,]+ `gen_ai\.chat` spans in my record runs has", FINISH, lambda: "None" if load(FINISH)["with_finish_reasons"] == 0 else load(FINISH)["with_finish_reasons"]),
+    Claim(POST, r"[Nn]one of the ([\d,]+) `gen_ai\.chat` spans in my record runs", FINISH, lambda: load(FINISH)["chat_spans"]),
+    Claim(POST, r"[Nn]one of the ([\d,]+) `gen_ai\.chat` spans in my record runs", TRACED["v1"], lambda: traced("v1")["chat_spans"] + traced("v2")["chat_spans"]),
+    Claim(POST, r"which ([Nn]one) of the [\d,]+ `gen_ai\.chat` spans in my record runs has", FINISH, lambda: "none" if load(FINISH)["with_finish_reasons"] == 0 else load(FINISH)["with_finish_reasons"]),
     Claim(POST, r"In turn (\d+) of another gpt-oss-120b game", TRACED["v2"], lambda: V2_RECAP[3] if record_turn(*V2_RECAP)["recovered"] == "recap" else "not a recap"),
     Claim(POST, r"the game master rolled (\d+) dice before it ran out of calls", TRACED["v2"], lambda: record_turn(*V2_RECAP)["rolls"]),
     Claim(POST, r"rolled \d+ dice before it (ran out of calls)", TRACED["v2"],
@@ -648,12 +662,12 @@ CLAIMS += [
     Claim(POST, r"In turn (\d+) of another gpt-oss-120b game", "public/replay.json", lambda: load("public/replay.json")["told"]["turn"]),
     Claim(POST, r"and the scribe told the player all (\d+)", "public/replay.json", lambda: len(load("public/replay.json")["told"]["rolls"])),
     Claim("README.md", r"the scribe told in full, (\d+) dice after", "public/replay.json", lambda: len(load("public/replay.json")["told"]["rolls"])),
-    Claim(POST, r"Graded only from Sentry's spans, (\d+) turns a release", TRACED["v1"], lambda: traced("v1")["turns"]),
-    Claim(POST, r"Graded only from Sentry's spans, (\d+) turns a release", TRACED["v2"], lambda: traced("v2")["turns"]),
-    Claim(POST, r"heard nothing of fell from (\d+) to \d+", TRACED["v1"], lambda: traced("v1")["ghost_rolls"]),
-    Claim(POST, r"heard nothing of fell from \d+ to (\d+)", TRACED["v2"], lambda: traced("v2")["ghost_rolls"]),
-    Claim(POST, r"no die behind them fell from (\d+) to \d+", TRACED["v1"], lambda: traced("v1")["unbacked_hp"]),
-    Claim(POST, r"no die behind them fell from \d+ to (\d+)", TRACED["v2"], lambda: traced("v2")["unbacked_hp"]),
+    Claim(POST, r"Graded only from Sentry's spans, over (\d+) turns per release", TRACED["v1"], lambda: traced("v1")["turns"]),
+    Claim(POST, r"Graded only from Sentry's spans, over (\d+) turns per release", TRACED["v2"], lambda: traced("v2")["turns"]),
+    Claim(POST, r"got no reply to fell from (\d+) to \d+", TRACED["v1"], lambda: traced("v1")["ghost_rolls"]),
+    Claim(POST, r"got no reply to fell from \d+ to (\d+)", TRACED["v2"], lambda: traced("v2")["ghost_rolls"]),
+    Claim(POST, r"no roll behind them fell from (\d+) to \d+", TRACED["v1"], lambda: traced("v1")["unbacked_hp"]),
+    Claim(POST, r"no roll behind them fell from \d+ to (\d+)", TRACED["v2"], lambda: traced("v2")["unbacked_hp"]),
     Claim(POST, r"([Tt]wo) of the \d+ misses are v1", EXPECTED, lambda: misses("v1")),
     Claim(POST, r"the other (two) are v2's", EXPECTED, lambda: misses("v2")),
     Claim(POST, r"Its (\d+) contradictions are all Qwen3-30B", TRACED["v2"],
@@ -670,6 +684,7 @@ CLAIMS += [
     Claim(POST, r"the other two are v2's: the (\d+) silent dice", EXPECTED, lambda: outcome("v2-ghost", "found") if outcome("v2-ghost", "verdict") == "MISS" else "held, not a miss"),
     Claim(POST, r"silent dice and the (\d+) contradictions", EXPECTED, lambda: outcome("v2-contradicts", "found") if outcome("v2-contradicts", "verdict") == "MISS" else "held, not a miss"),
     Claim(POST, r"In turn (\d+) of a Qwen3-30B game", REFUSAL[0], lambda: REFUSAL[1]),
+    Claim(POST, r"v1 has (\d+) because its narration rarely states", TRACED["v1"], lambda: traced("v1")["contradicts_table"]),
     Claim(POST, r"Its \d+ contradictions are (all) Qwen3-30B", TRACED["v2"],
           lambda: "all" if by_model("v2", "Qwen3-30B-A3B-Instruct-2507", "contradicts_table") == traced("v2")["contradicts_table"] else "not all"),
 ]
@@ -689,6 +704,55 @@ def v1_max_tokens() -> int:
     return int(re.search(r"\[\*GAME_TOOLS, npc\], ModelSettings\(max_tokens=(\d+)\)", (ROOT / GM_AGENT).read_text(encoding="utf-8")).group(1))
 
 
+WARN = "devpost/sentry/empty_reply_issue.json"
+
+
+def warn(field: str):
+    return load(WARN)[field]
+
+
+def package_file(package: str, *parts: str) -> Path | None:
+    """A file inside an installed package, or None when this Python doesn't have it (the claim then fails, it doesn't crash)."""
+    import importlib.util
+    spec = importlib.util.find_spec(package)
+    return Path(spec.submodule_search_locations[0], *parts) if spec and spec.submodule_search_locations else None
+
+
+def sdk_raises_on_length() -> str:
+    """The Agents SDK the game ran on raises ModelBehaviorError when a reply ends on finish_reason length with
+    no text, tool call or refusal, so an empty reply that raised nothing did not end on length."""
+    f = package_file("agents", "models", "openai_chatcompletions.py")
+    if f is None:
+        return "the Agents SDK is not installed in this Python"
+    src = f.read_text(encoding="utf-8")
+    ok = re.search(r'finish_reason == "length"\s+and not message\.content\s+and not message\.refusal\s+and not message\.tool_calls\s*\):\s+error = ModelBehaviorError', src)
+    return "length" if ok else "the SDK no longer raises on an empty length reply"
+
+
+def sdk_replays_reasoning() -> str:
+    """agents 0.27: a reasoning item whose provider field is "reasoning" (Nebius's) goes back on the next assistant message
+    to the same model."""
+    f = package_file("agents", "models", "chatcmpl_converter.py")
+    if f is None:
+        return "the Agents SDK is not installed in this Python"
+    src = f.read_text(encoding="utf-8")
+    ok = 'if reasoning_field == "reasoning" and model == item_model:' in src and 'assistant_msg["reasoning"] = pending_reasoning' in src
+    return "sends it back" if ok else "the SDK no longer replays reasoning"
+
+
+def sentry_keeps() -> str:
+    """sentry-sdk's OpenAI Agents integration: request items kept are those with a role, function calls and their outputs;
+    response items kept are function calls and messages. A reasoning item is none of these."""
+    f = package_file("sentry_sdk", "integrations", "openai_agents", "utils.py")
+    if f is None:
+        return "sentry-sdk is not installed in this Python"
+    src = f.read_text(encoding="utf-8")
+    marks = ['if "role" in message:', 'if message.get("type") == "function_call":', 'elif message.get("type") == "function_call_output":',
+             'if output.type == "function_call":', 'elif output.type == "message":']
+    picks = src[src.index("request_messages = []"):src.index("SPANDATA.GEN_AI_RESPONSE_TEXT")]   # the two loops that choose items
+    return "messages and tool calls" if all(m in picks for m in marks) and "reasoning" not in picks else "Sentry now keeps more (re-read utils.py)"
+
+
 def told_unpaid() -> list[dict]:
     """The told turn's damage rolls no hit point change was paid with."""
     t = load("public/replay.json")["told"]
@@ -698,30 +762,50 @@ def told_unpaid() -> list[dict]:
 
 CLAIMS += [
     Claim(POST, r"the (\d+) messages before it", RESEND, lambda: resend("history_items")),
-    Claim(POST, r"so I sent that call to the (same) model again", RESEND,
+    Claim(POST, r"so I sent those to the (same) model again", RESEND,
           lambda: "same" if resend("model") == replay_turn()["model"] and resend("span") == last_chat_id() else (resend("model"), resend("span"))),
     Claim(POST, r"to the same model again, (\d+) times", RESEND, lambda: resend("sent")),
-    Claim(POST, r"(Not once) did it tell the turn", RESEND, lambda: "Not once" if resend("told") == 0 else resend("told")),
-    Claim(POST, r"(\d+) times it asked for another die", RESEND, lambda: resend("tools_called").get("roll_dice", 0)),
-    Claim(POST, r"(once) for a hit point change", RESEND,
+    Claim(POST, r"It (never) wrote a reply", RESEND, lambda: "never" if resend("told") == 0 else resend("told")),
+    Claim(POST, r"(\d+) times it asked to roll another die", RESEND, lambda: resend("tools_called").get("roll_dice", 0)),
+    Claim(POST, r"(once) to change hit points", RESEND,
           lambda: {1: "once"}.get(resend("tools_called").get("change_hp", 0), resend("tools_called").get("change_hp", 0))),
-    Claim(POST, r"and (\d+) times it reasoned until it hit", RESEND, lambda: resend("empty")),
-    Claim(POST, r"(\d+) times it asked for another die, once", RESEND,   # the three kinds are every answer
+    Claim(POST, r"and (\d+) times it spent its whole", RESEND, lambda: resend("empty")),
+    Claim(POST, r"and (\d+) times it spent its whole [\d,]+-token budget reasoning", RESEND, lambda: resend("empty_with_reasoning")),
+    Claim(POST, r"Nebius counted my resend at ([\d,]+) input tokens", RESEND,
+          lambda: resend("input_tokens")[0] if len(resend("input_tokens")) == 1 else resend("input_tokens")),
+    Claim(POST, r"input tokens and the original at ([\d,]+)", V1_T7_WATERFALL, lambda: last_chat("gen_ai.usage.input_tokens")),
+    Claim(POST, r"input tokens and the original at ([\d,]+)", RESEND, lambda: resend("original")["input_tokens"]),
+    Claim(POST, r"So the (\d+) missing tokens", RESEND, lambda: resend("original")["input_tokens"] - resend("input_tokens")[0]),
+    Claim(POST, r"Nebius (returns) gpt-oss's reasoning", RESEND,
+          lambda: "returns" if all(x.get("reasoning", "").strip() for x in resend("answers") if "error" not in x) else "not always"),
+    Claim(POST, r"the Agents SDK (sends it back) to the model with the next call", "agents/models/chatcmpl_converter.py", sdk_replays_reasoning),
+    Claim(POST, r"Sentry's integration keeps only (messages and tool calls), in the request and in the response",
+          "sentry_sdk/integrations/openai_agents/utils.py", sentry_keeps),
+    Claim(POST, r"records (message and tool call) items, and a reasoning item is neither", "sentry_sdk/integrations/openai_agents/utils.py",
+          lambda: "message and tool call" if sentry_keeps() == "messages and tool calls" else sentry_keeps()),
+    Claim(POST, r"(\d+) times it asked to roll another die, once", RESEND,   # the three kinds are every answer
           lambda: resend("sent") - resend("empty") - resend("tools_called").get("change_hp", 0)),
-    Claim(POST, r"it hit the ([\d,]+)-token limit", RESEND, lambda: resend("max_tokens")),
-    Claim(POST, r"it hit the ([\d,]+)-token limit", GM_AGENT, v1_max_tokens),
-    Claim(POST, r"sent nothing, with finish reason `(length)`", RESEND,
+    Claim(POST, r"its whole ([\d,]+)-token budget", GM_AGENT, v1_max_tokens),
+    Claim(POST, r"returned nothing, with finish reason `(length)`", RESEND,
           lambda: "length" if set(resend("empty_finish_reasons")) == {"length"} else resend("empty_finish_reasons")),
-    Claim(POST, r"(None) came back as a \d+-token blank", RESEND,
-          lambda: "None" if resend("output_tokens_range")[0] > last_chat("gen_ai.usage.output_tokens") else resend("output_tokens_range")),
-    Claim(POST, r"None came back as a (\d+)-token blank", V1_T7_WATERFALL, lambda: last_chat("gen_ai.usage.output_tokens")),
     Claim(POST, r"sent a reasoning token count in (none) of my \d+ resends", RESEND,
           lambda: "none" if resend("reasoning_tokens_reported") == 0 else resend("reasoning_tokens_reported")),
     Claim(POST, r"in none of my (\d+) resends", RESEND, lambda: resend("sent")),
-    Claim(POST, r"The blank resends (all) said `length`", RESEND,
-          lambda: "all" if set(resend("empty_finish_reasons")) == {"length"} else resend("empty_finish_reasons")),
-    Claim(POST, r"Turn 7's, at (\d+) tokens, wasn't a length cutoff", V1_T7_WATERFALL,
-          lambda: last_chat("gen_ai.usage.output_tokens") if last_chat("gen_ai.usage.output_tokens") < v1_max_tokens() else "a length cutoff"),
+    Claim(POST, r"the Agents SDK raises an error on an empty reply that ended on `(length)`", "agents/models/openai_chatcompletions.py",
+          sdk_raises_on_length),
+    Claim(POST, r"and turn 7 raised (nothing)\. It ended", TRACED["v1"], lambda: "nothing" if not record_turn(*T7)["error"] else record_turn(*T7)["error"]),
+    # the empty-reply warning, shown firing after the record (tools/empty_reply_issue.py)
+    Claim(POST, r"I played (three) more release v1 games", WARN, lambda: len(warn("quiet_turns") and load(warn("run") + "/summary.json")["sessions"])),
+    Claim(POST, r"more release v1 games with (gpt-oss-120b) to turn", WARN,
+          lambda: " ".join(m.split("/")[-1] for m in warn("models")) if warn("release") == "v1" else warn("release")),
+    Claim(POST, r"gpt-oss-120b to turn (\d+), in their own Sentry environment", WARN,
+          lambda: warn("turns_per_session") if warn("environment") != "eval" else "the eval environment"),
+    Claim(POST, r"(One) went quiet after \d+ model calls", WARN, lambda: len(warn("quiet_turns"))),
+    Claim(POST, r"One went quiet after (\d+) model calls", WARN, lambda: warn("quiet_turns")[0]["llm_calls"]),
+    Claim(POST, r"after \d+ model calls and (\d+) dice, and Sentry opened", WARN, lambda: warn("quiet_turns")[0]["rolls"]),
+    Claim(POST, r"Sentry opened the warning, (GLASSCREEN-\w+), on that turn's trace", WARN,
+          lambda: warn("issue")["shortId"] if [e["trace_id"] for e in warn("events")] == [q["trace_id"] for q in warn("quiet_turns")]
+          else "an issue whose events are not the quiet turns' traces"),
     # the told turn's picture: the one damage roll nothing was paid with, which the scribe's hit points leave out
     Claim(POST, r"(r\d+)'s \d+ damage was rolled but never dealt", "public/replay.json",
           lambda: " ".join(r["roll_id"] for r in told_unpaid())),
@@ -734,6 +818,38 @@ CLAIMS += [
     Claim(POST, r"one against a bar of (\d+)", EXPECTED, lambda: outcome("v2-skipped", "target")),
     Claim(POST, r"one against v1's (\d+)", EXPECTED, lambda: outcome("skipped-v2-vs-v1", "target")),
     Claim(POST, r"one against v1's (\d+)", TRACED["v1"], lambda: traced("v1")["skipped_roll_turns"]),
+]
+
+
+CLAIMS += [   # results/README.md, "After the record"
+    Claim(README, r"to gpt-oss-120b on Nebius with release v1's settings, (\d+) times", RESEND, lambda: resend("sent")),
+    Claim(README, r"None of the \d+ wrote a reply: (\d+) asked for `roll_dice`", RESEND, lambda: resend("tools_called").get("roll_dice", 0)),
+    Claim(README, r"(None) of the \d+ wrote a reply", RESEND, lambda: "None" if resend("told") == 0 else resend("told")),
+    Claim(README, r"(\d+) for `change_hp`, and \d+ reasoned", RESEND, lambda: resend("tools_called").get("change_hp", 0)),
+    Claim(README, r"and (\d+) reasoned to the [\d,]+-token limit", RESEND, lambda: resend("empty")),
+    Claim(README, r"reasoned to the ([\d,]+)-token limit", GM_AGENT, v1_max_tokens),
+    Claim(README, r"Nebius counted it at ([\d,]+) input tokens", RESEND, lambda: resend("input_tokens")[0]),
+    Claim(README, r"the original call read ([\d,]+)", V1_T7_WATERFALL, lambda: last_chat("gen_ai.usage.input_tokens")),
+    Claim(README, r"So the (\d+) tokens are most likely", RESEND, lambda: resend("original")["input_tokens"] - resend("input_tokens")[0]),
+    Claim(README, r"sent an empty reply after (\d+) model calls", WARN, lambda: warn("quiet_turns")[0]["llm_calls"]),
+    Claim(README, r"after \d+ model calls and (\d+) dice with nothing raised", WARN, lambda: warn("quiet_turns")[0]["rolls"]),
+    Claim(README, r"Sentry opened the warning \"The game master sent an empty reply\" \((GLASSCREEN-\w+)\)", WARN, lambda: warn("issue")["shortId"]),
+]
+
+
+def t7_spans(op: str, name: str = "") -> int:
+    return sum(1 for x in load(V1_T7_WATERFALL)["spans"] if x.get("sentry.op") == op and name in x["name"])
+
+
+CLAIMS += [   # turn 7's span tree in the post, counted from the spans the grade read from Sentry
+    Claim(POST, r"game\.rolls (\d+) · game\.recovered", TRACED["v1"], lambda: record_turn(*T7)["rolls"]),
+    Claim(POST, r"game\.recovered \"(no)\" · game\.narration \"\"", TRACED["v1"], lambda: 0 if (record_turn(*T7).get("recovered") or "no") == "no" else record_turn(*T7)["recovered"]),   # "no" reads as 0
+    Claim(POST, r"gen_ai\.chat    (\d+) spans, one per model call", V1_T7_WATERFALL, lambda: t7_spans("gen_ai.chat")),
+    Claim(POST, r"http\.client (\d+) spans, the POST to Nebius", V1_T7_WATERFALL, lambda: t7_spans("http.client")),
+    Claim(POST, r"execute_tool   (\d+) spans of roll_dice", V1_T7_WATERFALL, lambda: t7_spans("gen_ai.execute_tool", "roll_dice")),
+    Claim(POST, r"execute_tool    (\d+) span of change_hp", V1_T7_WATERFALL, lambda: t7_spans("gen_ai.execute_tool", "change_hp")),
+    Claim(POST, r"(Game Master)\n   ├─ gen_ai\.chat", V1_T7_WATERFALL,
+          lambda: next(x["name"] for x in load(V1_T7_WATERFALL)["spans"] if x.get("sentry.op") == "gen_ai.invoke_agent").removeprefix("invoke_agent ")),
 ]
 
 

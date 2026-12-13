@@ -1,0 +1,3 @@
+{
+ "labeller": "Claude Opus 5.5 (claude-opus-5-5), run as a separate Claude Code agent told to read only packet.json and write only labels.json, 13 Dec 2026"
+}

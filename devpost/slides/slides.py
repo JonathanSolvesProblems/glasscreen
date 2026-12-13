@@ -105,8 +105,12 @@ OFF = load("results/transcript_only.json")
 
 
 def _claims() -> dict:
-    out = subprocess.run([sys.executable, str(ROOT / "tools" / "check_claims.py"), "--json"],
+    # the project's own Python: some claims read the installed Agents SDK and sentry-sdk
+    venv = ROOT / ".venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    out = subprocess.run([str(venv) if venv.exists() else sys.executable, str(ROOT / "tools" / "check_claims.py"), "--json"],
                          capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+    if not out.stdout.strip():
+        raise SystemExit(f"tools/check_claims.py printed nothing: {out.stderr[-800:]}")
     return json.loads(out.stdout)
 
 

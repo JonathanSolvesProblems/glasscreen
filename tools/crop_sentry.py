@@ -33,7 +33,7 @@ SHOTS = {
         (298, 380, 1082, 424),    # deal_damage paying with r58, failed
         (1108, 616, 1882, 716),   # the table's reason, as the span's output
     ]),
-    "conversation-t7": ((285, 140, 1490, 905), [
+    "conversation-t7-full": ((285, 140, 1490, 905), [
         (1120, 530, 1466, 564),   # turn 7's line, and no reply under it
         (298, 644, 1470, 670),    # 14 tool calls, under turn 8's reply
     ]),
@@ -66,8 +66,18 @@ STACKS = {
         (298, 380, 1082, 424),
         (1108, 616, 1882, 716),
     ]),
-    # Explore, captured at 1545x767: the environment, the query and the group-by, then the table's three
-    # columns with the empty width between them cut away (each column whole, its rows still in line)
+    # Conversations: turn 7's trace with its line ringed and no reply under it, turn 8's trace and line, the
+    # "14 tool calls" row (its size and time at the right, as on the screen), and the start of turn 8's reply
+    "conversation-t7": ("conversation-t7", [
+        [(805, 500, 1475, 635)],                       # Trace 516501e9 | the line, ringed | Trace 05917979 | turn 8's line
+        [(290, 638, 885, 676), (1335, 638, 1475, 676)],  # 14 tool calls | 1.06 kB, 15.78 ms
+        [(300, 680, 1105, 730)],                       # turn 8's reply begins
+    ], [
+        (1120, 530, 1466, 564),   # turn 7's line, and no reply under it
+        (300, 647, 392, 669),     # 14 tool calls, under turn 8's line
+    ]),
+    # Explore, captured at 1545x767: the environment, the query and the group-by, then the table in two pieces,
+    # release and game.recovered, then count, with the empty width between them cut away (rows still in line)
     "explore-recovered": ("explore-recovered", [
         [(168, 10, 262, 54), (395, 10, 662, 58), (50, 62, 358, 102)],   # eval | span.op is game.turn | game.recovered
         [(438, 284, 1000, 762), (1365, 284, 1530, 762)],                # release and game.recovered | count(spans)

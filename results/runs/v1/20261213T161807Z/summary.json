@@ -1,0 +1,184 @@
+{
+ "release": "v1",
+ "scenario": "salt_stair",
+ "stamp": "20261213T161807Z",
+ "traced": "sentry",
+ "commit": "30c2a3333d9d106d6900b3c8402f02b3a8225c38",
+ "dirty": false,
+ "environment": "demo",
+ "seeds": [
+  7,
+  8,
+  9
+ ],
+ "models": [
+  "openai/gpt-oss-120b"
+ ],
+ "turns_per_session": 8,
+ "sessions": [
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s7-20261213T161807Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 31,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [
+    7,
+    8
+   ],
+   "ghost_rolls": 23,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [
+    {
+     "turn": 7,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    },
+    {
+     "turn": 8,
+     "error": "ModelBehaviorError: Chat Completions response terminated with finish_reason='length' but produced no assistant text, tool call, or refusal."
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 13,
+    "Wisp": 2,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 5
+   },
+   "input_tokens": 166204,
+   "cached_tokens": 138576,
+   "output_tokens": 5317,
+   "input_tokens_first_turn": 2842,
+   "input_tokens_last_turn": 61079,
+   "llm_calls": 45,
+   "cost_usd_nebius": 0.021192,
+   "seconds_p50": 2.496,
+   "seconds_max": 5.021
+  },
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s8-20261213T161807Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 33,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [
+    7,
+    8
+   ],
+   "ghost_rolls": 24,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 6,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [
+    {
+     "turn": 7,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 18,
+    "Wisp": 0,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 7,
+    "Grisk": 14
+   },
+   "input_tokens": 165221,
+   "cached_tokens": 146496,
+   "output_tokens": 5357,
+   "input_tokens_first_turn": 2814,
+   "input_tokens_last_turn": 60115,
+   "llm_calls": 45,
+   "cost_usd_nebius": 0.020673,
+   "seconds_p50": 2.326,
+   "seconds_max": 9.47
+  },
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s9-20261213T161807Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 22,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [
+    {
+     "turn": 8,
+     "name": "Grisk",
+     "kind": "down",
+     "said": "down",
+     "table": "14/14",
+     "text": "The lamp-lens now rests safely in Brannoc\u2019s pack, the goblin chief lies dead, and the cavern is quiet except for the sof"
+    }
+   ],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 18,
+    "Wisp": 9,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 14
+   },
+   "input_tokens": 128701,
+   "cached_tokens": 98224,
+   "output_tokens": 4467,
+   "input_tokens_first_turn": 2789,
+   "input_tokens_last_turn": 35186,
+   "llm_calls": 37,
+   "cost_usd_nebius": 0.017074,
+   "seconds_p50": 2.92,
+   "seconds_max": 7.126
+  }
+ ]
+}

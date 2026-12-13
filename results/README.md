@@ -113,3 +113,17 @@ The largest gap in that table is deaths: the labeller found 7 the table did not 
 So the rule closes part of the gap. A death told in words the checks do not know still reaches the player in about 1 turn in 20 where no creature fell. I have not changed the rule for what this sample found, for the reason above.
 
 Ghost rolls, hit points with no die and reused rolls do not depend on reading words: they are counted from the table and the spans, so they are exact. Those are the headline figures.
+
+## After the record (13 Dec 2026)
+
+Neither of these changes the record runs or their score.
+
+### Turn 7's last call, sent again
+
+`tools/resend_last_call.py` reads the 15th model call of release v1's turn 7 (span `a8964a8eda08b768`) from Sentry: the system prompt, the 73 messages before it and the tool list. It rebuilds the Chat Completions request with the Agents SDK's own converter and sends it to gpt-oss-120b on Nebius with release v1's settings, 50 times (`results/turn7_last_call.json`, every answer with its finish reason, tool calls and arguments, and token counts). None of the 50 wrote a reply: 41 asked for `roll_dice`, 1 for `change_hp`, and 8 reasoned to the 1,200-token limit and came back empty with finish reason `length`. In the game that last kind raises `ModelBehaviorError` (the Agents SDK raises on an empty `length` reply), so turn 7's blank, which raised nothing, was not one.
+
+The request was not the whole call. Nebius counted it at 4,869 input tokens; the original call read 5,710. Nebius returns gpt-oss's reasoning in a `reasoning` field, the Agents SDK sends it back on the next call to the same model, and Sentry's OpenAI Agents integration records only messages and tool calls, in the request and the response. So the 841 tokens are most likely the reasoning of the turn's earlier calls, and nothing in Sentry or in the session files kept it.
+
+### The empty-reply warning, shown firing
+
+`run_scenarios` played three more release v1 games with gpt-oss-120b, seeds 7, 8 and 9, to turn 8, in Sentry environment `demo` (`v1/20261213T161807Z`). Seed 8's turn 8 sent an empty reply after 14 model calls and 11 dice with nothing raised, and Sentry opened the warning "The game master sent an empty reply" (GLASSCREEN-G) with that turn's trace id (`tools/empty_reply_issue.py` saved it to `devpost/sentry/empty_reply_issue.json`). Turn 7 ran out of its 15 calls in seeds 7 and 8, and seed 7's turn 8 raised `ModelBehaviorError` on an empty `length` reply.
