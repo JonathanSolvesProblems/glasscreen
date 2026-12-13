@@ -31,7 +31,12 @@ SHOTS = {
         (1120, 530, 1466, 564),   # turn 7's line, and no reply under it
         (298, 644, 1470, 670),    # 14 tool calls, under turn 8's reply
     ]),
-    "issues": ((285, 50, 1890, 860), []),
+    "issues": ((285, 50, 1140, 860), []),   # the issue column: titles, ids, and the turn each began with
+    "agents": ((285, 125, 1350, 525), [
+        (298, 138, 482, 164),     # Estimated Cost $5.58
+        (300, 416, 802, 442),     # moonshotai/Kimi-K3 $4.46
+        (836, 416, 1336, 442),    # Game Master 720
+    ]),
 }
 
 

@@ -36,7 +36,7 @@ Sentry off: v1's 69 silent dice read as 8 empty replies, and its 38 unpaid hit p
 ## 06-receipt.png
 
 ```
-Release v2's turn 7 on the live replay page. The die that took Grisk from 14 to 8 hit points, and the span the page read back from Sentry when asked.
+Release v1's silent turn 7 on the live replay page. The last die before the empty reply, never told to the player, and the span the page read back from Sentry when asked.
 ```
 
 ## 07-scorecard.png
@@ -48,7 +48,7 @@ Ten outcomes committed before the record games, scored from Sentry's spans: 6 he
 ## 08-honesty.png
 
 ```
-tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 210 checked, 0 failed.
+tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 244 checked, 0 failed.
 ```
 
 ## 09-fix.png

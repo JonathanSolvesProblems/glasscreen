@@ -267,13 +267,13 @@ OUTCOME = {
     "v2-ghost": "v2: dice rolled in turns the player was told nothing of",
     "v2-unbacked-hp": "v2: hit points no die paid for",
     "v2-reused": "v2: one roll paying for two changes",
-    "v2-unbacked-claims": "v2: rolls the narration states that the table never made",
+    "v2-unbacked-claims": "v2: rolls the player was told of that the table never made",
     "v2-contradicts": "v2: narration the table contradicts",
     "v2-skipped": "v2: turns that needed a roll and made none",
     "v1-ghost-sessions": "v1: games with dice rolled in silence",
     "v1-unbacked-hp-sessions": "v1: games with hit points no die paid for",
     "v1-contradicts": "v1: narration the table contradicts",
-    "skipped-v2-vs-v1": "v2: skipped rolls, no more than v1’s count",
+    "skipped-v2-vs-v1": "v2: the same count, against v1’s",
 }
 
 
@@ -349,8 +349,8 @@ def s_receipt() -> dict:
         "html": f"""
 <h1>Every die opens to the Sentry span that recorded it</h1>
 <img class="cap cap-play" src="{{cap:live_receipt}}" alt="">""",
-        "caption": ("Release v2's turn 7 on the live replay page. The die that took Grisk from 14 to 8 hit points, "
-                    "and the span the page read back from Sentry when asked."),
+        "caption": ("Release v1's silent turn 7 on the live replay page. The last die before the empty reply, never told "
+                    "to the player, and the span the page read back from Sentry when asked."),
     }
 
 

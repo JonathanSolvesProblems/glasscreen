@@ -141,3 +141,54 @@ def test_a_turn_tells_the_player_the_words_without_tokens(monkeypatch):
     rec, history = asyncio.run(play_turn(t, gm, [], "Brannoc attacks Grisk.", "m"))
     assert rec.narration.startswith("Brannoc swings") and "<|" not in rec.narration
     assert "<|" not in history[-1]["content"] and rec.recovered is None
+
+
+@pytest.mark.parametrize("release", ["v1", "v2"])
+def test_an_empty_reply_raises_an_issue(monkeypatch, release):
+    """Release v1's turn 7: thirteen dice, then a final answer with no words. No exception, so the trace
+    showed 'Issues 0'. An empty reply now raises a warning of its own in both releases."""
+    sent = []
+
+    class R:
+        def __init__(self, out):
+            self.final_output, self.raw_responses, self.new_items = out, [], []
+
+        def to_input_list(self):
+            return []
+
+    async def run(agent, inp, context=None, max_turns=None):
+        if agent == "gm":
+            context.roll("1d20+4", "Brannoc", "attack on Grisk")
+            context.roll("1d20+4", "Brannoc", "attack on Grisk")
+            return R("")
+        return R("Brannoc swings twice and Grisk ducks both blows.")
+
+    monkeypatch.setattr(session.Runner, "run", run)
+    monkeypatch.setattr(session.sentry_sdk, "capture_message",
+                        lambda msg, level=None: sent.append((msg, level, session.sentry_sdk.get_current_scope()._contexts.get("turn"))))
+    t = Table("s", [Creature("Brannoc", "pc", 18, 18), Creature("Grisk", "foe", 14, 14)], "cave", seed=3)
+    gm = GameMaster(agent="gm", scribe="scribe", release=release, mech=Mechanisms.for_release(release))
+    rec, _ = asyncio.run(play_turn(t, gm, [], "Brannoc attacks Grisk.", "m"))
+    assert ("The game master sent an empty reply", "warning", {"turn": 1, "rolls": 2}) in sent
+    assert (rec.recovered == "recap") if release == "v2" else (rec.narration == "")
+
+
+def test_a_told_turn_raises_no_empty_reply_issue(monkeypatch):
+    sent = []
+
+    class R:
+        def __init__(self, out):
+            self.final_output, self.raw_responses, self.new_items = out, [], []
+
+        def to_input_list(self):
+            return []
+
+    async def run(agent, inp, context=None, max_turns=None):
+        return R("Wisp listens at the stair and hears nothing.")
+
+    monkeypatch.setattr(session.Runner, "run", run)
+    monkeypatch.setattr(session.sentry_sdk, "capture_message", lambda msg, level=None: sent.append(msg))
+    t = Table("s", [Creature("Brannoc", "pc", 18, 18), Creature("Grisk", "foe", 14, 14)], "cave", seed=3)
+    gm = GameMaster(agent="gm", scribe="scribe", release="v2", mech=Mechanisms.for_release("v2"))
+    asyncio.run(play_turn(t, gm, [], "Wisp listens.", "m"))
+    assert "The game master sent an empty reply" not in sent

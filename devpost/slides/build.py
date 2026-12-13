@@ -297,17 +297,20 @@ def capture(base: str) -> None:
         b.close()
 
 
+LIVE_ROLL = "r25"   # Brannoc's attack on Grisk, the last die of turn 7 before the empty reply
+
+
 def capture_live() -> None:
-    """The receipt slide's capture, from the live site: release v2's turn 7 on the replay page, the die
-    that took Grisk from 14 to 8, and the span the page read back from Sentry when asked."""
+    """The receipt slide's capture, from the live site: release v1's silent turn 7 on the replay page, its
+    last die before the empty reply (never told to the player), and the span the page read back from Sentry."""
     CAPS.mkdir(exist_ok=True)
     with sync_playwright() as p:
         b = p.chromium.launch()
         ctx = b.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=2)
         ctx.add_init_script("localStorage.setItem('glasscreen.theme','night');")
         pg = ctx.new_page()
-        pg.goto(f"https://{S.SITE}/replay.html#v2"); pg.wait_for_timeout(2500)
-        pg.locator('.die[data-roll="r17"]').click(); pg.wait_for_timeout(500)
+        pg.goto(f"https://{S.SITE}/replay.html#turn-7"); pg.wait_for_timeout(2500)
+        pg.locator(f'.die[data-roll="{LIVE_ROLL}"]').click(); pg.wait_for_timeout(500)
         pg.get_by_role("button", name="Read it back from Sentry").click()
         for _ in range(120):   # the live page's CSP refuses wait_for_function's string eval, so poll the text
             if "Sentry returned" in pg.locator(".readback-out").inner_text():
@@ -325,7 +328,7 @@ def capture_live() -> None:
                             "height": rc["y"] + rc["height"] - st["y"] + 24})
         m = re.search(r"Sentry returned this at (.+? on \d+ \w+ \d{4})", said)
         (CAPS / "live_receipt.json").write_text(json.dumps(
-            {"url": pg.url, "roll": "r17", "sentry_said": said, "returned_at": m.group(1) if m else None}, indent=1) + "\n",
+            {"url": pg.url, "roll": LIVE_ROLL, "sentry_said": said, "returned_at": m.group(1) if m else None}, indent=1) + "\n",
             encoding="utf-8")
         b.close()
 

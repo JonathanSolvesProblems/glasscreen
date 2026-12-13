@@ -548,9 +548,9 @@ CLAIMS += [
           lambda: sum(graded_recovered("v2", h) for h in ("recap", "rewrite", "ledger"))),
     Claim(POST, r"Of the (\d+) times the check failed in the record run", CHECKS, lambda: len(check_events())),
     Claim(POST, r"that's the (only) true figure it turned down", CHECKS, lambda: {1: "only"}.get(true_midturn(), true_midturn())),
-    Claim(POST, r"turned the scribe down for \"dropping Grisk to (\d+) hit points\"", "public/replay.json",
+    Claim(POST, r"turned it down for \"dropping Grisk to (\d+) hit points\"", "public/replay.json",
           lambda: int(re.search(r"\d+", load("public/replay.json")["fix"]["checks"][0]["said"]).group())),
-    Claim(POST, r"with Grisk at (\d+) of \d+\.", "public/replay.json", lambda: load("public/replay.json")["fix"]["checks"][0]["table"].split("/")[0]),
+    Claim(POST, r"when Grisk was at (\d+) of \d+\.", "public/replay.json", lambda: load("public/replay.json")["fix"]["checks"][0]["table"].split("/")[0]),
 ]
 
 CLAIMS += [
@@ -582,6 +582,50 @@ def retired() -> list[dict]:
             out.append({"doc": f"{doc}:{line}", "pattern": pat, "source": "retired", "ok": False,
                         "said": m.group(0), "data": None, "why": why})
     return out
+
+
+# the post's opening and its v1/v2 table, from the graded runs; the step cap from the code
+def step_cap() -> int:
+    return int(re.search(r"MAX_AGENT_STEPS = (\d+)", (ROOT / "glasscreen" / "session.py").read_text(encoding="utf-8")).group(1))
+
+
+def bar(eid: str) -> int:
+    return next(x["target"] for x in load(EXPECTED)["expectations"] if x["id"] == eid)
+
+
+def misses(release: str) -> int:
+    return sum(1 for x in load(EXPECTED)["expectations"] if x["verdict"] == "MISS" and x["release"] == release)
+
+
+ROW_V1, ROW_V2 = r" \| ([^|]+?) \| [^|]+? \|", r" \| [^|]+? \| ([^|]+?) \|"
+TABLE = [
+    ("Dice rolled in turns the player was told nothing of", lambda r: traced(r)["ghost_rolls"]),
+    ("Hit points no die paid for", lambda r: traced(r)["unbacked_hp"]),
+    ("Narration the table contradicts (v1's rarely states hit points)", lambda r: traced(r)["contradicts_table"]),
+    ("Seconds per turn, median and 95th percentile", lambda r: f"{seconds(r, 0.5)} and {seconds(r, 0.95)}"),
+    ("Input tokens and cost", lambda r: f"{traced(r)['input_tokens']} for {traced(r)['cost_usd']:.2f}"),
+]
+for label, fn in TABLE:
+    for rel, cell in (("v1", ROW_V1), ("v2", ROW_V2)):
+        CLAIMS.append(Claim(POST, r"\| " + re.escape(label) + cell, TRACED[rel], lambda fn=fn, rel=rel: fn(rel)))
+
+CLAIMS += [
+    Claim(POST, r"Graded from Sentry's spans, (\d+) turns each", TRACED["v1"], lambda: traced("v1")["turns"]),
+    Claim(POST, r"Graded from Sentry's spans, (\d+) turns each", TRACED["v2"], lambda: traced("v2")["turns"]),
+    Claim(POST, r"made (\d+) model calls, the most a turn allows", "glasscreen/session.py", step_cap),
+    Claim(POST, r"Across (\d+) traced turns", EXPECTED, lambda: traced("v1")["turns"] + traced("v2")["turns"]),
+    Claim(POST, r"the second release took (\d+) hit points no die paid for", TRACED["v2"], lambda: traced("v2")["unbacked_hp"]),
+    Claim(POST, r"no die paid for, down from (\d+),", TRACED["v1"], lambda: traced("v1")["unbacked_hp"]),
+    Claim(POST, r"and rolled (\d+) dice the player never heard about, down from", TRACED["v2"], lambda: traced("v2")["ghost_rolls"]),
+    Claim(POST, r"never heard about, down from (\d+)\.", TRACED["v1"], lambda: traced("v1")["ghost_rolls"]),
+    Claim(POST, r"v2 skipped a needed roll in (\d+) turns", TRACED["v2"], lambda: traced("v2")["skipped_roll_turns"]),
+    Claim(POST, r"under both my (\d+) and", EXPECTED, lambda: bar("v2-skipped")),
+    Claim(POST, r"under both my \d+ and v1's (\d+)", TRACED["v1"], lambda: traced("v1")["skipped_roll_turns"]),
+    Claim(POST, r"([Tt]wo) of the \d+ misses are v1", EXPECTED, lambda: misses("v1")),
+    Claim(POST, r"The other (two) misses are v2's", EXPECTED, lambda: misses("v2")),
+    Claim(POST, r"Its (\d+) contradictions are all Qwen3-30B", TRACED["v2"],
+          lambda: by_model("v2", "Qwen3-30B-A3B-Instruct-2507", "contradicts_table")),
+]
 
 
 def main() -> int:

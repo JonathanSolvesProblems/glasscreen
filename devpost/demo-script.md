@@ -28,7 +28,7 @@ The clips are in `broll/` (git-ignored). Each is 1920x1080 at 30 fps and runs lo
 | `phone` | The table at 390 px, swiped along, with the note saying who stands off each side. |
 | `day-theme` | The same table in the day theme. |
 | `sentry-trace-t7-span` | One `roll_dice` span of turn 7 opened in the trace. |
-| `sentry-conversation-t7` | The Conversations view: under turn 7, the player's line and nothing else. |
+| `sentry-conversation-t7` | The Conversations view: under turn 7, the player's line and no reply; its 14 tool calls show under turn 8. |
 | `sentry-agents` | The Agents page for the record runs: cost, agent runs, tool calls. |
 | `sentry-issues` | Issues named for each gate. |
 | `sentry-trace-live-refusal` | The live refusal's trace, then a jump to its issue. |

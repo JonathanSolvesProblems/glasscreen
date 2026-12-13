@@ -176,6 +176,16 @@ def _flag_unbacked(table: Table, turn: int, unbacked: list, where: str) -> None:
         sentry_sdk.capture_message(f"Narration states a roll the table never made ({where})", level="warning")
 
 
+def _flag_empty(table: Table, turn: int, rolls: int) -> None:
+    """A run that ended normally with nothing to tell raises no exception, so the trace alone shows
+    'Issues 0' (release v1's turn 7: 13 dice, then an empty reply). This puts the silent turn in Issues."""
+    with sentry_sdk.new_scope() as scope:
+        scope.fingerprint = ["glasscreen-empty-reply"]
+        scope.set_tag("game.session", table.session_id)
+        scope.set_context("turn", {"turn": turn, "rolls": rolls})
+        sentry_sdk.capture_message("The game master sent an empty reply", level="warning")
+
+
 def _passes(table: Table, turn: int, narration: str, where: str, bound: bool = True) -> bool:
     """Check words against the dice and the table; flag each failure to Sentry. True when clean.
 
@@ -235,6 +245,8 @@ async def play_turn(table: Table, gm: GameMaster, history: list[dict], player_te
                 items += run_data.new_items
             sentry_sdk.capture_exception(e)
 
+        if not error and not narration.strip():
+            _flag_empty(table, turn, len(table.ledger.for_turn(turn)))
         if gm.mech.recap and (error or not narration.strip()):
             draft = narration or None
             narration, how = await _scribe(gm, table, turn, player_text, None, responses, items)
