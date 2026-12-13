@@ -27,14 +27,20 @@ FIELDS = ["release", "count()", "sum(tags[gen_ai.usage.input_tokens,number])",
           "sum(tags[gen_ai.usage.input_tokens.cached,number])", "sum(tags[gen_ai.usage.output_tokens,number])",
           "sum(tags[gen_ai.cost.total_tokens,number])"]
 QUERY = "span.op:gen_ai.chat environment:eval"
+# the two record runs were played on 10 December 2026; a fixed window keeps a later run asking the same question
+WINDOW = [("start", "2026-12-10T00:00:00"), ("end", "2026-12-11T00:00:00")]
 
 
 def main() -> None:
     get = http_get(os.environ["SENTRY_ORG"])
-    body = get([("dataset", "spans"), ("query", QUERY), ("statsPeriod", "30d"), ("per_page", "10")]
+    body = get([("dataset", "spans"), ("query", QUERY), *WINDOW, ("per_page", "10")]
                + [("field", f) for f in FIELDS])
-    by_agent = get([("dataset", "spans"), ("query", QUERY), ("statsPeriod", "30d"), ("per_page", "20")]
+    by_agent = get([("dataset", "spans"), ("query", QUERY), *WINDOW, ("per_page", "20")]
                    + [("field", f) for f in ["gen_ai.agent.name", *FIELDS]])
+    if len(body.get("data", [])) < 2 or not by_agent.get("data"):
+        # Sentry keeps spans for a limited time: an empty answer means the spans aged out, not that the
+        # runs read nothing, so the saved figures stay as they are
+        raise SystemExit("Sentry returned no spans for the record runs; devpost/sentry/tokens_by_release.json is unchanged")
     out = {"read_from": "GET /organizations/{org}/events/ (dataset=spans)", "query": QUERY, "fields": FIELDS,
            "read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "data": body.get("data", []),
            "by_agent": by_agent.get("data", [])}

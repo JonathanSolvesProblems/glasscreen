@@ -292,12 +292,15 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 .stray .dice { position: static; }
 
 /* the dice stand on the table at the foot of their pane: the first roll at the front, later rolls a step back.
-   They keep one size; a crowded pane's dice stand closer, one partly behind the next, as a handful does. */
+   A crowded pane's dice stand closer, one partly behind the next, as a handful does; past the point where a face
+   would be hidden they step down in size together (--crowd, set per pane in screen.js). */
 .dice { list-style: none; margin: 0; padding: 0; }
-.pane .dice { position: absolute; left: -6%; right: -6%; bottom: -50%; display: flex; flex-wrap: nowrap; justify-content: center; align-items: flex-end; gap: 0 .45cqi; }
+.pane .dice { position: absolute; left: -6%; right: -6%; bottom: -50%; display: flex; flex-wrap: nowrap; justify-content: center; align-items: flex-end; gap: 0 .45cqi; --die: calc(5.3cqi * var(--crowd, 1)); }
 .pane .roll + .roll, .pane .die + .die { margin-left: calc(var(--die, 5.3cqi) * var(--lap, 0)); }
 .roll { position: relative; z-index: calc(20 - var(--k, 0)); display: flex; flex-wrap: nowrap; justify-content: center; gap: .3cqi; transform-origin: 50% 100%; }
 .pane .roll { translate: 0 calc(min(var(--k, 0), 4) * -.5cqi); scale: calc(1 - min(var(--k, 0), 4) * .06); }
+/* a crowded handful hides part of a later die's face, so the die being read comes to the front whole */
+.pane .roll:hover, .pane .roll:focus-within, .pane .roll:has(.die[aria-expanded="true"]) { z-index: 30; }
 .die {
   all: unset; box-sizing: border-box; position: relative; display: block; cursor: pointer;
   width: var(--die, 5.3cqi); aspect-ratio: 1; rotate: var(--r, 0deg);

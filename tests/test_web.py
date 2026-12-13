@@ -378,3 +378,15 @@ def test_a_copy_without_a_model_key_says_so(monkeypatch):
     r = client.post("/api/turn", json={"state": state, "text": "Wisp listens at the stair"})
     assert r.status_code == 503 and "no model key" in r.json()["detail"]
     assert web._reserved["usd"] == 0 and not web._in_flight
+
+
+def test_a_live_roll_keeps_its_time():
+    # the page says a die rolled under five minutes ago may not be in Sentry yet; it reads the roll's `at`
+    from glasscreen.table import Creature, TurnRecord
+    t = Table("s1", [Creature(**c) for c in web.SCENARIO["creatures"]], web.SCENARIO["scene"], key=web.dice_key("s1"))
+    t.turn = 1
+    r = t.roll("1d20+4", "Brannoc", "attack")
+    rec = TurnRecord(turn=1, player="x", narration="y", rolls=[r.as_dict()], tool_calls=[], model="m", release="v2",
+                     input_tokens=0, output_tokens=0, cached_tokens=0, llm_calls=1, seconds=0.1, trace_id=None)
+    out = web.public_turn(t, rec)["rolls"][0]
+    assert abs(out["at"] - r.at) < 1e-6

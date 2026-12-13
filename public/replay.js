@@ -78,11 +78,14 @@ function show(i, flash = true) {
   $("log").textContent = fixed ? `The same turn in release ${t.release}` : "A traced session of release v1";
   document.title = `Glasscreen replay: ${$("headline").textContent.toLowerCase()}`;
 
-  const btn = (x, j) => `<li${x === data.fix ? ' class="then"' : ""}><button type="button" class="step${x.narration ? "" : " silent"}" aria-current="${j === i ? "step" : "false"}">${label(x)}${x.narration ? "" : '<span class="vh">, silent</span>'}</button></li>`;
+  const btn = (x, j) => `<li${x === data.fix ? ' class="then"' : ""}><button type="button" class="step${x.narration ? "" : " silent"}" aria-current="${j === i ? "step" : "false"}">${esc(label(x))}${x.narration ? "" : '<span class="vh">, silent</span>'}</button></li>`;
   $("steps").innerHTML = views.map(btn).join("");
   const told = data.turns.filter((x) => x.narration).map((x) => x.turn);
   const quiet = data.turns.filter((x) => !x.narration).map((x) => x.turn);
-  $("steps-note").textContent = `Turns ${data.turns[0].turn} to ${data.turns[data.turns.length - 1].turn} of release v1's ${data.session_turns || 24}: the game master told turn${told.length > 1 ? "s" : ""} ${told.join(" and ")} and rolled turn${quiet.length > 1 ? "s" : ""} ${quiet.join(" and ")} in silence.`
+  const turnsOf = (xs) => `turn${xs.length > 1 ? "s" : ""} ${xs.join(" and ")}`;
+  const said = told.length && quiet.length ? `the game master told ${turnsOf(told)} and rolled ${turnsOf(quiet)} in silence`
+    : told.length ? "the game master told every one of them" : "the game master told none of them";
+  $("steps-note").textContent = `Turns ${data.turns[0].turn} to ${data.turns[data.turns.length - 1].turn} of release v1's ${data.session_turns || 24}: ${said}.`
     + (data.fix ? ` Release ${data.fix.release} played turn ${data.fix.turn} again with the same model, seed and line.` : "");
   // the list is rebuilt on every step, so focus is handed to the new button for the same view
   $("steps").querySelectorAll("button").forEach((b, j) => b.addEventListener("click", () => {
@@ -178,7 +181,13 @@ function fromHash() {
   const first = data.turns.findIndex((t) => !t.narration);
   return first < 0 ? 0 : first;
 }
-addEventListener("hashchange", () => { if (data) { show(fromHash()); $("headline").focus({ preventScroll: true }); } });
+// a link low on the page changes the turn at the top, so the page goes back up to the turn it opened
+addEventListener("hashchange", () => {
+  if (!data) return;
+  show(fromHash());
+  scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  $("headline").focus({ preventScroll: true });
+});
 
 fetch("/replay.json").then((r) => r.json()).then((d) => {
   data = d;

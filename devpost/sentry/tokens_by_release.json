@@ -9,7 +9,7 @@
   "sum(tags[gen_ai.usage.output_tokens,number])",
   "sum(tags[gen_ai.cost.total_tokens,number])"
  ],
- "read_at": "2026-12-13T14:10:23Z",
+ "read_at": "2026-12-13T14:40:29Z",
  "data": [
   {
    "release": "glasscreen@1.0.0+v1",
@@ -17,7 +17,7 @@
    "sum(tags[gen_ai.usage.input_tokens,number])": 8471408.0,
    "sum(tags[gen_ai.usage.input_tokens.cached,number])": 6347280.0,
    "sum(tags[gen_ai.usage.output_tokens,number])": 174079.0,
-   "sum(tags[gen_ai.cost.total_tokens,number])": 2.941143097999999
+   "sum(tags[gen_ai.cost.total_tokens,number])": 2.9411430979999995
   },
   {
    "release": "glasscreen@1.0.0+v2",
@@ -63,7 +63,7 @@
    "sum(tags[gen_ai.usage.input_tokens,number])": 8469837.0,
    "sum(tags[gen_ai.usage.input_tokens.cached,number])": 6347216.0,
    "sum(tags[gen_ai.usage.output_tokens,number])": 172660.0,
-   "sum(tags[gen_ai.cost.total_tokens,number])": 2.939085298
+   "sum(tags[gen_ai.cost.total_tokens,number])": 2.9390852979999997
   },
   {
    "gen_ai.agent.name": "NPC Voice",

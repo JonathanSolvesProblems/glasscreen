@@ -11,6 +11,8 @@ cover slide's parts. Stale PNGs are cleared before a full build.
 """
 from __future__ import annotations
 
+import importlib
+
 import json
 import re
 import sys
@@ -313,6 +315,8 @@ def capture_live() -> None:
             pg.wait_for_timeout(500)
         pg.wait_for_timeout(600); pg.evaluate("window.scrollTo(0,0)")
         said = pg.locator(".readback-out").inner_text()
+        if "Sentry returned" not in said:   # the caption promises a read-back; never save a capture without one
+            raise SystemExit(f"Sentry did not answer the read-back within a minute: {said[:200]!r}")
         st = pg.locator(".stage").bounding_box()
         rc = pg.locator(".receipt").bounding_box()
         x0 = min(st["x"], rc["x"]) - 12
@@ -398,6 +402,7 @@ if __name__ == "__main__":
     if "--capture-live" in args:
         capture_live()
         args.remove("--capture-live")
+        importlib.reload(S)   # the slide list was built at import, from the capture this run replaced
     if "--capture" in args:
         i = args.index("--capture")
         base = args[i + 1] if i + 1 < len(args) and not args[i + 1].startswith("--") else "http://127.0.0.1:8123/"

@@ -227,7 +227,7 @@ def public_turn(t: Table, rec) -> dict:
     by_id = {r.roll_id: r for r in t.ledger.rolls}
     return {
         "turn": rec.turn, "player": rec.player, "narration": rec.narration,
-        "rolls": [{**{k: r[k] for k in ("roll_id", "dice", "roller", "reason", "faces", "modifier", "total", "span_id", "trace_id")},
+        "rolls": [{**{k: r[k] for k in ("roll_id", "dice", "roller", "reason", "faces", "modifier", "total", "span_id", "trace_id", "at")},
                    "who": _who(t, r["roller"])}
                   for r in rec.rolls],
         "hp_changes": [{"name": e["name"], "change": e["amount"], "hp_after": e["after"], "roll_id": e["roll_id"],
