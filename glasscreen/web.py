@@ -21,6 +21,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import time
 import zlib
@@ -263,6 +264,66 @@ async def _play(t: Table, st: dict, text: str) -> JSONResponse:
     t.log = t.log[-3:]  # the signed state carries the ledger and hit points; the turn log stays short
     return JSONResponse({"state": seal({"table": t.to_dict(), "history": history}),
                          "table": public_table(t), "turn": public_turn(t, rec)})
+
+
+# ---------- a receipt, read back from Sentry ----------
+# A die's receipt gives a span id and a trace id. The Sentry project is private, so a visitor cannot
+# open them. This reads that one span back through Sentry's API and returns what Sentry holds, so the
+# receipt can be checked against Sentry's own copy. It answers only for a tool span of this project,
+# found by both its ids; a span Sentry has not indexed yet is "not there yet", never an error.
+
+_HEX = re.compile(r"^[0-9a-f]+$")
+_span_cache: dict[tuple[str, str], dict] = {}   # a span Sentry returned does not change
+_span_reads: list[float] = []                   # when this instance last asked Sentry, for the limit below
+SPAN_READS_PER_10S = 20
+SPAN_FIELDS = ["id", "trace", "span.op", "span.description", "span.status", "span.duration", "precise.start_ts",
+               "environment", "release", "gen_ai.tool.name", "gen_ai.tool.call.arguments", "gen_ai.tool.call.result"]
+
+
+def _span_view(row: dict) -> dict:
+    cut = lambda v: v if v is None or len(str(v)) <= 900 else str(v)[:900] + " (cut at 900 characters)"  # noqa: E731
+    return {"span_id": row.get("id"), "trace_id": row.get("trace"), "op": row.get("span.op"),
+            "name": row.get("span.description"), "status": row.get("span.status"),
+            "duration_ms": row.get("span.duration"), "started": row.get("precise.start_ts"),
+            "environment": row.get("environment"), "release": row.get("release"),
+            "tool": row.get("gen_ai.tool.name"), "arguments": cut(row.get("gen_ai.tool.call.arguments")),
+            "result": cut(row.get("gen_ai.tool.call.result"))}
+
+
+@app.get("/api/span")
+def read_span(trace: str, span: str) -> dict:
+    if not (len(trace) == 32 and len(span) == 16 and _HEX.match(trace) and _HEX.match(span)):
+        raise HTTPException(422, "A trace id is 32 hex characters and a span id is 16.")
+    if (trace, span) in _span_cache:
+        return _span_cache[(trace, span)]
+    org, token = os.environ.get("SENTRY_ORG"), os.environ.get("SENTRY_AUTH_TOKEN")
+    if not (org and token):
+        raise HTTPException(503, "This server has no read access to Sentry, so it cannot read a span back.")
+    now = time.time()
+    _span_reads[:] = [t for t in _span_reads if now - t < 10]
+    if len(_span_reads) >= SPAN_READS_PER_10S:
+        raise HTTPException(429, "Too many spans were read back in the last ten seconds. Ask again in a moment.")
+    _span_reads.append(now)
+    import httpx
+    try:
+        r = httpx.get(f"{os.environ.get('SENTRY_API', 'https://sentry.io/api/0')}/organizations/{org}/events/",
+                      headers={"Authorization": f"Bearer {token}"}, timeout=10,
+                      params=[("dataset", "spans"), ("statsPeriod", "30d"), ("per_page", "2"),
+                              ("query", f"trace:{trace} id:{span} project:{os.environ.get('SENTRY_PROJECT', 'glasscreen')}")]
+                      + [("field", f) for f in SPAN_FIELDS])
+        r.raise_for_status()
+        rows = r.json().get("data") or []
+    except Exception as e:  # noqa: BLE001  Sentry could not be read: say so, never "no such span"
+        raise HTTPException(502, f"Sentry could not be read just now ({type(e).__name__}). The ids on the receipt are still the record.")
+    read_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    row = next((x for x in rows if x.get("id") == span and x.get("span.op") == "gen_ai.execute_tool"), None)
+    if row is None:
+        return {"found": False, "read_at": read_at,
+                "why": "Sentry does not return this span yet. A span is usually readable a few minutes after its roll."}
+    out = {"found": True, "read_at": read_at, "span": _span_view(row)}
+    if len(_span_cache) < 2000:
+        _span_cache[(trace, span)] = out
+    return out
 
 
 @app.get("/")

@@ -84,6 +84,58 @@ export function whoHtml(c) {
     ${tallyHtml(Math.max(0, c.hp), c.max_hp)}</p>`;
 }
 
+// ---------- a receipt read back from Sentry ----------
+
+// The receipt's last line offers to read the span back. The server asks Sentry's API for that one
+// span and this prints what came back, in the log's own words, so the receipt above it can be
+// checked against Sentry's copy. Keys and values are Sentry's; only the punctuation is mine.
+export function readbackHtml(r) {
+  if (!r.span_id || !r.trace_id) return "";
+  return `<p class="entry-line"><button type="button" class="quiet readback" data-trace="${esc(r.trace_id)}" data-span="${esc(r.span_id)}">Read it back from Sentry</button></p>
+    <div class="readback-out" aria-live="polite"></div>`;
+}
+
+// {"dice": "1d20+4", "faces": [5]} as: dice “1d20+4”, faces 5. A value that is not JSON is shown as it is.
+function said(text) {
+  let o;
+  try { o = JSON.parse(text); } catch { return esc(text); }
+  if (o === null || typeof o !== "object" || Array.isArray(o)) return esc(text);
+  return Object.entries(o).map(([k, v]) => {
+    const val = Array.isArray(v) ? v.join(" and ") : typeof v === "string" ? `“${v}”` : String(v);
+    return k === "roll_id" ? `${esc(k)} <span class="rec">${esc(v)}</span>` : `${esc(k)} <span class="num">${esc(val)}</span>`;
+  }).join(", ");
+}
+
+const clock = (d) => `${d.toISOString().slice(11, 19)} UTC`;
+const day = (d) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+export function wireReadback(host) {
+  host.querySelectorAll("button.readback").forEach((b) => b.addEventListener("click", async () => {
+    const out = b.closest(".entry-line").nextElementSibling;
+    b.disabled = true;
+    b.textContent = "Asking Sentry";
+    let line;
+    try {
+      const r = await fetch(`/api/span?trace=${b.dataset.trace}&span=${b.dataset.span}`);
+      const j = await r.json().catch(() => null);
+      if (!r.ok) line = `<p class="entry-line">${esc((j && typeof j.detail === "string" && j.detail) || `Sentry could not be read just now (error ${r.status}). The ids above are still the record.`)}</p>`;
+      else if (!j.found) line = `<p class="entry-line">${esc(j.why)} Asked at <span class="num">${clock(new Date(j.read_at))}</span>.</p>`;
+      else {
+        const s = j.span, at = new Date(s.started * 1000);
+        line = `<p class="entry-line">Sentry returned this at <span class="num">${clock(new Date(j.read_at))}</span>: ${esc(s.name)}, status ${esc(s.status)}, <span class="num">${Number(s.duration_ms).toFixed(2)}</span> ms, begun <span class="num">${clock(at)}</span> on <span class="num">${day(at)}</span>, environment ${esc(s.environment)}, release ${esc(s.release)}.</p>
+          <p class="entry-line">It was asked for ${said(s.arguments || "")}.</p>
+          <p class="entry-line">It answered ${said(s.result || "")}.</p>`;
+        b.closest(".entry-line").hidden = true;
+      }
+    } catch {
+      line = `<p class="entry-line">The server could not be reached, so Sentry was not asked. The ids above are still the record.</p>`;
+    }
+    out.innerHTML = line;
+    b.disabled = false;
+    b.textContent = "Ask Sentry again";
+  }));
+}
+
 // Draw the panes. `byPane` is a list of five lists of rolls; `stray` holds rolls for no one at the table.
 // `refusedIds`: rolls the table refused (drawn red, a size larger). `untoldIds`: rolls the player was
 // never told (drawn red, the same size: on the replay every die of a silent turn is one).
@@ -94,10 +146,10 @@ export function renderPanes(host, creatures, byPane, stray, opts = {}) {
     const c = creatures[i];
     if (!c) return "";
     const rolls = byPane[i] || [];
-    // the dice stand in one row at the pane's foot, one size: past about three, they stand closer, overlapping
+    // the dice stand in one row at the pane's foot, one size: past three, they stand closer, overlapping
     const n = rolls.reduce((a, r) => a + Math.max(1, (r.faces || []).length), 0);
-    const lap = n > 3.2 ? ((3.2 - n) / (n - 1)).toFixed(3) : 0;
-    return `<li class="pane" style="left:${p.l}%;width:${p.w}%;top:${p.t}%;height:${p.b - p.t}%;--side:${p.side};--lap:${lap}"
+    const lap = n > 2.85 ? ((2.85 - n) / (n - 1)).toFixed(3) : 0;
+    return `<li class="pane${p.lamp ? " lamp" : ""}" style="left:${p.l}%;width:${p.w}%;top:${p.t}%;height:${p.b - p.t}%;--side:${p.side};--lap:${lap}"
       aria-label="${esc(c.name)}${c.hp == null ? "" : c.hp <= 0 ? ", down" : `, ${c.hp} of ${c.max_hp} hit points`}${rolls.length ? `, ${rolls.length} ${rolls.length === 1 ? "roll" : "rolls"} this turn` : ""}">
       ${whoHtml(c)}
       <ol class="dice">${rolls.map((r, k) => rollHtml(r, { ...each(r), k })).join("")}</ol></li>`;
@@ -131,8 +183,13 @@ export function placeReceipt(stage, receipt, button) {
   receipt.style.left = ""; receipt.style.maxWidth = ""; screen?.style.removeProperty("--rr");
   if (getComputedStyle(receipt).position !== "absolute" || !receipt.offsetParent) return;
   const host = receipt.offsetParent.getBoundingClientRect();
+  // the record sits in a row of its own height under the table, so a long one never runs over what follows
+  const setRow = () => {
+    const shown = [...receipt.children].some((c) => !c.hidden && c.textContent.trim());
+    screen?.style.setProperty("--rr", shown ? `${Math.ceil(receipt.getBoundingClientRect().height) + 20}px` : "0px");
+  };
   const cols = anchors();
-  if (!cols.length) return;
+  if (!cols.length) { setRow(); return; } // behind the screen the room's columns are away: keep the row, on the default edge
   let a = cols[0];
   if (button) {
     const b = button.getBoundingClientRect();
@@ -141,9 +198,7 @@ export function placeReceipt(stage, receipt, button) {
   const right = stage.getBoundingClientRect().right;
   receipt.style.left = `${a - host.left}px`;
   receipt.style.maxWidth = `${Math.max(240, right - a)}px`;
-  // the record sits in a row of its own height under the table, so a long one never runs over the turn
-  const shown = [...receipt.children].some((c) => !c.hidden && c.textContent.trim());
-  screen?.style.setProperty("--rr", shown ? `${Math.ceil(receipt.getBoundingClientRect().height) + 20}px` : "0px");
+  setRow();
 }
 
 export function lead(stage, leader, button) {

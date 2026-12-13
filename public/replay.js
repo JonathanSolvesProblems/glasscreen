@@ -1,6 +1,6 @@
 // The replay: a recorded v1 session, turn by turn: what the player saw beside what the ledger holds.
 
-import { sortRolls, renderPanes, lead, placeReceipt, showPane, offView } from "/screen.js";
+import { sortRolls, renderPanes, lead, placeReceipt, showPane, offView, readbackHtml, wireReadback } from "/screen.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -95,8 +95,9 @@ function receipt(rollId) {
     <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}: ${esc(sum)}</span>.</p>
     <p class="entry-line${silent ? " refused" : ""}">${silent ? "Never told to the player." : "Told in the narration."}</p>
     ${r.span_id
-      ? `<p class="entry-line">Sentry span <span class="rec">${esc(r.span_id)}</span>, trace <span class="rec">${esc(r.trace_id)}</span>.</p>`
+      ? `<p class="entry-line">Sentry span <span class="rec">${esc(r.span_id)}</span>, trace <span class="rec">${esc(r.trace_id)}</span>.</p>${readbackHtml(r)}`
       : `<p class="entry-line">No span: this pilot ran before tracing was switched on, so only the ledger holds this roll.</p>`}`;
+  wireReadback($("receipt"));
   $("receipt").hidden = false;
   $("screen-note").hidden = true;
   const die = [...dice].find((b) => b.dataset.roll === rollId);
@@ -114,11 +115,14 @@ $("theme").textContent = document.documentElement.dataset.theme === "day" ? "Nig
 
 addEventListener("keydown", (e) => { if (e.key === "Escape" && selected) { const b = [...$("panes").querySelectorAll(".die")].find((x) => x.dataset.roll === selected); receipt(null); b?.focus(); } });
 
-addEventListener("resize", () => {
+const settleReceipt = () => {
   const b = [...$("panes").querySelectorAll(".die")].find((x) => x.dataset.roll === selected);
   placeReceipt($("stage"), document.querySelector(".receipt"), b);
   lead($("stage"), $("leader"), b);
-});
+};
+addEventListener("resize", settleReceipt);
+// a receipt grows when its span is read back from Sentry: its row under the table grows with it
+new ResizeObserver(settleReceipt).observe($("receipt"));
 
 fetch("/replay.json").then((r) => r.json()).then((d) => {
   data = d;

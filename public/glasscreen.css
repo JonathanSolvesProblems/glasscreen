@@ -203,6 +203,7 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 .count { margin: calc(var(--u) * 3) 0 0; font-size: var(--s-1); color: var(--lamp-dim); }
 .quiet { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--lamp-low); text-underline-offset: 3px; min-height: 24px; }
 .quiet:hover { color: var(--lamp); text-decoration-color: var(--lamp); }
+.quiet:disabled { cursor: progress; text-decoration-color: transparent; }
 
 /* ---------- behind the screen ---------- */
 .ledger { padding-top: calc(var(--u) * 10); }
@@ -211,7 +212,12 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 .entry .said { margin: 0 0 calc(var(--u) * 2); color: var(--lamp-dim); font-style: italic; }
 .entry .said .n { font-style: normal; color: var(--lamp-low); margin-right: .5em; }
 .entry .rolls { overflow-x: auto; }
-.entry table { border-collapse: collapse; width: 100%; }
+/* every turn's rolls share one set of columns, so a roll id, a die and a span line up down the page */
+.entry table { border-collapse: collapse; width: 100%; min-width: 46em; table-layout: fixed; }
+.entry td:nth-child(1) { width: 3.4em; }
+.entry td:nth-child(2) { width: 9.5em; }
+.entry td:nth-child(3) { width: 9em; }
+.entry td:nth-child(5) { width: 15.5em; }
 .entry td { padding: 3px 14px 3px 0; vertical-align: baseline; }
 .entry td.rec { white-space: nowrap; color: var(--lamp); }
 .entry .ids { color: var(--lamp-low); }
@@ -259,7 +265,7 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
     color-mix(in oklab, var(--line) 4%, transparent);
 }
 .who {
-  position: absolute; left: 0; right: 0; top: 7%; margin: 0;
+  position: absolute; left: 0; right: 0; top: 4.5%; margin: 0;
   display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: .45em; row-gap: 3px; text-align: center;
   font-size: clamp(12px, 1.4cqi, 20px); line-height: 1.15; white-space: nowrap;
   /* a halo of the night, never offset: it cuts the words out of the drawing when large text wraps onto it */
@@ -278,18 +284,21 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 .who.down .tally line { stroke: var(--iron); }
 .stray { left: 1%; top: 62%; width: 30%; height: 30%; }
 .stray .who { position: static; justify-content: start; }
+/* the lamp burns behind the middle pane: its tally is written closer under its name, clear of the flame */
+.pane.lamp .who { row-gap: 0; }
+.pane.lamp .tally { margin-top: 0; }
 .stray .dice { position: static; }
 
 /* the dice stand on the table at the foot of their pane: the first roll at the front, later rolls a step back.
    They keep one size; a crowded pane's dice stand closer, one partly behind the next, as a handful does. */
 .dice { list-style: none; margin: 0; padding: 0; }
 .pane .dice { position: absolute; left: -6%; right: -6%; bottom: -50%; display: flex; flex-wrap: nowrap; justify-content: center; align-items: flex-end; gap: 0 .45cqi; }
-.pane .roll + .roll, .pane .die + .die { margin-left: calc(var(--die, 4.7cqi) * var(--lap, 0)); }
+.pane .roll + .roll, .pane .die + .die { margin-left: calc(var(--die, 5.3cqi) * var(--lap, 0)); }
 .roll { position: relative; z-index: calc(20 - var(--k, 0)); display: flex; flex-wrap: nowrap; justify-content: center; gap: .3cqi; transform-origin: 50% 100%; }
 .pane .roll { translate: 0 calc(min(var(--k, 0), 4) * -.5cqi); scale: calc(1 - min(var(--k, 0), 4) * .06); }
 .die {
   all: unset; box-sizing: border-box; position: relative; display: block; cursor: pointer;
-  width: var(--die, 4.7cqi); aspect-ratio: 1; rotate: var(--r, 0deg);
+  width: var(--die, 5.3cqi); aspect-ratio: 1; rotate: var(--r, 0deg);
 }
 .die .body, .die .ink { position: absolute; inset: 0; }
 /* each die casts a short shadow on the table, away from the lamp */
@@ -297,12 +306,15 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
   content: ""; position: absolute; z-index: -1; left: 14%; right: 14%; bottom: 3%; height: 16%; border-radius: 50%;
   background: radial-gradient(closest-side, var(--cast), transparent); translate: calc(var(--side, 0) * 14%) 34%;
 }
-.die .body { background: var(--night); -webkit-mask: var(--body) center / contain no-repeat; mask: var(--body) center / contain no-repeat; }
+/* the solid is a shade off the night, so its outline holds against the table's grain */
+.die .body { background: color-mix(in oklab, var(--night) 90%, var(--line)); -webkit-mask: var(--body) center / contain no-repeat; mask: var(--body) center / contain no-repeat; }
 .die .ink { background: var(--line); -webkit-mask: var(--ink) center / contain no-repeat; mask: var(--ink) center / contain no-repeat; transition: background-color var(--state) var(--ease); }
-.die.d20 { --ink: url(/art/d20.webp); --body: url(/art/d20-body.webp); }
-.die.d6 { --ink: url(/art/d6.webp); --body: url(/art/d6-body.webp); }
-.die.d8 { --ink: url(/art/d8.webp); --body: url(/art/d8-body.webp); }
-.die.d4 { --ink: url(/art/d4.webp); --body: url(/art/d4-body.webp); }
+/* the -cut drawings are the engravings with their firm lines thickened for a die about 60px wide;
+   at that size the full drawings' lines land under one pixel and the die fades into the table */
+.die.d20 { --ink: url(/art/d20-cut.webp); --body: url(/art/d20-body.webp); }
+.die.d6 { --ink: url(/art/d6-cut.webp); --body: url(/art/d6-body.webp); }
+.die.d8 { --ink: url(/art/d8-cut.webp); --body: url(/art/d8-body.webp); }
+.die.d4 { --ink: url(/art/d4-cut.webp); --body: url(/art/d4-body.webp); }
 .die .face { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .die .face text { font-family: var(--serif); font-weight: 600; font-variant-numeric: lining-nums; font-size: 40px; fill: var(--die-num); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--night); stroke-width: 9px; stroke-linejoin: round; }
 .die:hover .ink { background-color: var(--lamp); }
@@ -311,7 +323,7 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 [data-theme="night"] .die[aria-expanded="true"] .face text { fill: var(--flame); }
 [data-theme="day"] .die[aria-expanded="true"] .ink { background-color: var(--flame-ink); }
 /* a die the table refused is drawn in the sector red, a size larger than the rest: it is the one to look at */
-.die.refused { width: calc(var(--die, 4.7cqi) * 1.18); }
+.die.refused { width: calc(var(--die, 5.3cqi) * 1.18); }
 /* a die the player was never told about (the replay's silent turns) is red at the same size as the rest */
 .die.refused .ink, .die.untold .ink { background-color: var(--sector); }
 .die.refused .face text, .die.untold .face text { fill: var(--sector); }
@@ -379,10 +391,17 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 
   .receipt { padding: calc(var(--u) * 3) var(--gutter) 0; }
   .leader { display: none; }
-  .turn .tn { position: static; float: left; margin: .12em .45em 0 0; font-size: var(--s1); line-height: 1.38; }
+  /* a run-in numeral: the float is shorter than one line, so only the first line steps aside for it */
+  .turn .tn { position: static; float: left; margin: .19em .45em 0 0; font-size: var(--s1); line-height: 1; }
   .act { margin-top: calc(var(--u) * 10); }
 }
 @media (max-width: 640px) {
+  /* on a phone a roll is three short lines: its id, dice and roller; what it was for; its span */
+  .entry table, .entry tbody { display: block; min-width: 0; }
+  .entry tr { display: grid; grid-template-columns: 2.6em auto 1fr; column-gap: 12px; padding: 5px 0; }
+  .entry td { padding: 0; }
+  .entry td:nth-child(n) { width: auto; }
+  .entry td:nth-child(4), .entry td:nth-child(5) { grid-column: 2 / -1; }
   .masthead { padding-top: calc(var(--u) * 5); gap: calc(var(--u) * 1) calc(var(--u) * 3); justify-content: space-between; flex-wrap: wrap; }
   .masthead .nav { width: 100%; justify-content: flex-start; }
   .masthead .behind { min-height: 36px; padding: 6px 0; }

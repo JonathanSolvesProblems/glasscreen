@@ -1,7 +1,7 @@
 // Glasscreen live table. No framework: the page is one form, one list and one glass screen.
 // The server keeps nothing between requests; the signed table state lives in this tab.
 
-import { sortRolls, renderPanes, rollHtml, lead, placeReceipt, showPane, offView } from "/screen.js";
+import { sortRolls, renderPanes, rollHtml, lead, placeReceipt, showPane, offView, readbackHtml, wireReadback } from "/screen.js";
 
 const $ = (id) => document.getElementById(id);
 const KEY = "glasscreen.table";
@@ -91,7 +91,7 @@ function receiptHtml(r, t) {
     <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}: ${esc(sum)}</span>.</p>
     ${spent.map((h) => `<p class="entry-line">It paid for <span class="num">${signed(h.change)}</span> hit points to ${esc(h.name)}.</p>`).join("")}
     ${refused.map((b) => `<p class="entry-line refused">${refusalText(b)}</p>`).join("")}
-    ${ids}`;
+    ${ids}${readbackHtml(r)}`;
 }
 
 // ---------- the screen ----------
@@ -133,6 +133,7 @@ function showReceipt(rollId, chosen) {
   selected = rollId;
   $("screen-note").hidden = true;
   $("receipt").innerHTML = receiptHtml(r, last);
+  wireReadback($("receipt"));
   $("receipt").hidden = false;
   const die = [...dice].find((b) => b.dataset.roll === rollId);
   placeReceipt($("stage"), $("receipt").parentElement, die);
@@ -208,6 +209,7 @@ function renderBeam() {
       const open = b.getAttribute("aria-expanded") === "true";
       li.querySelectorAll(".strip .die").forEach((d) => d.setAttribute("aria-expanded", String(!open && d.dataset.roll === r.roll_id)));
       box.innerHTML = open ? "" : receiptHtml(r, t);
+      wireReadback(box);
       box.hidden = open;
     }));
     (i === n - 1 ? list : past).append(li);
@@ -369,11 +371,14 @@ addEventListener("keydown", (e) => {
 });
 
 // the thread from receipt to die follows the die when the window changes size
-addEventListener("resize", () => {
+const settleReceipt = () => {
   const b = [...$("panes").querySelectorAll(".die")].find((x) => x.dataset.roll === selected);
   placeReceipt($("stage"), $("receipt").parentElement, b);
   lead($("stage"), $("leader"), b);
-});
+};
+addEventListener("resize", settleReceipt);
+// a receipt grows when its span is read back from Sentry: its row under the table grows with it
+new ResizeObserver(settleReceipt).observe($("receipt"));
 
 api("/api/health").then((h) => {
   if (h && h.model) $("model").textContent = h.model.split("/").pop();

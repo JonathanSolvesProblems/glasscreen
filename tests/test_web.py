@@ -139,3 +139,66 @@ def test_dice_rolled_before_the_time_limit_stand(monkeypatch):
     assert turn["recovered"] == "ledger" and turn["error"].startswith("stopped after")
     assert len(turn["rolls"]) == 1 and f"= {turn['rolls'][0]['total']}" in turn["narration"]
     assert web.unseal(r.json()["state"])["table"]["turn"] == 1
+
+
+def _sentry_span(monkeypatch, rows=None, error=None):
+    """Point the span read-back at a fake Sentry API."""
+    import httpx
+
+    calls = []
+
+    def fake_get(url, headers=None, timeout=None, params=None):
+        calls.append(dict(params))
+        if error:
+            raise error
+        return httpx.Response(200, json={"data": rows or []}, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+    monkeypatch.setenv("SENTRY_ORG", "org")
+    monkeypatch.setenv("SENTRY_AUTH_TOKEN", "token")
+    monkeypatch.setattr(web, "_span_cache", {})
+    monkeypatch.setattr(web, "_span_reads", [])
+    return calls
+
+
+TRACE, SPAN = "53f9fcdb29f6432db15ee030545959b8", "838ab294ca76b07d"
+ROW = {"id": SPAN, "trace": TRACE, "span.op": "gen_ai.execute_tool", "span.description": "execute_tool roll_dice",
+       "span.status": "ok", "span.duration": 0.49, "precise.start_ts": 1796929038.1, "environment": "live",
+       "release": "glasscreen@1.0.0+v2", "gen_ai.tool.name": "roll_dice",
+       "gen_ai.tool.call.arguments": '{"dice": "1d20+4"}', "gen_ai.tool.call.result": '{"roll_id": "r9", "total": 16}'}
+
+
+def test_a_receipt_reads_its_span_back_from_sentry(monkeypatch):
+    calls = _sentry_span(monkeypatch, [ROW])
+    r = client.get(f"/api/span?trace={TRACE}&span={SPAN}").json()
+    assert r["found"] and r["span"]["name"] == "execute_tool roll_dice" and r["span"]["result"] == '{"roll_id": "r9", "total": 16}'
+    assert calls[0]["query"] == f"trace:{TRACE} id:{SPAN} project:glasscreen"   # one span, this project only
+    client.get(f"/api/span?trace={TRACE}&span={SPAN}")
+    assert len(calls) == 1   # a span Sentry returned is kept, not asked for again
+
+
+def test_a_span_sentry_does_not_hold_yet_is_not_an_error_and_not_a_failed_read(monkeypatch):
+    import httpx
+
+    _sentry_span(monkeypatch, [])
+    r = client.get(f"/api/span?trace={TRACE}&span={SPAN}")
+    assert r.status_code == 200 and r.json()["found"] is False and "yet" in r.json()["why"]
+    _sentry_span(monkeypatch, error=httpx.ConnectTimeout("no route"))
+    r = client.get(f"/api/span?trace={TRACE}&span={SPAN}")
+    assert r.status_code == 502 and "could not be read" in r.json()["detail"]
+
+
+def test_span_read_back_answers_only_for_tool_spans_and_well_formed_ids(monkeypatch):
+    calls = _sentry_span(monkeypatch, [{**ROW, "span.op": "gen_ai.chat"}])
+    assert client.get(f"/api/span?trace={TRACE}&span={SPAN}").json()["found"] is False   # a prompt is not a receipt
+    for trace, span in (("x" * 32, SPAN), (TRACE, "838ab294"), (TRACE + " OR 1", SPAN), (TRACE, SPAN.upper())):
+        assert client.get("/api/span", params={"trace": trace, "span": span}).status_code == 422
+    assert len(calls) == 1   # a malformed id never reaches Sentry
+
+
+def test_span_read_back_is_limited_per_instance(monkeypatch):
+    import time
+
+    _sentry_span(monkeypatch, [])
+    monkeypatch.setattr(web, "_span_reads", [time.time()] * web.SPAN_READS_PER_10S)
+    assert client.get(f"/api/span?trace={TRACE}&span={SPAN}").status_code == 429
