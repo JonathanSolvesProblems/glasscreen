@@ -20,7 +20,7 @@ The laws every Glasscreen page obeys. Each has its reason. `charter.json` holds 
 ## The device
 
 10. **The glass screen is the signature.** Five glass panes in brass frames on a timber table, a lamp behind the middle pane. One pane per creature at the table, in the scenario's order: the party at the left, the foes at the right. Its name and hit points are written at the top of its pane; a creature that falls is crossed off. Never more than one screen per view, never behind text, never as a pattern.
-11. **A die stands where it belongs.** A die stands in the pane of the creature that rolled it, drawn as its own solid (d20, d6, d8, d4), showing its own face, never the total. The first roll of a turn is lowest, on the table; later rolls stand above it. A roll for no one at the table stands on the table front under "Not at the table". The dice stand in one row at the pane's foot, one size, closer together when crowded; only a refused die is drawn larger. The receipt is set under the screen with no box, in a row of its own height, on one of the room's two column edges, and a one-pixel thread of lamp light runs from its die down to it.
+11. **A die stands where it belongs.** A die stands in the pane of the creature that rolled it, drawn as its own solid (d20, d6, d8, d4), showing its own face, never the total. The first roll of a turn is lowest, on the table; later rolls stand above it. A roll for no one at the table stands on the table front under "Not at the table". The dice stand in one row at the pane's foot, one size, closer together when crowded; only a refused die is drawn larger. The receipt is set under the screen with no box, in a row of its own height, across the room's two columns: the table's record of the roll on the first edge, Sentry's record of it on the second. A one-pixel thread of lamp light runs from its die down to the roll's heading. Under a wide screen a new turn opens its first record with it, the refused roll if there is one, so the span is on the page before anyone looks for it (round 11: the critic never saw that a die opens).
 
 ## Illustration
 
@@ -37,7 +37,7 @@ The laws every Glasscreen page obeys. Each has its reason. `charter.json` holds 
 
 ## Composition
 
-16. **One beam, one screen.** One screen across the frame's full width at the top of each view; the room below it in two columns, the second starting at the fourth pane's glass. The narration is a single column, the beam. Below 900px the screen pans, drawn at 900px so a crowded pane's dice keep a 24px target; it opens on the panes of the characters you play, says how many dice stand off to the side, and each earlier turn carries its own dice. The ledger is a separate view of the same turns, never a sidebar of cards. No grids of cards anywhere. No hairline rules between sections: space and the turn marker separate them.
+16. **One beam, one screen.** One screen across the frame's full width at the top of each view; the room below it in two columns, the second starting at the fourth pane's glass. The narration is a single column, the beam. Below 900px the screen pans, drawn at 900px so a crowded pane's dice keep a 24px target; it opens on the panes of the characters you play, a line under it names who stands off each side and with how many dice, and each earlier turn carries its own dice. The ledger is a separate view of the same turns, never a sidebar of cards. No grids of cards anywhere. No hairline rules between sections: space and the turn marker separate them.
 
 ## Voice
 

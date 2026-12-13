@@ -6,6 +6,8 @@ that rolled it, and the audit reads the traces for what the game master did, not
 
 Built for the DEV Sentry Agent Tracing Challenge (December 2026).
 
+Play it, no account: [glasscreen.jonathansolvesproblems.com](https://glasscreen.jonathansolvesproblems.com). The recorded silent turn is at [/replay.html](https://glasscreen.jonathansolvesproblems.com/replay.html).
+
 ## How to run it
 
 Python 3.12 and [uv](https://docs.astral.sh/uv/). A [Nebius](https://tokenfactory.nebius.com/) key runs the
@@ -33,6 +35,8 @@ GLASSCREEN_SPAN_DUMP=spans.jsonl .venv/bin/python -m eval.run_scenarios --releas
 
 On Windows use `.venv\Scripts\python.exe` in place of `.venv/bin/python`.
 
+The public table runs on Vercel from `api/index.py`. `sh tools/deploy.sh` deploys the last commit from a `git archive` export, so nothing untracked is uploaded. It needs `NEBIUS_API_KEY`, `GLASSCREEN_SECRET` and, for traces, the spend cap and the receipts' readback, `SENTRY_DSN`, `SENTRY_ORG` and a read-only `SENTRY_AUTH_TOKEN`. `GLASSCREEN_DAILY_USD` caps a day's model spend, read from Sentry.
+
 ## Releases
 
 - **v1** is the game master as first built: a careful prompt ("ALWAYS use the roll_dice tool for every
@@ -59,7 +63,7 @@ On Windows use `.venv\Scripts\python.exe` in place of `.venv/bin/python`.
 | `glasscreen/audit.py` | Checks actions against dice: hit points no die paid for, one roll spent twice, rolls the players were never told |
 | `glasscreen/fudge.py` | Checks words against dice: numbers the narration presents as rolls that no roll made |
 | `glasscreen/telemetry.py` | Sentry setup; Nebius's published prices written as Sentry cost attributes; the local span capture |
-| `glasscreen/web.py` | The live table: signed state, keyed dice, caps |
+| `glasscreen/web.py` | The live table: signed state, keyed dice, caps, and `/api/span`, which reads one die's span back from Sentry |
 | `scenarios/salt_stair.json` | The pre-registered 24-turn scenario, with which turns the rules say must be rolled |
 | `eval/run_scenarios.py` | Runs the scenario across models and dice seeds, one traced session each |
 | `eval/grade_traces.py` | Grades sessions from spans alone |

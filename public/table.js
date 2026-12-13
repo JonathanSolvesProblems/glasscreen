@@ -1,16 +1,17 @@
 // Glasscreen live table. No framework: the page is one form, one list and one glass screen.
 // The server keeps nothing between requests; the signed table state lives in this tab.
 
-import { sortRolls, renderPanes, rollHtml, lead, placeReceipt, showPane, offView, readbackHtml, wireReadback } from "/screen.js";
+import { sortRolls, renderPanes, rollHtml, lead, placeReceipt, showPane, watchPan, receiptParts, readbackHtml, wireReadback } from "/screen.js";
 
 const $ = (id) => document.getElementById(id);
 const KEY = "glasscreen.table";
-const WAITING = "The game master is choosing. Every die it throws will stand behind the glass.";
+const WAITING = "The game master is choosing. Every die it throws will stand at the foot of the glass.";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wide = matchMedia("(min-width: 1100px)");
 
 let game = load() || { state: null, table: null, turns: [] };
 let selected = null; // roll_id shown in the receipt under the screen
+const panUpdate = watchPan($("stage"), $("pan-note"));
 
 // ---------- helpers ----------
 
@@ -78,20 +79,20 @@ function refusalText(b) {
 
 // The receipt reads as an entry in the keeper's log: what the roll was for, what the die said,
 // what it paid for, and the span and trace that recorded it.
-function receiptHtml(r, t) {
+function receiptHtml(r, t, more = "") {
   const faces = (r.faces || []).join(" + ");
   const sum = r.modifier ? `${faces} ${r.modifier < 0 ? "−" : "+"} ${Math.abs(r.modifier)} = ${r.total}` : `${faces} = ${r.total}`;
   const spent = (t.hp_changes || []).filter((h) => h.roll_id === r.roll_id);
   const refused = (t.gate_blocks || []).filter((b) => b.roll_id === r.roll_id);
   const why = String(r.reason || "A roll").trim();
   const ids = r.span_id
-    ? `<p class="entry-line ids">Sentry recorded it as span <span class="rec">${esc(r.span_id)}</span> of trace <span class="rec">${esc(r.trace_id)}</span>.</p>`
+    ? `<p class="entry-line ids">Span <span class="rec">${esc(r.span_id)}</span> of trace <span class="rec">${esc(r.trace_id)}</span>.</p>`
     : `<p class="entry-line">No span: tracing was off for this table, so only the ledger holds this roll.</p>`;
-  return `<h2 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h2>
+  return receiptParts(`<h2 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h2>
     <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}: ${esc(sum)}</span>.</p>
     ${spent.map((h) => `<p class="entry-line">It paid for <span class="num">${signed(h.change)}</span> hit points to ${esc(h.name)}.</p>`).join("")}
-    ${refused.map((b) => `<p class="entry-line refused">${refusalText(b)}</p>`).join("")}
-    ${ids}${readbackHtml(r)}`;
+    ${refused.map((b) => `<p class="entry-line refused">${refusalText(b)}</p>`).join("")}${more}`,
+    `${ids}${readbackHtml(r)}`);
 }
 
 // ---------- the screen ----------
@@ -113,9 +114,10 @@ function renderScreen(flash) {
   else if (!rolls.length) note.textContent = (last.tool_calls || []).includes("no_roll_needed")
     ? "No die this turn: the game master said none was needed. The table cannot check that."
     : "No die this turn.";
-  else note.textContent = [rolls.length === 1
+  else note.textContent = rolls.length === 1
     ? "One die this turn. Open it to read the Sentry span that recorded it."
-    : `${rolls.length} dice this turn. Open one to read the Sentry span that recorded it.`, offView($("stage"))].filter(Boolean).join(" ");
+    : `${rolls.length} dice this turn. Open one to read the Sentry span that recorded it.`;
+  panUpdate();
 
   if (flash && !reduced) {
     const f = $("stage");
@@ -129,14 +131,15 @@ function showReceipt(rollId, chosen) {
   const r = ((last && last.rolls) || []).find((x) => x.roll_id === rollId);
   const dice = $("panes").querySelectorAll(".die");
   dice.forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.roll === rollId)));
-  if (!r) { selected = null; $("receipt").hidden = true; $("screen-note").hidden = !last; placeReceipt($("stage"), $("receipt").parentElement, null); lead($("stage"), $("leader"), null); return; }
+  if (!r) { selected = null; $("receipt").hidden = true; $("screen-note").hidden = !last; placeReceipt($("stage"), $("receipt").parentElement); lead($("stage"), $("leader"), null); return; }
   selected = rollId;
   $("screen-note").hidden = true;
-  $("receipt").innerHTML = receiptHtml(r, last);
+  const n = last.rolls.length;
+  $("receipt").innerHTML = receiptHtml(r, last, n > 1 ? `<p class="entry-line more">One of <span class="num">${n}</span> rolls this turn. Each die opens its own record.</p>` : "");
   wireReadback($("receipt"));
   $("receipt").hidden = false;
   const die = [...dice].find((b) => b.dataset.roll === rollId);
-  placeReceipt($("stage"), $("receipt").parentElement, die);
+  placeReceipt($("stage"), $("receipt").parentElement);
   lead($("stage"), $("leader"), die);
   if (chosen && !wide.matches) $("receipt").scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
 }
@@ -244,7 +247,7 @@ function renderLog() {
   const rolls = game.turns.reduce((a, t) => a + (t.rolls || []).length, 0);
   const refused = game.turns.reduce((a, t) => a + (t.gate_blocks || []).length, 0);
   $("log").innerHTML = game.turns.length
-    ? `Turn <span class="num">${game.turns.length}</span> of <span class="num">${game.table ? game.table.turn + game.table.turns_left : 40}</span>, <span class="num">${rolls}</span> ${rolls === 1 ? "roll" : "rolls"} recorded${refused ? `, <span class="refused"><span class="num">${refused}</span> refused</span>` : ""}`
+    ? `Turn <span class="num">${game.turns.length}</span> of <span class="num">${game.table ? game.table.turn + game.table.turns_left : 40}</span>, <span class="num">${rolls}</span> ${rolls === 1 ? "roll" : "rolls"} recorded so far${refused ? `, <span class="refused"><span class="num">${refused}</span> refused</span>` : ""}`
     : "";
   if (game.table) $("left").textContent = game.table.turns_left;
 }
@@ -295,7 +298,9 @@ async function act(text) {
     game.state = d.state;
     game.table = d.table;
     game.turns.push(d.turn);
-    selected = null;
+    // under a wide screen the turn's first record is opened with it: the refused roll if there is one
+    const refusedRoll = (d.turn.gate_blocks || []).map((b) => b.roll_id).find((id) => (d.turn.rolls || []).some((r) => r.roll_id === id));
+    selected = wide.matches ? refusedRoll || (d.turn.rolls || [])[0]?.roll_id || null : null;
     save();
     $("say").value = "";
     $("chars").textContent = "0";
@@ -373,7 +378,7 @@ addEventListener("keydown", (e) => {
 // the thread from receipt to die follows the die when the window changes size
 const settleReceipt = () => {
   const b = [...$("panes").querySelectorAll(".die")].find((x) => x.dataset.roll === selected);
-  placeReceipt($("stage"), $("receipt").parentElement, b);
+  placeReceipt($("stage"), $("receipt").parentElement);
   lead($("stage"), $("leader"), b);
 };
 addEventListener("resize", settleReceipt);

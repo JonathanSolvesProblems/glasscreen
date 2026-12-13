@@ -207,6 +207,7 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 
 /* ---------- behind the screen ---------- */
 .ledger { padding-top: calc(var(--u) * 10); }
+.ledger .lede { max-width: 38em; }
 .entries { list-style: none; margin: 0; padding: 0; }
 .entry { padding-top: calc(var(--u) * 8); font-size: var(--s-1); }
 .entry .said { margin: 0 0 calc(var(--u) * 2); color: var(--lamp-dim); font-style: italic; }
@@ -221,6 +222,7 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 .entry td { padding: 3px 14px 3px 0; vertical-align: baseline; }
 .entry td.rec { white-space: nowrap; color: var(--lamp); }
 .entry .ids { color: var(--lamp-low); }
+@media (min-width: 641px) { .entry td:nth-child(5) { text-align: right; padding-right: 0; } }
 .empty-ledger { color: var(--lamp-low); margin-top: calc(var(--u) * 6); }
 
 /* ---------- the glass screen: the full width of the page, the table running edge to edge ---------- */
@@ -284,9 +286,9 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 .who.down .tally line { stroke: var(--iron); }
 .stray { left: 1%; top: 62%; width: 30%; height: 30%; }
 .stray .who { position: static; justify-content: start; }
-/* the lamp burns behind the middle pane: its tally is written closer under its name, clear of the flame */
-.pane.lamp .who { row-gap: 0; }
-.pane.lamp .tally { margin-top: 0; }
+/* the lamp burns behind the middle pane: its tally is written beside its name, clear of the flame */
+.pane.lamp .who { align-items: center; }
+.pane.lamp .tally { flex-basis: auto; max-width: none; margin: 0; }
 .stray .dice { position: static; }
 
 /* the dice stand on the table at the foot of their pane: the first roll at the front, later rolls a step back.
@@ -315,8 +317,9 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 .die.d6 { --ink: url(/art/d6-cut.webp); --body: url(/art/d6-body.webp); }
 .die.d8 { --ink: url(/art/d8-cut.webp); --body: url(/art/d8-body.webp); }
 .die.d4 { --ink: url(/art/d4-cut.webp); --body: url(/art/d4-body.webp); }
+/* the number is cut clear of the engraving in the solid's own shade, so no drawn line crosses a digit */
 .die .face { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.die .face text { font-family: var(--serif); font-weight: 600; font-variant-numeric: lining-nums; font-size: 40px; fill: var(--die-num); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--night); stroke-width: 9px; stroke-linejoin: round; }
+.die .face text { font-family: var(--serif); font-weight: 600; font-variant-numeric: lining-nums; font-size: 40px; fill: var(--die-num); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: color-mix(in oklab, var(--night) 90%, var(--line)); stroke-width: 14px; stroke-linejoin: round; }
 .die:hover .ink { background-color: var(--lamp); }
 /* an opened die is lit by the lamp: its lines and, by night, its face */
 .die[aria-expanded="true"] .ink { background-color: var(--flame); }
@@ -349,7 +352,13 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 .entry-head { font-size: var(--s1); font-weight: 500; line-height: 1.25; margin: 0 0 calc(var(--u) * 1); text-wrap: balance; }
 .entry-line { margin: 0 0 calc(var(--u) * 1); color: var(--lamp-dim); }
 .entry-line.refused { color: var(--sector); }
-.receipt p.ids { margin-top: calc(var(--u) * 2); overflow-wrap: anywhere; }
+.receipt p.ids { overflow-wrap: anywhere; }
+.entry-head.second { color: var(--lamp-dim); }
+.entry-line.more { color: var(--lamp-low); }
+.rcpt-span { margin-top: calc(var(--u) * 3); }
+.nb { white-space: nowrap; }
+/* who stands off a panning table, under it */
+.pan-note { margin: 0; padding: calc(var(--u) * 2) var(--gutter) 0; font-size: var(--s-1); color: var(--lamp-dim); text-wrap: pretty; }
 
 /* a phone keeps each turn's dice under its narration */
 .strip { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: calc(var(--u) * 4) 0 0; --die: 40px; }
@@ -370,8 +379,12 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 @media (min-width: 1100px) {
   .screen { --rr: 7.4em; padding-bottom: max(var(--rr), 40px); }
   .screen:not(:has(.receipt > :not([hidden]))) { --rr: 0px; }
-  .screen .receipt { position: absolute; top: calc(100% - var(--rr) + 10px); left: max(var(--gutter), calc((100% - var(--frame)) / 2 + var(--gutter))); width: min(34em, calc(100% - var(--gutter) * 2)); }
+  .screen .receipt { position: absolute; top: calc(100% - var(--rr) + 10px); left: max(var(--gutter), calc((100% - var(--frame)) / 2 + var(--gutter))); width: min(100% - var(--gutter) * 2, var(--frame) - var(--gutter) * 2); }
+  /* the record stands on the room's own two edges: the roll on the first, Sentry's record of it on the second */
+  #receipt:not([hidden]) { display: grid; grid-template-columns: calc(59.7% - var(--gap)) minmax(0, 1fr); column-gap: var(--gap); align-items: start; }
+  #receipt .rcpt-roll { max-width: 36em; }
   .strip, .strip-receipt { display: none !important; }
+  .rcpt-span { margin-top: 0; }
   .room { display: grid; grid-template-columns: calc(59.7% - var(--gap)) minmax(0, 1fr); column-gap: var(--gap); align-items: start; }
   .act { max-width: 25em; }
   .room > .now, .room > .earlier, .room > .ledger { grid-column: 1; }
@@ -429,7 +442,7 @@ button#go:disabled { color: var(--lamp-low); background: var(--iron); cursor: pr
 .steps p { margin: 0; color: var(--lamp-dim); font-size: var(--s0); max-width: 30em; text-wrap: pretty; }
 .step {
   font: inherit; font-variant-numeric: lining-nums; color: var(--lamp); background: none; border: 0; cursor: pointer;
-  padding: 10px 7px; margin: -10px -3px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+  padding: 10px 7px; margin: -10px -7px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
   text-decoration-color: var(--lamp-low);
 }
 .step[aria-current="step"] { text-decoration-thickness: 2px; text-decoration-color: currentColor; }

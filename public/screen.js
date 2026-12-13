@@ -95,6 +95,12 @@ export function readbackHtml(r) {
     <div class="readback-out" aria-live="polite"></div>`;
 }
 
+// The two halves of a receipt: the table's own record of the roll, and Sentry's record of it.
+// Under a wide screen they stand on the room's two column edges; on a narrow one, one under the other.
+export function receiptParts(roll, sentry) {
+  return `<div class="rcpt-roll">${roll}</div><div class="rcpt-span"><h3 class="entry-head second">Sentry’s record of it</h3>${sentry}</div>`;
+}
+
 // {"dice": "1d20+4", "faces": [5]} as: dice “1d20+4”, faces 5. A value that is not JSON is shown as it is.
 function said(text) {
   let o;
@@ -109,20 +115,32 @@ function said(text) {
 const clock = (d) => `${d.toISOString().slice(11, 19)} UTC`;
 const day = (d) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
+// Sentry's search runs a few minutes behind a roll. While a receipt stays open the page asks again
+// by itself, every half minute for ten minutes, so the record arrives without another press.
+const AGAIN_MS = 30000, AGAIN_TIMES = 20;
+
 export function wireReadback(host) {
-  host.querySelectorAll("button.readback").forEach((b) => b.addEventListener("click", async () => {
+  host.querySelectorAll("button.readback").forEach((b) => {
+    let tries = 0, timer = null;
+    const ask = async (byHand) => {
+    clearTimeout(timer);
+    if (!b.isConnected || !b.getClientRects().length) return; // the record was closed: stop asking
+    if (byHand) tries = 0;
     const out = b.closest(".entry-line").nextElementSibling;
     b.disabled = true;
     b.textContent = "Asking Sentry";
-    let line;
+    let line, wait = false;
     try {
       const r = await fetch(`/api/span?trace=${b.dataset.trace}&span=${b.dataset.span}`);
       const j = await r.json().catch(() => null);
       if (!r.ok) line = `<p class="entry-line">${esc((j && typeof j.detail === "string" && j.detail) || `Sentry could not be read just now (error ${r.status}). The ids above are still the record.`)}</p>`;
-      else if (!j.found) line = `<p class="entry-line">${esc(j.why)} Asked at <span class="num">${clock(new Date(j.read_at))}</span>.</p>`;
+      else if (!j.found) {
+        wait = ++tries < AGAIN_TIMES;
+        line = `<p class="entry-line">${esc(j.why)} Asked at <span class="num">${clock(new Date(j.read_at))}</span>${wait ? "; the page asks again every half minute while this record is open" : ""}.</p>`;
+      }
       else {
         const s = j.span, at = new Date(s.started * 1000);
-        line = `<p class="entry-line">Sentry returned this at <span class="num">${clock(new Date(j.read_at))}</span>: ${esc(s.name)}, status ${esc(s.status)}, <span class="num">${Number(s.duration_ms).toFixed(2)}</span> ms, begun <span class="num">${clock(at)}</span> on <span class="num">${day(at)}</span>, environment ${esc(s.environment)}, release ${esc(s.release)}.</p>
+        line = `<p class="entry-line">Sentry returned this at <span class="num">${clock(new Date(j.read_at))}</span>: ${esc(s.name)}, status ${esc(s.status)}, <span class="nb"><span class="num">${Number(s.duration_ms).toFixed(2)}</span> ms</span>, begun <span class="num">${clock(at)}</span> on <span class="num">${day(at)}</span>, environment ${esc(s.environment)}, release ${esc(s.release)}.</p>
           <p class="entry-line">It was asked for ${said(s.arguments || "")}.</p>
           <p class="entry-line">It answered ${said(s.result || "")}.</p>`;
         b.closest(".entry-line").hidden = true;
@@ -133,7 +151,10 @@ export function wireReadback(host) {
     out.innerHTML = line;
     b.disabled = false;
     b.textContent = "Ask Sentry again";
-  }));
+    if (wait) timer = setTimeout(() => ask(false), AGAIN_MS);
+    };
+    b.addEventListener("click", () => ask(true));
+  });
 }
 
 // Draw the panes. `byPane` is a list of five lists of rolls; `stray` holds rolls for no one at the table.
@@ -169,36 +190,16 @@ export function sortRolls(rolls, creatures) {
   return { byPane, stray };
 }
 
-// The record of an opened die is set under the screen on one of the room's two left edges (the
-// first column, or the second where the die stands over it). A leader runs down from the die and
-// along to it, as an engraver labels a plate.
-function anchors() {
-  return [...document.querySelectorAll(".room > .now, .room > .act, .room > .after")]
-    .map((e) => Math.round(e.getBoundingClientRect().left)).filter((v, i, a) => v > 0 && a.indexOf(v) === i).sort((x, y) => x - y);
-}
-
-export function placeReceipt(stage, receipt, button) {
+// The record of an opened die is set under the screen across the room's two columns: the roll on
+// the first edge, Sentry's record of it on the second. A leader runs down from the die to the
+// roll's heading, as an engraver labels a plate. The row it stands in is as tall as the record.
+export function placeReceipt(stage, receipt) {
   if (!receipt) return;
   const screen = receipt.closest(".screen");
-  receipt.style.left = ""; receipt.style.maxWidth = ""; screen?.style.removeProperty("--rr");
+  screen?.style.removeProperty("--rr");
   if (getComputedStyle(receipt).position !== "absolute" || !receipt.offsetParent) return;
-  const host = receipt.offsetParent.getBoundingClientRect();
-  // the record sits in a row of its own height under the table, so a long one never runs over what follows
-  const setRow = () => {
-    const shown = [...receipt.children].some((c) => !c.hidden && c.textContent.trim());
-    screen?.style.setProperty("--rr", shown ? `${Math.ceil(receipt.getBoundingClientRect().height) + 20}px` : "0px");
-  };
-  const cols = anchors();
-  if (!cols.length) { setRow(); return; } // behind the screen the room's columns are away: keep the row, on the default edge
-  let a = cols[0];
-  if (button) {
-    const b = button.getBoundingClientRect();
-    for (const c of cols) if (b.left + b.width / 2 >= c) a = c;
-  }
-  const right = stage.getBoundingClientRect().right;
-  receipt.style.left = `${a - host.left}px`;
-  receipt.style.maxWidth = `${Math.max(240, right - a)}px`;
-  setRow();
+  const shown = [...receipt.children].some((c) => !c.hidden && c.textContent.trim());
+  screen?.style.setProperty("--rr", shown ? `${Math.ceil(receipt.getBoundingClientRect().height) + 20}px` : "0px");
 }
 
 export function lead(stage, leader, button) {
@@ -253,14 +254,34 @@ export function showPane(stage, el) {
   pan.scrollLeft = Math.max(0, x - pan.clientWidth / 2);
 }
 
-// How many dice stand off the visible part of a panning screen, said as the reader would want it.
-export function offView(stage) {
+// Below 900px the table is wider than the window. A line under it names who stands off each side
+// and how many dice stand with them, and follows the table as it is swiped.
+const listed = (a) => a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
+
+export function panNote(stage) {
   const pan = stage.parentElement;
-  if (!pan || !pan.classList.contains("pan") || pan.scrollWidth <= pan.clientWidth) return "";
+  if (!pan || !pan.classList.contains("pan") || pan.scrollWidth <= pan.clientWidth + 2) return "";
   const v = pan.getBoundingClientRect();
-  const k = [...stage.querySelectorAll(".die")].filter((d) => {
-    const b = d.getBoundingClientRect();
-    return b.right > v.right + 2 || b.left < v.left - 2;
-  }).length;
-  return k ? `Swipe along the screen: ${k} more ${k === 1 ? "die stands" : "dice stand"} off to the side.` : "";
+  const sides = { left: { names: [], dice: 0 }, right: { names: [], dice: 0 } };
+  stage.querySelectorAll(".pane:not(.stray)").forEach((p) => {
+    const b = p.getBoundingClientRect(), mid = b.left + b.width / 2;
+    const side = mid < v.left ? sides.left : mid > v.right ? sides.right : null;
+    if (!side) return;
+    side.names.push(p.querySelector(".nm")?.textContent || "");
+    side.dice += p.querySelectorAll(".die").length;
+  });
+  const say = (s, dir) => s.names.length
+    ? `${listed(s.names)} ${s.names.length === 1 ? "stands" : "stand"} off to the ${dir}${s.dice ? `, with ${s.dice} ${s.dice === 1 ? "die" : "dice"}` : ""}` : "";
+  const parts = [say(sides.left, "left"), say(sides.right, "right")].filter(Boolean);
+  return parts.length ? `Swipe along the table: ${parts.join("; ")}.` : "";
+}
+
+export function watchPan(stage, note) {
+  if (!note) return () => {};
+  let queued = false;
+  const update = () => { queued = false; const t = panNote(stage); note.textContent = t; note.hidden = !t; };
+  const later = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  stage.parentElement.addEventListener("scroll", later, { passive: true });
+  addEventListener("resize", later);
+  return update;
 }

@@ -5,7 +5,7 @@ tags: devchallenge, sentrychallenge, ai, agents
 cover_image: devpost/slides/out/dev-cover.png
 ---
 
-<!-- DRAFT, 10 Dec 2026. Every figure comes from the pre-registered record runs, graded from Sentry's spans, and tools/check_claims.py recomputes each one from the committed files. Lines marked PENDING wait on the deploy, a session played by people, and the video. The Sentry screenshots were taken from the project on 13 Dec 2026. -->
+<!-- DRAFT, 10 Dec 2026. Every figure comes from the pre-registered record runs, graded from Sentry's spans, and tools/check_claims.py recomputes each one from the committed files. Lines marked PENDING wait on a session played by people and the video. The Sentry screenshots were taken from the project on 13 Dec 2026, and the table went live the same day. -->
 
 *This is a submission for the [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02).*
 
@@ -30,8 +30,8 @@ It is for groups with no game master who play with an AI one and want to know th
 
 ## Demo
 
-- Play the table, no account: PENDING glasscreen.jonathansolvesproblems.com
-- The turn above, every die openable to its span and trace id: PENDING glasscreen.jonathansolvesproblems.com/replay.html
+- Play the table, no account: [glasscreen.jonathansolvesproblems.com](https://glasscreen.jonathansolvesproblems.com)
+- The turn above, every die openable to its span and trace id, with a button that reads the span back from Sentry: [glasscreen.jonathansolvesproblems.com/replay.html](https://glasscreen.jonathansolvesproblems.com/replay.html)
 - Video: PENDING
 
 ## Code
@@ -45,6 +45,7 @@ It is for groups with no game master who play with an AI one and want to know th
 - **Cost:** Sentry prices a chat span by its model name, and Nebius's open-weight names came out at $0. A `before_send_span` hook writes Sentry's cost attributes on every chat span from Nebius's published per-token prices.
 - **Refusals are errors:** a refused `deal_damage` returns `isError` with a category, `isRetryable: false` and the table's reason, so its span fails in the trace with the reason on it.
 - **Conversations:** one game is one conversation id, so a whole session reads as one thread.
+- **Read back on the page:** my Sentry project is private, so each die's record has a button that asks Sentry's API for that one span and prints what came back: the tool, its status, its arguments and its result. A player can check a die against Sentry's copy without an account.
 - **The grade reads Sentry, not my logs.** `eval/from_sentry.py` pulls every turn's spans through Sentry's API and grades them. My runner's own files are only compared against it.
 
 ![Turn 7 as Sentry holds it: fifteen model calls rolled thirteen dice and the player got nothing](devpost/slides/out/03-waterfall.png)
@@ -114,6 +115,6 @@ From the Sentry project, environment `eval`, holding the two record runs.
 - Model calls, tool calls and cost in Sentry: the Agents page above. The grade that reads the same spans through Sentry's API is `eval/from_sentry.py`, and its cost for both runs adds up to the page's $5.58.
 - The pre-registered test and its score: `results/preregistered.json`, `results/expected_vs_found.json`.
 - The blind sample and my reading of each disagreement: `eval/labels/`.
-- Five minutes: open the replay, open any die, and match its span id to the session file. Then play one turn on the table.
+- Five minutes: open the replay, open any die, read its span back from Sentry and match it to the session file. Then play one turn on the table.
 
 Built by Jonathan Andrei. More of what I build at [jonathansolvesproblems.com](https://jonathansolvesproblems.com).

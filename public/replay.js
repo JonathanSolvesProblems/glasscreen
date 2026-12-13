@@ -1,6 +1,6 @@
 // The replay: a recorded v1 session, turn by turn: what the player saw beside what the ledger holds.
 
-import { sortRolls, renderPanes, lead, placeReceipt, showPane, offView, readbackHtml, wireReadback } from "/screen.js";
+import { sortRolls, renderPanes, lead, placeReceipt, showPane, watchPan, receiptParts, readbackHtml, wireReadback } from "/screen.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -13,6 +13,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let data = null;
 let current = 0;
 let selected = null;
+const panUpdate = watchPan($("stage"), $("pan-note"));
 
 // The model's words, escaped; its markdown emphasis and bullets dropped, every word kept.
 function prose(text) {
@@ -66,9 +67,10 @@ function show(i, flash = true) {
   showPane($("stage"), null);
   $("panes").querySelectorAll(".die").forEach((b) => b.addEventListener("click", () => receipt(b.getAttribute("aria-expanded") === "true" ? null : b.dataset.roll)));
   $("screen-note").hidden = false;
-  $("screen-note").textContent = ["Open a die to read its record.", offView($("stage"))].filter(Boolean).join(" ");
+  $("screen-note").textContent = "Open a die to read its record.";
+  panUpdate();
   $("receipt").hidden = true;
-  placeReceipt($("stage"), document.querySelector(".receipt"), null);
+  placeReceipt($("stage"), document.querySelector(".receipt"));
   lead($("stage"), $("leader"), null);
 }
 
@@ -80,7 +82,7 @@ function receipt(rollId) {
     $("panes").querySelectorAll(".die").forEach((b) => b.setAttribute("aria-expanded", "false"));
     $("receipt").hidden = true;
     $("screen-note").hidden = false;
-    placeReceipt($("stage"), document.querySelector(".receipt"), null);
+    placeReceipt($("stage"), document.querySelector(".receipt"));
     lead($("stage"), $("leader"), null);
     return;
   }
@@ -91,17 +93,19 @@ function receipt(rollId) {
   const faces = (r.faces || []).join(" + ");
   const sum = r.modifier ? `${faces} ${r.modifier < 0 ? "−" : "+"} ${Math.abs(r.modifier)} = ${r.total}` : `${faces} = ${r.total}`;
   const why = String(r.reason || "A roll").trim();
-  $("receipt").innerHTML = `<h2 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h2>
+  const n = t.rolls.length;
+  $("receipt").innerHTML = receiptParts(`<h2 class="entry-head">${esc(why[0].toUpperCase() + why.slice(1))}</h2>
     <p class="entry-line"><span class="rec">${esc(r.roll_id)}</span> ${esc(r.roller)} rolled <span class="num">${esc(r.dice)}: ${esc(sum)}</span>.</p>
     <p class="entry-line${silent ? " refused" : ""}">${silent ? "Never told to the player." : "Told in the narration."}</p>
-    ${r.span_id
-      ? `<p class="entry-line">Sentry span <span class="rec">${esc(r.span_id)}</span>, trace <span class="rec">${esc(r.trace_id)}</span>.</p>${readbackHtml(r)}`
-      : `<p class="entry-line">No span: this pilot ran before tracing was switched on, so only the ledger holds this roll.</p>`}`;
+    ${n > 1 ? `<p class="entry-line more">One of <span class="num">${n}</span> rolls this turn. Each die opens its own record.</p>` : ""}`,
+    r.span_id
+      ? `<p class="entry-line ids">Span <span class="rec">${esc(r.span_id)}</span> of trace <span class="rec">${esc(r.trace_id)}</span>.</p>${readbackHtml(r)}`
+      : `<p class="entry-line">No span: this pilot ran before tracing was switched on, so only the ledger holds this roll.</p>`);
   wireReadback($("receipt"));
   $("receipt").hidden = false;
   $("screen-note").hidden = true;
   const die = [...dice].find((b) => b.dataset.roll === rollId);
-  placeReceipt($("stage"), document.querySelector(".receipt"), die);
+  placeReceipt($("stage"), document.querySelector(".receipt"));
   lead($("stage"), $("leader"), die);
 }
 
@@ -117,7 +121,7 @@ addEventListener("keydown", (e) => { if (e.key === "Escape" && selected) { const
 
 const settleReceipt = () => {
   const b = [...$("panes").querySelectorAll(".die")].find((x) => x.dataset.roll === selected);
-  placeReceipt($("stage"), document.querySelector(".receipt"), b);
+  placeReceipt($("stage"), document.querySelector(".receipt"));
   lead($("stage"), $("leader"), b);
 };
 addEventListener("resize", settleReceipt);
