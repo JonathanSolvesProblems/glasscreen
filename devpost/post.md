@@ -98,7 +98,7 @@ From the Sentry project, environment `eval`, holding the two record runs.
 
 ## Bonus
 
-- **Broken tool calls:** the table's refusals, as failed `execute_tool` spans with a structured reason the model reads and acts on, 6 of them in release v2. Sentry also caught a model calling a tool that does not exist, `roll_dice<|channel|>commentary`, with its own channel token written into the tool name.
+- **Broken tool calls:** the table's refusals, as failed `execute_tool` spans with a structured reason the model reads and acts on, 6 of them in release v2. Sentry also caught a model calling a tool that does not exist, `roll_dice<|channel|>commentary`, with its own channel token written into the tool name. On the live table the same token family reached a player: gpt-oss began a narration with `<|message|>`. The table strips those now and counts them on the turn span as `game.channel_tokens`.
 - **Wasted tokens:** v1 sends every tool call it has made back with each model call, which is most of the gap in item 6. Turn 7 above read 71,869 input tokens to send an empty reply. And Sentry's cost per model shows where the money went: Kimi-K3 cost $4.46 of the $5.58, on 22% of the input tokens.
 - **Conversations:** one game, one conversation id, so the record runs are 30 conversations of 24 turns each, shown above.
 

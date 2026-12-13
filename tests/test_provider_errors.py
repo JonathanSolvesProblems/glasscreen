@@ -92,3 +92,35 @@ def test_an_unnamed_death_the_table_does_not_show_is_retold(monkeypatch):
     assert rec.recovered == "rewrite"
     assert rec.draft.endswith("crumples, lifeless.")
     assert "still on his feet" in rec.narration
+
+
+def test_channel_tokens_never_reach_the_player():
+    """Found on the live table, 13 Dec 2026: gpt-oss began a narration with its harmony token."""
+    from glasscreen.session import strip_channel_tokens
+
+    assert strip_channel_tokens("<|message|>Brannoc’s axe lands squarely on Grisk.") == ("Brannoc’s axe lands squarely on Grisk.", 1)
+    # with the final channel marked, the analysis before it is the model's own, not the player's
+    leaked = "<|channel|>analysis<|message|>Grisk has 10 hp, subtract 6.<|end|><|start|>assistant<|channel|>final<|message|>Grisk staggers.<|return|>"
+    assert strip_channel_tokens(leaked)[0] == "Grisk staggers."
+    assert strip_channel_tokens("Wisp listens at the stair. <3 the goblins") == ("Wisp listens at the stair. <3 the goblins", 0)
+    assert strip_channel_tokens(None) == ("", 0)
+
+
+def test_a_turn_tells_the_player_the_words_without_tokens(monkeypatch):
+    class R:
+        def __init__(self, out):
+            self.final_output, self.raw_responses, self.new_items = out, [], []
+
+        def to_input_list(self):
+            return []
+
+    async def run(agent, inp, context=None, max_turns=None):
+        r = context.roll("1d20+4", "Brannoc", "attack on Grisk")
+        return R(f"<|message|>Brannoc swings and the roll comes up {r.total}, but Grisk ducks.")
+
+    monkeypatch.setattr(session.Runner, "run", run)
+    t = Table("s", [Creature("Brannoc", "pc", 18, 18), Creature("Grisk", "foe", 14, 14)], "cave", seed=3)
+    gm = GameMaster(agent="gm", scribe="scribe", release="v2", mech=Mechanisms.for_release("v2"))
+    rec, history = asyncio.run(play_turn(t, gm, [], "Brannoc attacks Grisk.", "m"))
+    assert rec.narration.startswith("Brannoc swings") and "<|" not in rec.narration
+    assert "<|" not in history[-1]["content"] and rec.recovered is None

@@ -19,6 +19,7 @@ shown a number the checks reject.
 from __future__ import annotations
 
 import json
+import re
 import time
 from typing import Any
 
@@ -34,6 +35,25 @@ from .table import Table, TurnRecord
 
 MAX_AGENT_STEPS = 15   # a safety net against a runaway tool loop, never the normal stop
 COMPACT_TURNS = 8      # v2 compact: the last 8 turns' words; the table state is in the instructions
+
+# gpt-oss writes in OpenAI's harmony format, and now and then its channel tokens reach the reply text.
+# Found on the live table, 13 Dec 2026: a turn's narration began "<|message|>Brannoc’s axe lands...".
+# (The record runs saw the same leak in a tool name: roll_dice<|channel|>commentary.)
+_FINAL = re.compile(r"<\|channel\|>\s*final(?:\s*<\|constrain\|>\s*\w+)?\s*(?:<\|message\|>)?")
+_HARMONY = re.compile(r"<\|start\|>\s*\w*|<\|channel\|>\s*\w+(?:\s+to=[\w.:-]+)?(?:\s*<\|constrain\|>\s*\w+)?|<\|[a-z_]+\|>")
+
+
+def strip_channel_tokens(text: str | None) -> tuple[str, int]:
+    """(the reply without harmony tokens, how many were found). When the model's final channel is marked,
+    only what follows it is the reply: anything before it is the model's own analysis, not for the player."""
+    text = text or ""
+    found = len(_HARMONY.findall(text))
+    if not found:
+        return text, 0
+    finals = list(_FINAL.finditer(text))
+    if finals:
+        text = text[finals[-1].end():]
+    return _HARMONY.sub("", text).strip(), found
 
 
 def _usage(responses: list) -> tuple[int, int, int, int]:
@@ -106,9 +126,10 @@ async def _scribe(gm: GameMaster, table: Table, turn: int, player_text: str, dra
         return ledger_recap(table, turn), "ledger"
     responses += result.raw_responses
     items += result.new_items
-    if not (result.final_output or "").strip():
+    told, _ = strip_channel_tokens(result.final_output)
+    if not told.strip():
         return ledger_recap(table, turn), "ledger"
-    return result.final_output, "scribe"
+    return told, "scribe"
 
 
 def _table_view(table: Table) -> tuple[dict, dict]:
@@ -177,7 +198,9 @@ async def play_turn(table: Table, gm: GameMaster, history: list[dict], player_te
             result = await Runner.run(gm.agent, [*history, user_msg], context=table, max_turns=MAX_AGENT_STEPS)
             responses += result.raw_responses
             items += result.new_items
-            narration = result.final_output or ""
+            narration, stripped = strip_channel_tokens(result.final_output)
+            if stripped:
+                span.set_attribute("game.channel_tokens", stripped)
             full_history = result.to_input_list()
         except (MaxTurnsExceeded, ModelBehaviorError, APIError) as e:
             # APIError: the provider answered 529 or timed out mid-turn, after dice were rolled. Found
