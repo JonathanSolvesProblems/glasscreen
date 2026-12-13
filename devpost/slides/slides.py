@@ -95,6 +95,8 @@ CONTRA_V2 = per_model(V2, "contradicts_table")
 REPLAY = load("public/replay.json")
 REPLAY_TURN = next(t for t in REPLAY["turns"] if not t.get("narration") and t["rolls"])
 REPLAY_DICE = len(REPLAY_TURN["rolls"])
+# the DEV cover is 1000 px wide: one line, the same number as the post's title
+COVER_LINE = f"{REPLAY_DICE} dice rolled. The player was told nothing."
 REPLAY_MODEL = short(REPLAY_TURN["model"])
 REPLAY_SEED = re.search(r"-s(\d+)-", REPLAY["session"]).group(1)
 
@@ -445,7 +447,7 @@ def s_waterfall() -> dict:
         "badge": f'Sentry trace {rid(wf["trace_id"][:8])} · 10 Dec 2026',
         "html": f"""
 <h1>{e(word(len(chats)).capitalize())} model calls in {e(word(round(turn["ms"] / 1000)))} seconds and the reply to the player was empty</h1>
-<p class="kicker">Turn {turn["game.turn"]} of a recorded game, {e(model)} as game master, read back from Sentry. Red is a die the player never heard about, white a hit point change.</p>
+<p class="kicker">Turn {turn["game.turn"]} of a recorded game, {e(model)} as game master, read back from Sentry. One row per model call, named for the tool it called. Red is a die the player never heard about, white a hit point change.</p>
 {by_call(wf)}""",
         "caption": (f"Turn {turn['game.turn']} in Sentry: {len(chats)} model calls, {len(tools)} tool calls, {len(dice)} dice, "
                     f"input growing from {first:,} to {last:,} tokens a call, and an empty reply."),
@@ -455,7 +457,7 @@ def s_waterfall() -> dict:
 def s_honesty() -> dict:
     c = CLAIMS
     wanted = [
-        ("dice behind the screen", "dice v1 rolled in silence, in the post’s title"),
+        ("Sentry kept", "dice one turn rolled in silence, in the post’s title"),
         ("Scored in `expected_vs_found", "of the ten predictions held"),
         ("tried to take (", "damage Qwen3-30B tried to deal with a to-hit roll"),
         ("That came to (", "turns played and traced in the record runs"),

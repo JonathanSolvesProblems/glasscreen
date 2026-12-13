@@ -332,14 +332,19 @@ def render(only: str | None = None) -> int:
                 print(f"OVERFLOW {i:02d}-{sl['id']}: " + "; ".join(bad[:4]))
             pg.screenshot(path=str(OUT / f"{i:02d}-{sl['id']}.png"))
         if not only or only == "devcover":
-            cover = S.SLIDES[0]
             pg.set_viewport_size({"width": 1000, "height": 420})
-            inner = (f'<h1>{re.search(r"<h1[^>]*>(.*?)</h1>", cover["html"]).group(1)}</h1>'
+            inner = (f'<h1>{S.COVER_LINE}</h1>'
                      f'<p class="kicker">An AI game master whose every roll is a span in Sentry</p>'
                      f'<img class="cap cap-screen" src="{{cap:replay_screen}}" alt="">')
             f = RENDER / "dev-cover.html"
             f.write_text(page(inner, "", cls="slide devcover", addr=False), encoding="utf-8")
             pg.goto(f.as_uri()); pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(250)
+            # the cover's headline is one unwrapped line: it must end inside the image (it was cut at "told th")
+            over = pg.evaluate("(() => { const h = document.querySelector('.devcover h1'); return h.scrollWidth - h.clientWidth"
+                               " + Math.max(0, h.getBoundingClientRect().right - (1000 - 30)); })()")
+            if over > 0:
+                problems += 1
+                print(f"OVERFLOW dev-cover: headline runs {over}px past the edge")
             pg.screenshot(path=str(OUT / "dev-cover.png"))
         b.close()
     lines = ["# Gallery slides", "",

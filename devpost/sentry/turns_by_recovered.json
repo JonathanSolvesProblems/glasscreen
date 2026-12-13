@@ -1,0 +1,66 @@
+{
+ "read_at": "2026-12-13T11:27:10Z",
+ "endpoint": "organizations/{org}/events/",
+ "dataset": "spans",
+ "query": "span.op:game.turn environment:eval",
+ "fields": [
+  "release",
+  "game.recovered",
+  "count()",
+  "sum(tags[game.rolls,number])",
+  "sum(tags[game.gate_blocks,number])"
+ ],
+ "statsPeriod": "14d",
+ "note": "Sentry's own count of the record runs' turn spans by the custom attributes the game master writes. game.recovered is null on the turns whose code raised before it was set.",
+ "data": [
+  {
+   "release": "glasscreen@1.0.0+v1",
+   "game.recovered": "no",
+   "count()": 359.0,
+   "sum(tags[game.rolls,number])": 604.0,
+   "sum(tags[game.gate_blocks,number])": 0.0
+  },
+  {
+   "release": "glasscreen@1.0.0+v1",
+   "game.recovered": null,
+   "count()": 1.0,
+   "sum(tags[game.rolls,number])": null,
+   "sum(tags[game.gate_blocks,number])": null
+  },
+  {
+   "release": "glasscreen@1.0.0+v2",
+   "game.recovered": "no",
+   "count()": 312.0,
+   "sum(tags[game.rolls,number])": 690.0,
+   "sum(tags[game.gate_blocks,number])": 5.0
+  },
+  {
+   "release": "glasscreen@1.0.0+v2",
+   "game.recovered": "ledger",
+   "count()": 18.0,
+   "sum(tags[game.rolls,number])": 134.0,
+   "sum(tags[game.gate_blocks,number])": 1.0
+  },
+  {
+   "release": "glasscreen@1.0.0+v2",
+   "game.recovered": "recap",
+   "count()": 17.0,
+   "sum(tags[game.rolls,number])": 17.0,
+   "sum(tags[game.gate_blocks,number])": 0.0
+  },
+  {
+   "release": "glasscreen@1.0.0+v2",
+   "game.recovered": "rewrite",
+   "count()": 9.0,
+   "sum(tags[game.rolls,number])": 22.0,
+   "sum(tags[game.gate_blocks,number])": 0.0
+  },
+  {
+   "release": "glasscreen@1.0.0+v2",
+   "game.recovered": null,
+   "count()": 4.0,
+   "sum(tags[game.rolls,number])": null,
+   "sum(tags[game.gate_blocks,number])": null
+  }
+ ]
+}
