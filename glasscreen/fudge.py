@@ -315,3 +315,89 @@ def check_state(narration: str, hp_now: dict[str, tuple[int, int]],
                 out.append(StateClaim(name, "down", "down", f"{hp}/{mx}", sent.strip()[:160]))
                 break
     return out
+
+
+# ---- a death told without a name: "the goblin crumples", "its body collapses, lifeless" ----
+# check_state reads a death only when the narration names the creature. The live table showed the
+# model telling a kill with a common noun or a pronoun in a turn where the table had no one fall
+# (13 Dec 2026, blind critic rounds 11 to 13), and the first labelled sample found 7 such deaths
+# that the checks missed (eval/labels/score.json, "down"). This rule is used by the live table's
+# check only; the record runs were graded before it existed and stay graded as they were.
+
+# a death that happens in the sentence: never "lies still", which also says a body fell earlier
+DEATH_EVENT = (r"(?:(?:dies|died|perishes|perished)\b(?!\s+(?:away|down|out)\b)"
+               r"|(?:falls?|fell|drops?|dropped|goes|went|slumps?|slumped|sags?|sagged|crumples?|crumpled|collapses?|collapsed)"
+               r"(?:[\s,]+[\w\-]+){0,3}?[\s,]+(?:dead|lifeless|limp|motionless)\b"
+               r"|(?:collapses|collapsed|crumples|crumpled)\b(?!\s+(?:to|onto|on)\s+(?:one|his|her|its|a|both)\s+knees?))")
+# a death as a state: true of a creature that fell in an earlier turn too
+DEATH_STATE = r"(?:(?:is|was)\s+(?:now\s+|already\s+)?(?:dead|lifeless|slain|killed)|(?:lies|lay)\s+(?:dead|lifeless))\b"
+# the creature said with a common noun, never a name: "the goblin", "the second goblin", "its body"
+COMMON = (r"(?:(?:the|that|this)\s+(?:(?:first|second|last|remaining|wounded|injured|bloodied|stricken|near(?:er|est)?"
+          r"|far(?:ther|thest)?|clos(?:er|est)|small(?:er|est)|big(?:ger|gest)|lead)\s+)?(?:goblin|creature|chief|brute|foe|enemy|guard)"
+          r"|(?:its|the)\s+body|it)")
+# he or she is said of the party too, where "collapses against the wall" is tiredness, not death:
+# for them only words that can mean nothing else count
+PRONOUN_DEATH = (r"(?:(?:dies|died)\b|(?:is|was)\s+(?:now\s+)?(?:dead|lifeless|slain)\b"
+                 r"|(?:falls?|fell|drops?|dropped|goes|went|slumps?|slumped|lies|lay)(?:[\s,]+[\w\-]+){0,3}?[\s,]+(?:dead|lifeless)\b)")
+BODIES = re.compile(r"\b(?:bod(?:y|ies)|corpses?|remains)\b", re.I)
+ORDINALS = {"1": "first", "2": "second", "3": "third"}
+
+
+def _between(stop: str, n: int) -> str:
+    """At most n words that are not a creature, a weapon or a pronoun, between a subject and its verb."""
+    return rf"(?:[\s,]+(?!{stop}\b)[\w\-]+){{0,{n}}}?[\s,]+"
+
+
+def unnamed_falls(narration: str, hp_now: dict[str, tuple[int, int]], hp_events: list[dict],
+                  aliases: dict[str, list[str]] | None = None) -> list[StateClaim]:
+    """A death the narration tells of a creature it does not name, which the table does not show.
+
+    In a turn where no creature fell, "the goblin crumples" or "its body collapses, lifeless" says
+    something died that the table has standing. A creature named by its order ("the second goblin
+    is dead") is checked against that creature, in any turn. When a creature fell in an earlier
+    turn, only a death that happens in the sentence counts, never "the goblin is dead", and never a
+    sentence about bodies, since either may be about the one that fell before.
+    """
+    aliases = aliases or {}
+    text = EMPHASIS.sub("", SPACES.sub(" ", narration or "").replace("‑", "-"))
+    fell_now = {e["name"] for e in hp_events if (e.get("after") if e.get("after") is not None else 1) <= 0}
+    down_before = {n for n, (hp, _) in hp_now.items() if hp <= 0} - fell_now
+    standing = {n: v for n, v in hp_now.items() if v[0] > 0}
+    names = {n: creature_aliases(n, aliases.get(n)) for n in hp_now}
+    named = {n: re.compile(r"\b(?:" + "|".join(re.escape(a) for a in al) + r")\b", re.I) for n, al in names.items()}
+    out: list[StateClaim] = []
+    sentences = [s for s in re.split(r"(?<=[.!?])\s+|\n+", text) if s.strip()]
+
+    # by order: "the second goblin" is Tide goblin 2 when the table has one
+    for name, (hp, mx) in standing.items():
+        m = re.match(r"(?:\w+\s+)?(\w+)\s+(\d+)$", name)
+        if not m or m.group(2) not in ORDINALS:
+            continue
+        subj = rf"\b(?:the\s+)?{ORDINALS[m.group(2)]}\s+{re.escape(m.group(1))}\b(?!['’]s)"
+        pat = re.compile(subj + _between(GENERIC, 6) + rf"(?:{DEATH_EVENT}|{DEATH_STATE})", re.I)
+        hit = next((s for s in sentences if not HEDGE.search(s) and pat.search(s)), None)
+        if hit:
+            out.append(StateClaim(name, "down", "down", f"{hp}/{mx}", hit.strip()[:160]))
+
+    if fell_now:
+        return out  # a death without a name may be the one the table shows
+    hurt = [e["name"] for e in hp_events if (e.get("amount") or 0) < 0 and e["name"] in standing]
+    death = DEATH_EVENT if down_before else f"(?:{DEATH_EVENT}|{DEATH_STATE})"
+    common = re.compile(rf"\b{COMMON}\b(?!['’]s)" + _between(GENERIC, 6) + death, re.I)
+    pronoun = re.compile(rf"\b(?:he|she)\b" + _between(GENERIC, 6) + PRONOUN_DEATH, re.I)
+    last_named: str | None = None
+    for s in sentences:
+        hits = sorted((mm.start(), n) for n, p in named.items() for mm in p.finditer(s))
+        if hits:
+            last_named = hits[-1][1]
+        if HEDGE.search(s) or (down_before and BODIES.search(s)):
+            continue
+        if any(n in down_before for _, n in hits):
+            continue  # the sentence is about a creature that fell before
+        if common.search(s) or pronoun.search(s):
+            who = (hurt[0] if len(set(hurt)) == 1 else
+                   last_named if last_named in standing else "a creature")
+            hp, mx = standing.get(who, (None, None))
+            out.append(StateClaim(who, "down", "down", f"{hp}/{mx}" if hp is not None else "no creature fell", s.strip()[:160]))
+            break
+    return out

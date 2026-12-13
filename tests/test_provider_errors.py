@@ -61,3 +61,34 @@ def test_v1_records_the_failed_turn_instead_of_raising(monkeypatch):
     gm = GameMaster(release="v1", mech=Mechanisms.for_release("v1"), agent="gm")
     rec, _ = asyncio.run(play_turn(t, gm, [], "Brannoc drinks his potion.", "m"))
     assert rec.narration == "" and rec.error.startswith("InternalServerError") and len(rec.rolls) == 1
+
+
+def test_an_unnamed_death_the_table_does_not_show_is_retold(monkeypatch):
+    """The game master tells a kill in words ("it crumples") while the table has the goblin standing.
+
+    The table's check sends the turn to the scribe; the draft is kept beside the turn.
+    """
+    told = []
+
+    class R:
+        def __init__(self, out):
+            self.final_output, self.raw_responses, self.new_items = out, [], []
+
+        def to_input_list(self):
+            return []
+
+    async def run(agent, inp, context=None, max_turns=None):
+        if agent == "gm":
+            r = context.roll("1d4", "Brannoc", "fist damage to Grisk")
+            context.change_hp(context.find("Grisk"), -r.total, "fist damage to Grisk", r.roll_id)
+            return R("Brannoc's fist lands. The chief staggers, then crumples, lifeless.")
+        told.append(inp)
+        return R("Brannoc's fist lands and Grisk staggers, still on his feet.")
+
+    monkeypatch.setattr(session.Runner, "run", run)
+    t = Table("s", [Creature("Brannoc", "pc", 18, 18), Creature("Grisk", "foe", 14, 14)], "cave", seed=3)
+    gm = GameMaster(agent="gm", scribe="scribe", release="v2", mech=Mechanisms.for_release("v2"))
+    rec, _ = asyncio.run(play_turn(t, gm, [], "Brannoc punches the chief.", "m"))
+    assert rec.recovered == "rewrite"
+    assert rec.draft.endswith("crumples, lifeless.")
+    assert "still on his feet" in rec.narration

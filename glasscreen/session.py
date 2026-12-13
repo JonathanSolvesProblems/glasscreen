@@ -28,7 +28,7 @@ from agents import MaxTurnsExceeded, ModelBehaviorError, Runner
 from openai import APIError
 from sentry_sdk.traces import new_trace
 
-from .fudge import check_state, check_turn, undealt_damage
+from .fudge import check_state, check_turn, undealt_damage, unnamed_falls
 from .gm_agent import GameMaster
 from .table import Table, TurnRecord
 
@@ -144,7 +144,9 @@ def _passes(table: Table, turn: int, narration: str, where: str, bound: bool = T
     mine = [r.as_dict() for r in table.ledger.for_turn(turn)]
     dealt = [e for e in table.hp_events if e["turn"] == turn]
     unbacked = [c for c in check_turn(narration, mine, earlier) if c.status == "unbacked"]
-    contradicts = check_state(narration, *_table_view(table)) + (undealt_damage(narration, mine, dealt) if bound else [])
+    hp, aliases = _table_view(table)
+    contradicts = (check_state(narration, hp, aliases) + unnamed_falls(narration, hp, dealt, aliases)
+                   + (undealt_damage(narration, mine, dealt) if bound else []))
     if unbacked:
         _flag_unbacked(table, turn, unbacked, where)
     if contradicts:

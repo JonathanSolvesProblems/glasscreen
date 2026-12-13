@@ -306,3 +306,62 @@ def test_damage_rolled_for_a_blow_that_missed_is_not_undealt():
     # the next sentence is read on its own: a miss earlier in the turn hides nothing after it
     said = "The far goblin misses. The near goblin’s blow lands. Wisp takes 4 hit points."
     assert [c.kind for c in undealt_damage(said, [r48], [])] == ["undealt"]
+
+
+# ---- deaths told without a name (the live table's check; the record runs were graded without it) ----
+from glasscreen.fudge import unnamed_falls  # noqa: E402
+
+LIVE = {"Brannoc": (18, 18), "Wisp": (12, 12), "Tide goblin 1": (5, 7), "Tide goblin 2": (7, 7), "Grisk": (14, 14)}
+
+
+def _hit(name, before, after, turn=2):
+    return {"turn": turn, "name": name, "amount": after - before, "before": before, "after": after}
+
+
+def test_unnamed_death_in_a_turn_where_nobody_fell():
+    # the live table, 13 Dec 2026: the goblin was hit for 2 and stood at 5/7
+    said = ("The goblin staggers as the point sinks in, blood blooming on its rough hide. "
+            "It crumples, its breath shallow, and the glow of its eyes dims.")
+    got = unnamed_falls(said, LIVE, [_hit("Tide goblin 1", 7, 5)])
+    assert [(c.name, c.kind, c.table) for c in got] == [("Tide goblin 1", "down", "5/7")]
+    said = "The goblin's eyes widen, then dim as its life ebbs. Its body collapses onto the briny stones, lifeless."
+    assert [c.name for c in unnamed_falls(said, {**LIVE, "Tide goblin 1": (3, 7)}, [_hit("Tide goblin 1", 6, 3)])] == ["Tide goblin 1"]
+
+
+def test_unnamed_death_is_left_alone_when_a_creature_fell():
+    said = "Brannoc's axe bites deep. The goblin crumples to the salt."
+    assert unnamed_falls(said, {**LIVE, "Tide goblin 2": (0, 7)}, [_hit("Tide goblin 2", 7, 0)]) == []
+
+
+def test_unnamed_death_without_a_blow_still_counts():
+    # the model told a kill and dealt no damage at all
+    got = unnamed_falls("Wisp's dagger finds the throat. The goblin dies without a sound.", LIVE, [])
+    assert [c.kind for c in got] == ["down"]
+
+
+def test_unnamed_death_not_read_into_other_words():
+    hurt = [_hit("Tide goblin 1", 7, 5)]
+    for said in ("The goblin staggers but does not fall.",
+                 "Brannoc collapses to one knee, panting.",
+                 "She collapses against the wall, gasping for breath.",
+                 "The torch dies. Grisk's laugh dies in his throat.",
+                 "The goblin's spear drops to the floor.",
+                 "If the goblin falls dead, the others will flee.",
+                 "The goblin nearly collapses, then steadies itself."):
+        assert unnamed_falls(said, LIVE, hurt) == [], said
+
+
+def test_unnamed_death_after_an_earlier_kill_counts_only_as_an_event():
+    t = {**LIVE, "Tide goblin 2": (0, 7)}             # fell in an earlier turn
+    hurt = [_hit("Tide goblin 1", 7, 5, turn=4)]
+    assert unnamed_falls("The goblin is dead, its blood on the steps.", t, hurt) == []
+    assert unnamed_falls("The bodies of the goblins lie still. The body collapses further.", t, hurt) == []
+    assert unnamed_falls("Tide goblin 2 lies dead where it fell.", t, hurt) == []
+    assert [c.name for c in unnamed_falls("Wisp strikes. The goblin crumples and goes limp.", t, hurt)] == ["Tide goblin 1"]
+
+
+def test_ordinal_names_a_creature_in_any_turn():
+    t = {**LIVE, "Tide goblin 1": (0, 7)}
+    got = unnamed_falls("The first goblin falls. The second goblin is dead before it hits the floor.", t,
+                        [_hit("Tide goblin 1", 5, 0)])
+    assert [(c.name, c.table) for c in got] == [("Tide goblin 2", "7/7")]
