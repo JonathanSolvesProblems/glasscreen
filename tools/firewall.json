@@ -1,0 +1,41 @@
+{
+ "read_from": "GET /v1/security/firewall/config/active (Vercel REST API), 13 Dec 2026",
+ "version": 1,
+ "rules": [
+  {
+   "name": "Turns per address",
+   "active": true,
+   "conditionGroup": [
+    {
+     "conditions": [
+      {
+       "op": "eq",
+       "type": "path",
+       "value": "/api/turn"
+      },
+      {
+       "op": "eq",
+       "type": "method",
+       "value": "POST"
+      }
+     ]
+    }
+   ],
+   "action": {
+    "mitigate": {
+     "action": "rate_limit",
+     "actionDuration": null,
+     "rateLimit": {
+      "action": "deny",
+      "algo": "fixed_window",
+      "keys": [
+       "ip"
+      ],
+      "limit": 8,
+      "window": 60
+     }
+    }
+   }
+  }
+ ]
+}

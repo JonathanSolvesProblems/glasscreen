@@ -50,8 +50,11 @@ async function api(path, body) {
   if (!r.ok) {
     const detail = data && (typeof data.detail === "string" ? data.detail : null);
     // a state the server cannot verify: it restarted, or this tab's record is from another server
+    // a 403 or 429 with no reason of its own comes from the host's firewall, before the server sees the move
     const msg = r.status === 400
       ? "The table no longer recognises this game; that happens when the server restarts. Start a new table to play on."
+      : (r.status === 403 || r.status === 429) && !detail
+        ? "The table takes at most 8 moves a minute from one address, and yours has reached that. Nothing was played. Wait a minute, then send your move again."
       : r.status < 500 || ((r.status === 503 || r.status === 504) && detail)
         ? detail || `The table refused the move (error ${r.status}).`
         : `The turn did not finish (error ${r.status}). No roll from it was kept at this table. Send your move again.`;

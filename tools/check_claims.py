@@ -452,6 +452,23 @@ CLAIMS += [
     Claim(DEMO, r"Release v2 took (\d+)\.", TRACED["v2"], lambda: traced("v2")["unbacked_hp"]),
 ]
 
+# the host's rate limit, as Vercel's API returned the rule (tools/firewall.json), against the words that state it
+FIREWALL = "tools/firewall.json"
+
+
+def turn_limit(field: str) -> int:
+    rule = next(r for r in load(FIREWALL)["rules"] if r["active"] and any(
+        c["type"] == "path" and c["value"] == "/api/turn" for g in r["conditionGroup"] for c in g["conditions"]))
+    return rule["action"]["mitigate"]["rateLimit"][field]
+
+
+CLAIMS += [
+    Claim("README.md", r"A Vercel firewall rule allows (\d+) turns a minute per address", FIREWALL, lambda: turn_limit("limit")),
+    Claim("README.md", r"A Vercel firewall rule allows \d+ turns a (minute) per address", FIREWALL,
+          lambda: "minute" if turn_limit("window") == 60 else turn_limit("window")),
+    Claim("public/table.js", r"The table takes at most (\d+) moves a minute", FIREWALL, lambda: turn_limit("limit")),
+]
+
 RETIRED = [
     ("public/index.html", r"engraving|photograph", IMAGE_MODEL),
     ("public/replay.html", r"engraving|photograph", IMAGE_MODEL),
