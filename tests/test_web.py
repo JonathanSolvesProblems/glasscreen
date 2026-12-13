@@ -367,3 +367,14 @@ def test_the_csp_allows_exactly_the_inline_theme_script():
         for body in re.findall(r"<script>(.*?)</script>", html, re.S):
             digest = base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
             assert f"'sha256-{digest}'" in csp, page
+
+
+def test_a_copy_without_a_model_key_says_so(monkeypatch):
+    # found by a fresh clone run with no keys: the turn crashed with a 500 and health said the table was open
+    monkeypatch.delenv("NEBIUS_API_KEY", raising=False)
+    client = TestClient(web.app)
+    assert client.get("/api/health").json()["model_key"] is False
+    state = client.post("/api/table").json()["state"]
+    r = client.post("/api/turn", json={"state": state, "text": "Wisp listens at the stair"})
+    assert r.status_code == 503 and "no model key" in r.json()["detail"]
+    assert web._reserved["usd"] == 0 and not web._in_flight

@@ -267,7 +267,8 @@ class TurnIn(BaseModel):
 def health() -> dict:
     ok, spent, cap = spend_ok()
     return {"ok": True, "release": RELEASE, "model": MODEL, "tracing": TRACING, "spend_ok": ok, "max_turns": MAX_TURNS,
-            "spend_read_from_sentry": spend_read() and _sentry_spend["error"] is None}
+            "spend_read_from_sentry": spend_read() and _sentry_spend["error"] is None,
+            "model_key": bool(os.environ.get("NEBIUS_API_KEY"))}
 
 
 @app.post("/api/table")
@@ -317,7 +318,11 @@ def _public_error(error: str | None) -> str | None:
 
 
 async def _play(t: Table, st: dict, text: str) -> JSONResponse:
-    gm = build_game_master(MODEL, RELEASE)
+    try:
+        gm = build_game_master(MODEL, RELEASE)
+    except RuntimeError as e:   # a copy run without NEBIUS_API_KEY: sending again would never work, so say why
+        raise HTTPException(503, "This copy of the table has no model key, so it cannot play a turn. "
+                                 "The replay at /replay.html works without one.") from e
     before = t.turn
     try:
         rec, history = await asyncio.wait_for(
