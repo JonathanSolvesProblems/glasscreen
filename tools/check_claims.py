@@ -922,6 +922,21 @@ def all_both() -> object:
     return n if d["with_finish_reasons"] == n and d["reasoning_fields"] == {"reasoning": n} else "not all of them"
 
 
+def pictured() -> dict:
+    """The silent turn in devpost/sentry/finish-reason-t7.png: the first new game (lowest seed), turn 7, trace c4e9ca76."""
+    first = f"gpt-oss-120b__s{min(load(REASONS_WARN)['seeds'])}"
+    hits = [t for t in silent() if t["session"] == first and t["turn"] == 7 and t["trace"] == "c4e9ca76722b4008a6871c2ac7d2da47"]
+    if len(hits) != 1:
+        raise SystemExit("the pictured silent turn (first new game, turn 7, trace c4e9ca76) is not in results/silent_turns.json")
+    return hits[0]
+
+
+def pictured_warned() -> object:
+    """GLASSCREEN-G's short id, if one of its events is on the pictured turn's trace."""
+    d = load(REASONS_WARN)
+    return d["issue"]["shortId"] if any(e["trace_id"] == pictured()["trace"] for e in d["events"]) else "no event on that trace"
+
+
 def no_reply(release: str) -> list[dict]:
     """Turns the game master ended without a reply, from the record run's session files. v1: the narration is empty.
     v2: the turn raised, or the scribe or the ledger told it with no draft from the game master."""
@@ -1002,6 +1017,16 @@ CLAIMS += [
           lambda: load(SDK_ISSUE)["number"]),
     Claim(POST, r"getsentry/sentry-python/issues/(\d+)\) with the patch", SDK_ISSUE,
           lambda: load(SDK_ISSUE)["number"] if load(SDK_ISSUE)["author"]["login"] == "JonathanSolvesProblems" else "not mine"),
+    # the caption under devpost/sentry/post/finish-reason-t7.png
+    Claim(POST, r"Its last model call wrote (\d+) tokens and no reply", SILENT,
+          lambda: pictured()["last_call"]["output_tokens"] if not pictured()["last_call"]["text"] and not pictured()["last_call"]["tool_calls"] else "it replied"),
+    Claim(POST, r"no reply, with finish reason `(\w+)`, and the span's attributes", SILENT, lambda: pictured()["last_call"]["finish_reasons"][0]),
+    Claim(POST, r"show the roll it wrote in its reasoning instead of calling `(roll_dice)`", SILENT,
+          lambda: "roll_dice" if EXAMPLE_ROLL in pictured()["last_call"]["reasoning"] else "a different roll"),
+    Claim(POST, r"Issues 1 is the empty-reply warning, (GLASSCREEN-\w+)", REASONS_WARN, pictured_warned),
+    Claim(POST, r"the same turn in the first of the (six) new games, played on \d+ December", REASONS_WARN,
+          lambda: len(load(REASONS_WARN)["seeds"]) * len(load(REASONS_WARN)["models"])),
+    Claim(POST, r"the first of the six new games, played on (\d+) December", REASONS_WARN, lambda: int(load(REASONS_WARN)["issue"]["firstSeen"][8:10])),
     Claim(POST, r"I use `sentry-sdk` ([\d.]+) and", "requirements.txt",
           lambda: re.search(r"^sentry-sdk==([\d.]+)", (ROOT / "requirements.txt").read_text(encoding="utf-8"), re.M).group(1)),
     Claim(POST, r"and openai-agents ([\d.]+)\.", "requirements.txt",

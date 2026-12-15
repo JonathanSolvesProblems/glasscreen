@@ -82,6 +82,9 @@ For turn 7, Sentry kept the 15th call's system prompt, the 73 messages before it
 
 The six new games, with finish reasons and reasoning on the spans, show what a silent turn is: the model meant to roll again and put the roll in its reasoning instead of a tool call. Turn 7's own reasoning was never kept, so I can't prove it did the same, but its last call has the same shape.
 
+![A silent turn's last model call in Sentry: finish reason stop, and the roll it never made written in its reasoning](devpost/sentry/post/finish-reason-t7.png)
+*Not the record run's turn 7: the same turn in the first of the six new games, played on 15 December. Its last model call wrote 44 tokens and no reply, with finish reason `stop`, and the span's attributes, filtered on "reason", show the roll it wrote in its reasoning instead of calling `roll_dice`. Issues 1 is the empty-reply warning, GLASSCREEN-G. Captured at 67% zoom and stacked, with the timeline's last rows at the bottom.*
+
 Release v2 doesn't try to guess: when the game master stops without replying, the scribe tells the player the dice already rolled. v2's game master stopped without replying in 24 turns, and the player still got a reply in 20. The other 4 raised on Nebius errors before the scribe could step in, and two of them had rolled the 7 dice in the table below.
 
 In turn 21 of another gpt-oss-120b game in release v2, the game master rolled 11 dice before it ran out of calls, and the scribe told the player all 11, with the hit points the table held. Its reply passed the check, and each of those dice opens to its span [on the replay](https://glasscreen.jonathansolvesproblems.com/replay.html#told). The last die, r48, was rolled for damage after the last hit point change, so the scribe's totals leave it out, as the table does.

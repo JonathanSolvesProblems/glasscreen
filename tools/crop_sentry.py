@@ -76,6 +76,20 @@ STACKS = {
         (1120, 530, 1466, 564),   # turn 7's line, and no reply under it
         (300, 647, 392, 669),     # 14 tool calls, under turn 8's line
     ]),
+    # A silent turn from the 15 Dec games (seed 7, turn 7, env reasons), captured at 67% zoom so the span panel holds
+    # every attribute matching "reason": the trace with Issues 1 (the empty-reply warning), the last model call with
+    # 44 tokens out, its reasoning holding the roll it never made, finish reason stop; then the timeline's last rows
+    "finish-reason-t7": ("finish-reason-t7", [
+        [(234, 44, 700, 106), (1668, 50, 1910, 80)],   # turn 7, release v1, env reasons | Spans 37, Issues 1
+        [(1240, 190, 1902, 690)],                      # the last gen_ai.chat: tokens, then the filtered attributes
+        [(236, 844, 742, 912), (1128, 844, 1234, 912)],  # roll_dice, the selected chat call, its POST | durations
+    ], [
+        (1857, 57, 1903, 72),     # Issues 1
+        (1367, 364, 1518, 379),   # 5.3K in + 44 out
+        (1272, 540, 1868, 567),   # game.reasoning, with the roll_dice JSON
+        (1290, 644, 1452, 684),   # gen_ai.response.finish_reasons: stop
+        (242, 868, 736, 887),     # the last model call, selected
+    ]),
     # Explore, captured at 1545x767: the environment, the query and the group-by, then the table in two pieces,
     # release and game.recovered, then count, with the empty width between them cut away (rows still in line)
     "explore-recovered": ("explore-recovered", [
