@@ -112,8 +112,9 @@ def _claims() -> dict:
     if not out.stdout.strip():
         raise SystemExit(f"tools/check_claims.py printed nothing: {out.stderr[-800:]}")
     got = json.loads(out.stdout)
-    # the claims that read this build's own count caption are stale until this build rewrites it: leave them out of "failed"
-    own = [r for r in got["results"] if not r["ok"] and r["source"] == "tools/check_claims.py"]
+    # the claims that read this build's own count caption are stale until this build rewrites it: leave them out of
+    # "failed", but only when the caption was found and its number is what is stale
+    own = [r for r in got["results"] if not r["ok"] and r["source"] == "tools/check_claims.py" and r["said"] is not None]
     got["failed"] -= len(own)
     return got
 
@@ -207,7 +208,7 @@ def s_models() -> dict:
     g1, g2 = sum(GHOST_V1.values()), sum(GHOST_V2.values())
     h1, h2 = sum(HP_V1.values()), sum(HP_V2.values())
     hit = [m for m in MODELS if GHOST_V2.get(m)]
-    why = (f'v2’s {g2} are {word(GHOST_TURNS_V2)} {e(" and ".join(hit))} turns where the provider failed '
+    why = (f'v2’s {g2} came from {word(GHOST_TURNS_V2)} {e(" and ".join(hit))} turns where the provider failed '
            f'after the dice were rolled, so no reply came back.') if g2 else ""
     return {
         "id": "models",
@@ -372,7 +373,9 @@ def s_why() -> dict:
     games = len(warn["seeds"]) * len(warn["models"])
     warned = {ev["trace_id"] for ev in warn["events"]} >= {t["trace"] for t in silent}
     shot = next(t for t in silent if t["trace"] == "c4e9ca76722b4008a6871c2ac7d2da47")
-    event = next(ev for ev in warn["events"] if ev["trace_id"] == shot["trace"])
+    event = next((ev for ev in warn["events"] if ev["trace_id"] == shot["trace"]), None)
+    if event is None:
+        raise SystemExit("the pictured silent turn has no GLASSCREEN-G event on its trace")
     when = event["date"][:10]   # the pictured trace's own warning, 2026-12-15
     months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     day = f"{int(when[8:10])} {months[int(when[5:7]) - 1]} {when[:4]}"
@@ -540,15 +543,17 @@ def s_fix() -> dict:
 def s_honesty() -> dict:
     c = CLAIMS
     wanted = [
-        ("Sentry kept", "dice one turn rolled in silence, in the post’s title"),
+        ("Sentry kept", "dice turn 7 rolled, in the post’s title"),
         ("Scored in `expected_vs_found", "of the ten predictions held"),
-        ("tried to take (", "damage Qwen3-30B tried to deal with a to-hit roll"),
-        ("That came to (", "turns played and traced in the record runs"),
+        ("its total of (", "damage Qwen3-30B tried to deal with a to-hit roll"),
+        ("Over (", "turns per release, read from Sentry’s spans"),
         ("The ledger holds", "dice in the replay page’s headline"),
     ]
     rows = []
     for pat, label in wanted:
         hit = next((r for r in c["results"] if pat in r["pattern"]), None)
+        if hit is None:
+            raise SystemExit(f"the honesty slide's row {pat!r} matches no claim in tools/check_claims.py")
         if hit:
             mark = "" if hit["ok"] else ' <b class="red-t">failed</b>'
             fig = f'${hit["data"]}' if "dollar" in label else hit["data"]

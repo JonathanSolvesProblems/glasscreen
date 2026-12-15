@@ -12,6 +12,18 @@ def blocks(md: Path) -> dict[str, str]:
     return dict(re.findall(r"^## (\S+)\n\n```\n(.*?)\n```", md.read_text(encoding="utf-8"), re.M | re.S))
 
 
+def preview_order() -> list[str]:
+    """slides.py's PREVIEW list, read from its source (importing it runs the claims check)."""
+    src = (ROOT / "devpost" / "slides" / "slides.py").read_text(encoding="utf-8")
+    return re.findall(r'"([\w-]+)"', re.search(r"^PREVIEW = \[(.*?)\]", src, re.M).group(1))
+
+
+def test_preview_holds_the_listed_slides_in_order():
+    order = preview_order()
+    assert 1 <= len(order) <= 8
+    assert sorted(p.name for p in PREVIEW.glob("*.png")) == sorted(f"{i}-{sid}.png" for i, sid in enumerate(order, 1))
+
+
 def test_preview_images_are_the_built_slides():
     images = sorted(PREVIEW.glob("*.png"))
     assert 1 <= len(images) <= 8

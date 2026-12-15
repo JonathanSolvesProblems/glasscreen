@@ -25,11 +25,11 @@ import sentry_sdk
 from sentry_sdk.transport import Transport
 
 from . import __version__
-
-log = logging.getLogger(__name__)
 from .config import load_prices
 
+log = logging.getLogger(__name__)
 _PRICES: dict = {}
+_RECORDER_WARNED = False
 
 
 def _num(attrs: dict, *keys: str) -> int:
@@ -143,7 +143,10 @@ def traced_client(client):
         try:
             record_completion(response)
         except Exception:   # telemetry never ends a turn, but a broken recorder should leave a mark
-            log.debug("record_completion failed", exc_info=True)
+            global _RECORDER_WARNED
+            if not _RECORDER_WARNED:   # once per process: a warning is a breadcrumb in Sentry, and stderr locally
+                _RECORDER_WARNED = True
+                log.warning("record_completion failed; finish reasons and reasoning are not being recorded", exc_info=True)
         return response
 
     completions.create = create_and_record

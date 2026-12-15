@@ -76,3 +76,28 @@ def test_a_copy_of_the_client_records_too(monkeypatch):
         asyncio.run(c.chat.completions.create(model="m", messages=[{"role": "user", "content": "go"}]))
         assert json.loads(span.attrs["gen_ai.response.finish_reasons"]) == ["stop"]
         assert span.attrs["game.reasoning"] == "Roll next."
+
+
+def test_a_broken_recorder_warns_once_and_keeps_the_turn(monkeypatch, caplog):
+    """record_completion failing must not end the turn, and must not fail silently either."""
+    class Completions:
+        async def create(self, *args, **kwargs):
+            return "a reply the recorder cannot read"
+
+    class Chat:
+        completions = Completions()
+
+    class Client:
+        chat = Chat()
+
+    def broken(response):
+        raise RuntimeError("recorder broke")
+
+    monkeypatch.setattr(telemetry, "record_completion", broken)
+    monkeypatch.setattr(telemetry, "_RECORDER_WARNED", False)
+    client = telemetry.traced_client(Client())
+    with caplog.at_level("WARNING", logger=telemetry.__name__):
+        for _ in range(3):
+            assert asyncio.run(client.chat.completions.create()) == "a reply the recorder cannot read"
+    warned = [r for r in caplog.records if "record_completion failed" in r.getMessage()]
+    assert len(warned) == 1 and warned[0].exc_info
