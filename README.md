@@ -48,6 +48,19 @@ uv pip install --python .venv pip-audit
 
 The public table runs on Vercel from `api/index.py`. `sh tools/deploy.sh` deploys the last commit from a `git archive` export, so nothing untracked is uploaded. It needs `NEBIUS_API_KEY`, `GLASSCREEN_SECRET` and, for traces, the spend cap and the receipts' readback, `SENTRY_DSN`, `SENTRY_ORG` and a read-only `SENTRY_AUTH_TOKEN`. `GLASSCREEN_DAILY_USD` caps a day's model spend, read from Sentry. On Vercel the cap fails closed: when Sentry's figure cannot be read, the table starts no new turn, and every turn in flight holds back a worst-case cost until it ends. A Vercel firewall rule allows 8 turns a minute per address. From the server, Sentry only traces `POST /api/turn` and the game turns themselves, so a stranger's page loads and 404s spend no span quota.
 
+## Preview
+
+The demo in eight stills, every figure read from the results files ([`preview/`](preview/), captions in [`preview/captions.md`](preview/captions.md)).
+
+<!-- preview:start, written by devpost/slides/build.py from preview/captions.md -->
+| | |
+|---|---|
+| ![My AI game master rolled thirteen dice and told the player nothing](preview/1-cover.png)<br>Turn 7 of a recorded game: the game master rolled thirteen dice, made fifteen model calls and sent an empty reply. Each red die is one. | ![Fifteen model calls in ten seconds and the reply to the player was empty](preview/2-waterfall.png)<br>Turn 7 in Sentry: 15 model calls, 14 tool calls, 13 dice, input growing from 3,577 to 5,710 tokens a call, and an empty reply. |
+| ![Why a turn went silent: the roll was in the reasoning](preview/3-why.png)<br>Six new games, 8 silent turns: all 8 ended on finish reason stop, and 7 wrote the next roll in the reasoning instead of calling roll_dice. | ![The table refused 20 damage paid with a to-hit roll](preview/4-refusal.png)<br>Qwen3-30B tried to deal 20 damage to Wisp with the d20 that only decided the hit. The gate refused; it rolled 1d8+1 for 8 and Wisp lived. |
+| ![Release v1 rolled 69 dice the player never heard about and release v2 rolled 7](preview/5-models.png)<br>Same five models, same 24 turns. v1: 69 dice in silence, 38 hit points with no die. v2: 7 and 0, the 7 from two provider failures. | ![Without Sentry’s spans the 69 dice read as eight empty replies](preview/6-sponsor-off.png)<br>Sentry off: v1's 69 silent dice read as 8 empty replies, and its 38 unpaid hit points as ordinary narration that never states the amount. |
+| ![Every die opens to the Sentry span that recorded it](preview/7-receipt.png)<br>Release v1's silent turn 7 on the live replay page. The last die before the empty reply, never told to the player, and the span the page read back from Sentry when asked. | ![A script rechecks every figure in the write-up on each push](preview/8-honesty.png)<br>tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 364 checked, 0 failed. |
+<!-- preview:end -->
+
 ## Releases
 
 - **v1** is the game master as first built: a careful prompt ("ALWAYS use the roll_dice tool for every
@@ -83,6 +96,7 @@ The public table runs on Vercel from `api/index.py`. `sh tools/deploy.sh` deploy
 | `tools/finish_reasons.py` | Asks Sentry how many of the record's chat spans carry a finish reason |
 | `tools/silent_turns.py` | Reads back from Sentry the last model call of every turn that sent an empty reply, with its finish reason and reasoning (`results/silent_turns.json`) |
 | `tools/check_claims.py` | Recomputes every figure in the post, this README and the pages from the run files, and fails when one drifts |
+| `devpost/slides/` | The gallery slides, built from the results files by `build.py`, which also writes `preview/` and this README's Preview table |
 
 ## What it cannot do
 

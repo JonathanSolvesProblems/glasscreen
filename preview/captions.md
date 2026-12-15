@@ -1,0 +1,52 @@
+# Preview images
+
+Eight of the gallery slides, in the demo video's order, 1500 x 1000 (3:2). Built by
+`py devpost/slides/build.py` from the results files; do not edit by hand. One caption per image.
+
+## 1-cover.png
+
+```
+Turn 7 of a recorded game: the game master rolled thirteen dice, made fifteen model calls and sent an empty reply. Each red die is one.
+```
+
+## 2-waterfall.png
+
+```
+Turn 7 in Sentry: 15 model calls, 14 tool calls, 13 dice, input growing from 3,577 to 5,710 tokens a call, and an empty reply.
+```
+
+## 3-why.png
+
+```
+Six new games, 8 silent turns: all 8 ended on finish reason stop, and 7 wrote the next roll in the reasoning instead of calling roll_dice.
+```
+
+## 4-refusal.png
+
+```
+Qwen3-30B tried to deal 20 damage to Wisp with the d20 that only decided the hit. The gate refused; it rolled 1d8+1 for 8 and Wisp lived.
+```
+
+## 5-models.png
+
+```
+Same five models, same 24 turns. v1: 69 dice in silence, 38 hit points with no die. v2: 7 and 0, the 7 from two provider failures.
+```
+
+## 6-sponsor-off.png
+
+```
+Sentry off: v1's 69 silent dice read as 8 empty replies, and its 38 unpaid hit points as ordinary narration that never states the amount.
+```
+
+## 7-receipt.png
+
+```
+Release v1's silent turn 7 on the live replay page. The last die before the empty reply, never told to the player, and the span the page read back from Sentry when asked.
+```
+
+## 8-honesty.png
+
+```
+tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 364 checked, 0 failed.
+```

@@ -150,6 +150,13 @@ h1 {{ font-weight: 500; font-variation-settings: "opsz" 72; letter-spacing: -.01
 .lrow b.red-t {{ color: var(--sector); }}
 .now {{ grid-column: 1 / -1; margin: 0 0 44px; font-size: 24px; color: var(--lamp-dim); max-width: 44em; }}
 
+/* why a turn went silent: the facts, then the Sentry capture at its own size */
+.whygrid {{ flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 742px; column-gap: 40px; margin-top: -8px; align-items: start; }}
+.whyh {{ font-size: 52px; margin: 0 0 34px; }}
+.whytext .lrow {{ margin: 0 0 22px; font-size: 28px; }}
+.whytext .now {{ margin: 26px 0 0; font-size: 22px; }}
+.cap-why {{ width: 742px; border-radius: 6px; }}
+
 /* receipt capture */
 .cap-play {{ width: calc(100% + 68px); margin: 30px 0 0 -68px; }}
 .readback {{ margin: auto 0 46px; }}
@@ -449,8 +456,50 @@ def render(only: str | None = None) -> int:
     if long:
         print("captions over 200 characters:", long)
     (HERE / "README.md").write_text("\n".join(lines), encoding="utf-8")
+    write_preview()
     print(f"{len(S.SLIDES)} slides, {problems} with overflow, claims {S.CLAIMS['claims']} / failed {S.CLAIMS['failed']}")
     return 1 if problems else 0
+
+
+PREVIEW_DIR = ROOT / "preview"
+README_START = "<!-- preview:start, written by devpost/slides/build.py from preview/captions.md -->"
+README_END = "<!-- preview:end -->"
+
+
+def write_preview() -> None:
+    """preview/: eight of the slides in the demo video's order, their captions, and the README's Preview table."""
+    import shutil  # noqa: PLC0415
+    index = {sl["id"]: i for i, sl in enumerate(S.SLIDES, start=1)}
+    if len(S.PREVIEW) > 8 or len(set(S.PREVIEW)) != len(S.PREVIEW):
+        raise SystemExit(f"preview wants at most 8 distinct slides, got {S.PREVIEW}")
+    PREVIEW_DIR.mkdir(exist_ok=True)
+    keep, rows = set(), []
+    for n, sid in enumerate(S.PREVIEW, start=1):
+        sl = S.SLIDES[index[sid] - 1]
+        name = f"{n}-{sid}.png"
+        shutil.copyfile(OUT / f"{index[sid]:02d}-{sid}.png", PREVIEW_DIR / name)
+        keep.add(name)
+        title = re.sub(r"<[^>]+>", "", re.search(r"<h1[^>]*>(.*?)</h1>", sl["html"], re.S).group(1)).strip()
+        rows.append((name, sl["caption"], title))
+    for old in PREVIEW_DIR.glob("*.png"):
+        if old.name not in keep:
+            old.unlink()
+    md = ["# Preview images", "",
+          "Eight of the gallery slides, in the demo video's order, 1500 x 1000 (3:2). Built by",
+          "`py devpost/slides/build.py` from the results files; do not edit by hand. One caption per image.", ""]
+    for name, cap, _ in rows:
+        md += [f"## {name}", "", "```", cap, "```", ""]
+    (PREVIEW_DIR / "captions.md").write_text("\n".join(md), encoding="utf-8")
+    cells = [f"![{title}](preview/{name})<br>{cap}" for name, cap, title in rows]
+    table = ["| | |", "|---|---|"] + [f"| {cells[i]} | {cells[i + 1] if i + 1 < len(cells) else ''} |" for i in range(0, len(cells), 2)]
+    readme = ROOT / "README.md"
+    text = readme.read_text(encoding="utf-8")
+    if README_START not in text or README_END not in text:
+        raise SystemExit("README.md has no preview markers; add them under ## Preview")
+    head, rest = text.split(README_START, 1)
+    _, tail = rest.split(README_END, 1)
+    readme.write_text(head + README_START + "\n" + "\n".join(table) + "\n" + README_END + tail, encoding="utf-8")
+    print(f"preview/: {len(rows)} images, captions.md, README table")
 
 
 if __name__ == "__main__":

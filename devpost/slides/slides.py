@@ -358,6 +358,37 @@ def s_receipt() -> dict:
     }
 
 
+def s_why() -> dict:
+    """Why a turn went silent, from the six games played with finish reasons and reasoning on every chat span."""
+    st = load("results/silent_turns.json")
+    warn = load("devpost/sentry/empty_reply_issue_reasons.json")
+    silent = st["silent"]
+    stops = st["silent_last_call_finish_reasons"].get("stop", 0)
+    wrote = sum(1 for t in silent if re.search(r'\{"dice":"[^"]+","roller":"[^"]+","reason":"[^"]+"\}', t["last_call"]["reasoning"]))
+    games = len(warn["seeds"]) * len(warn["models"])
+    warned = {ev["trace_id"] for ev in warn["events"]} >= {t["trace"] for t in silent}
+    shot = next(t for t in silent if t["trace"] == "c4e9ca76722b4008a6871c2ac7d2da47")
+    day = int(warn["issue"]["firstSeen"][8:10])
+    return {
+        "id": "why",
+        "badge": f"Sentry trace {rid(shot['trace'][:8])} · {day} Dec 2026",
+        "html": f"""
+<div class="whygrid">
+  <div class="whytext">
+    <h1 class="whyh">Why a turn went silent: the roll was in the reasoning</h1>
+    <p class="lrow"><b>{st['turns']}</b> turns in {word(games)} new games, <b class="red-t">{len(silent)}</b> silent</p>
+    <p class="lrow"><b>{stops} of {len(silent)}</b> last calls ended with finish reason <b>stop</b></p>
+    <p class="lrow"><b>{wrote} of {len(silent)}</b> wrote the {rid('roll_dice')} arguments in the reasoning and never made the call</p>
+    <p class="lrow"><b>{warn['issue']['shortId']}</b>, the empty-reply warning, on {'all ' + str(len(silent)) if warned else 'some'} of their traces</p>
+    <p class="now">Sentry’s integration keeps neither the finish reason nor the reasoning, so I write both on every chat span. Right: turn {shot['turn']} of the first game, {shot['last_call']['output_tokens']} tokens out and no reply.</p>
+  </div>
+  <img class="cap cap-why" src="{(ROOT / 'devpost' / 'sentry' / 'post' / 'finish-reason-t7.png').as_uri()}" alt="">
+</div>""",
+        "caption": (f"{word(games).capitalize()} new games, {len(silent)} silent turns: all {stops} ended on finish reason stop, and "
+                    f"{wrote} wrote the next roll in the reasoning instead of calling roll_dice."),
+    }
+
+
 def _tool_result(s: dict) -> dict:
     raw = s.get("gen_ai.tool.call.result") or ""
     m = re.search(r"\{.*\}", raw, re.S)
@@ -531,4 +562,8 @@ def s_honesty() -> dict:
     }
 
 
-SLIDES = [s_cover(), s_refusal(), s_waterfall(), s_models(), s_sponsor_off(), s_receipt(), s_scorecard(), s_honesty(), s_fix()]
+SLIDES = [s_cover(), s_refusal(), s_waterfall(), s_models(), s_sponsor_off(), s_receipt(), s_scorecard(), s_honesty(), s_fix(),
+          s_why()]   # appended, so the numbers the post links (04-models.png) stay put
+
+# preview/ in the repo: eight of the slides, in the demo video's order (tools/preview.py copies them)
+PREVIEW = ["cover", "waterfall", "why", "refusal", "models", "sponsor-off", "receipt", "honesty"]
