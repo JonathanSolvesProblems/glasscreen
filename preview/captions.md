@@ -48,5 +48,5 @@ Release v1's silent turn 7 on the live replay page. The last die before the empt
 ## 8-honesty.png
 
 ```
-tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 371 checked, 0 failed.
+tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 355 checked, 0 failed.
 ```
