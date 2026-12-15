@@ -4,6 +4,9 @@ Found from Sentry on 15 Dec 2026: in six games of release v1, 8 of 48 turns ende
 reply, every one on finish reason `stop`, and 7 of the 8 had the next roll_dice arguments written
 in the model's reasoning instead of a tool call. The same run now continues once and is asked for
 the call or the reply. No roll is undone or made again.
+
+Tried against plain v1 on the same seeds, it turned none of 7 silent turns into a reply
+(results/resume.json), so the live table stays on v2. These tests keep the mechanism honest.
 """
 import asyncio
 
