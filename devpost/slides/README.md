@@ -24,13 +24,13 @@ Turn 7 in Sentry: 15 model calls, 14 tool calls, 13 dice, input growing from 3,5
 ## 04-models.png
 
 ```
-Same five models, same 24 turns. v1: 69 dice in silence, 38 hit points with no die. v2: 7 and 0, the 7 from two provider failures.
+Same five models, same 24 turns. v1: 69 dice rolled in turns with no reply, 38 hit points with no die. v2: 7 and 0, the 7 from two provider failures.
 ```
 
 ## 05-sponsor-off.png
 
 ```
-Sentry off: v1's 69 silent dice read as 8 empty replies, and its 38 unpaid hit points as ordinary narration that never states the amount.
+Sentry off: v1's 69 dice in turns with no reply read as 8 empty replies, and its 38 unpaid hit points as ordinary narration that never states the amount.
 ```
 
 ## 06-receipt.png
@@ -48,7 +48,7 @@ Ten outcomes committed before the record games, scored from Sentry's spans: 6 he
 ## 08-honesty.png
 
 ```
-tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 375 checked, 0 failed.
+tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 371 checked, 0 failed.
 ```
 
 ## 09-fix.png

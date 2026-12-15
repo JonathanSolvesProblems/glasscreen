@@ -207,7 +207,7 @@ def s_models() -> dict:
     g1, g2 = sum(GHOST_V1.values()), sum(GHOST_V2.values())
     h1, h2 = sum(HP_V1.values()), sum(HP_V2.values())
     hit = [m for m in MODELS if GHOST_V2.get(m)]
-    why = (f'v2’s {g2} silent dice are {word(GHOST_TURNS_V2)} {e(" and ".join(hit))} turns where the provider failed '
+    why = (f'v2’s {g2} are {word(GHOST_TURNS_V2)} {e(" and ".join(hit))} turns where the provider failed '
            f'after the dice were rolled, so no reply came back.') if g2 else ""
     return {
         "id": "models",
@@ -217,7 +217,7 @@ def s_models() -> dict:
 <p class="kicker">v1 let the model change hit points freely. v2 makes every wound name the die that paid for it. Five models on Nebius, {word(SEEDS)} seeds each, {TURNS_EACH} scripted turns.</p>
 <div class="multiples">
   <figure class="panel">
-    <figcaption>Dice rolled in silence · v1 {g1}, v2 {g2}</figcaption>
+    <figcaption>Dice rolled in turns with no reply · v1 {g1}, v2 {g2}</figcaption>
     {paired(GHOST_V1, GHOST_V2, MODELS, vmax)}
   </figure>
   <figure class="panel">
@@ -226,7 +226,7 @@ def s_models() -> dict:
   </figure>
 </div>
 <p class="why">{why}</p>""",
-        "caption": (f"Same five models, same {TURNS_EACH} turns. v1: {g1} dice in silence, {h1} hit points with no die. "
+        "caption": (f"Same five models, same {TURNS_EACH} turns. v1: {g1} dice rolled in turns with no reply, {h1} hit points with no die. "
                     f"v2: {g2} and {h2}, the {g2} from {word(GHOST_TURNS_V2)} provider failures."),
     }
 
@@ -278,7 +278,7 @@ OUTCOME = {
     "v2-unbacked-claims": "v2: rolls the player was told of that the table never made",
     "v2-contradicts": "v2: narration the table contradicts",
     "v2-skipped": "v2: turns that needed a roll and made none",
-    "v1-ghost-sessions": "v1: games with dice rolled in silence",
+    "v1-ghost-sessions": "v1: games with dice rolled in turns with no reply",
     "v1-unbacked-hp-sessions": "v1: games with hit points no die paid for",
     "v1-contradicts": "v1: narration the table contradicts",
     "skipped-v2-vs-v1": "v2: turns that needed a roll and made none, no more than v1’s",
@@ -342,7 +342,7 @@ def s_sponsor_off() -> dict:
   <p><b>In Sentry</b>, turn {REPLAY_TURN['turn']} of the {e(REPLAY_MODEL)} game is one trace: {REPLAY_TURN['llm_calls']} model calls and a {rid('roll_dice')} span for each of its {REPLAY_DICE} dice.</p>
   <p><b>In the transcript</b>, the player wrote “{e(REPLAY_TURN['player'])}” and the game master’s reply was empty.</p>
 </div>""",
-        "caption": (f"Sentry off: v1's {g['rolls']} silent dice read as {g['transcript_empty']} empty replies, and its "
+        "caption": (f"Sentry off: v1's {g['rolls']} dice in turns with no reply read as {g['transcript_empty']} empty replies, and its "
                     f"{u['hp']} unpaid hit points as ordinary narration that never states the amount."),
     }
 
