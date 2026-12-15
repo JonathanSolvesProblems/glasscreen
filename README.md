@@ -25,12 +25,15 @@ uv venv .venv --python 3.12
 uv pip install --python .venv -r requirements.txt
 cp .env.example .env        # add NEBIUS_API_KEY to play; add SENTRY_DSN to send traces to Sentry
 
-# no key needed
+# no key needed (the first test run can take a minute while Python compiles the packages; later runs take seconds)
 .venv/bin/python -m pytest tests -q
 .venv/bin/python tools/check_claims.py      # every figure in the post and the docs, recomputed from the results files
 
 # the live table, locally, at http://127.0.0.1:8000/ (without NEBIUS_API_KEY it says it cannot play a turn; the replay works)
-.venv/bin/python -m uvicorn glasscreen.web:app    # if port 8000 is taken (on Windows: "WinError 10013"), add --port 8765
+# if port 8000 is taken (on Windows: "WinError 10013"), add --port 8765. /api/health answers "tracing": null without a
+# SENTRY_DSN and "model_key": false without NEBIUS_API_KEY. A die's "Read it back from Sentry" button needs SENTRY_ORG and
+# SENTRY_AUTH_TOKEN; without them it says this server has no read access to Sentry. On the live site it works.
+.venv/bin/python -m uvicorn glasscreen.web:app
 
 # needs NEBIUS_API_KEY: eight turns of the scenario on one model, v1 (as first built) and v2 (the fix)
 .venv/bin/python -m eval.run_scenarios --release v1 --models openai/gpt-oss-120b --seeds 1 --turns 8
