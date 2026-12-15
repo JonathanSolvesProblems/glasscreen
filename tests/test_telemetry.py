@@ -55,3 +55,24 @@ def test_traced_client_returns_the_answer_even_when_recording_fails(monkeypatch)
     monkeypatch.setattr(telemetry.sentry_sdk, "get_current_span", lambda: (_ for _ in ()).throw(RuntimeError("no span")))
     telemetry.traced_client(client)
     assert asyncio.run(client.chat.completions.create(model="m", messages=[])) is sent
+
+
+def test_a_copy_of_the_client_records_too(monkeypatch):
+    """The Agents SDK calls client.with_options(max_retries=0) on some requests: a new client object."""
+    import httpx
+    import openai
+
+    body = {"id": "c1", "object": "chat.completion", "created": 0, "model": "m",
+            "choices": [{"index": 0, "finish_reason": "stop",
+                         "message": {"role": "assistant", "content": "", "reasoning": "Roll next."}}]}
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, json=body))
+    client = openai.AsyncOpenAI(api_key="k", base_url="https://api.example/v1",
+                                http_client=httpx.AsyncClient(transport=transport))
+    span = Span()
+    monkeypatch.setattr(telemetry.sentry_sdk, "get_current_span", lambda: span)
+    telemetry.traced_client(client)
+    for c in (client, client.with_options(max_retries=0), client.copy(timeout=5)):
+        span.attrs.clear()
+        asyncio.run(c.chat.completions.create(model="m", messages=[{"role": "user", "content": "go"}]))
+        assert json.loads(span.attrs["gen_ai.response.finish_reasons"]) == ["stop"]
+        assert span.attrs["game.reasoning"] == "Roll next."

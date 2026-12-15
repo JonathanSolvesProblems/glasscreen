@@ -15,6 +15,7 @@ anyone can run the audit without a Sentry account.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import threading
@@ -24,6 +25,8 @@ import sentry_sdk
 from sentry_sdk.transport import Transport
 
 from . import __version__
+
+log = logging.getLogger(__name__)
 from .config import load_prices
 
 _PRICES: dict = {}
@@ -126,7 +129,12 @@ def record_completion(response) -> None:
 
 
 def traced_client(client):
-    """The Nebius client, with every chat completion passed through record_completion."""
+    """The Nebius client, with every chat completion passed through record_completion.
+
+    The Agents SDK sometimes calls a copy, `client.with_options(max_retries=0)` (a replay-unsafe
+    request, a no-retry setting, a retry it manages itself), and a copy is a new client without
+    this wrapper. So copies are wrapped too, or those calls would go unrecorded without a sound.
+    """
     completions = client.chat.completions
     create = completions.create
 
@@ -134,11 +142,15 @@ def traced_client(client):
         response = await create(*args, **kwargs)
         try:
             record_completion(response)
-        except Exception:   # telemetry never ends a turn
-            pass
+        except Exception:   # telemetry never ends a turn, but a broken recorder should leave a mark
+            log.debug("record_completion failed", exc_info=True)
         return response
 
     completions.create = create_and_record
+    for name in ("with_options", "copy"):
+        make = getattr(client, name, None)
+        if callable(make):
+            setattr(client, name, lambda *a, _make=make, **kw: traced_client(_make(*a, **kw)))
     return client
 
 
