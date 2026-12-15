@@ -10,6 +10,8 @@ Play it, no account: [glasscreen.jonathansolvesproblems.com](https://glasscreen.
 
 Watch it: the 90-second demo on [YouTube](https://www.youtube.com/watch?v=2SkXuvW4XO8), and a 45-second [Short](https://www.youtube.com/shorts/3Cgtfpf2D1M).
 
+The story of the build, on my site: [Glasscreen: my AI game master rolled 13 dice and told the player nothing](https://jonathansolvesproblems.com/blog/glasscreen-ai-game-master-sentry-agent-tracing/).
+
 [![The demo video: 13 dice rolled, player saw none](https://i.ytimg.com/vi/2SkXuvW4XO8/maxresdefault.jpg)](https://www.youtube.com/watch?v=2SkXuvW4XO8)
 
 ## How to run it
