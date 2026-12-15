@@ -1,0 +1,57 @@
+"""record_completion writes what Sentry's Agents integration leaves off a chat span."""
+import asyncio
+import json
+from types import SimpleNamespace
+
+from glasscreen import telemetry
+
+
+class Span:
+    def __init__(self):
+        self.attrs = {}
+
+    def set_attribute(self, k, v):
+        self.attrs[k] = v
+
+
+def answer(finish: str, **extra):
+    msg = SimpleNamespace(model_extra=extra)
+    return SimpleNamespace(choices=[SimpleNamespace(finish_reason=finish, message=msg)])
+
+
+def test_finish_reason_and_reasoning_on_the_span(monkeypatch):
+    span = Span()
+    monkeypatch.setattr(telemetry.sentry_sdk, "get_current_span", lambda: span)
+    telemetry.record_completion(answer("stop", reasoning="The fight is over, so I narrate."))
+    assert json.loads(span.attrs["gen_ai.response.finish_reasons"]) == ["stop"]
+    assert span.attrs["game.reasoning"] == "The fight is over, so I narrate."
+    assert span.attrs["game.reasoning_field"] == "reasoning"
+    assert span.attrs["game.reasoning_chars"] == 32
+
+
+def test_long_reasoning_is_cut_but_its_length_kept(monkeypatch):
+    span = Span()
+    monkeypatch.setattr(telemetry.sentry_sdk, "get_current_span", lambda: span)
+    telemetry.record_completion(answer("length", reasoning_content="x" * 9000))
+    assert len(span.attrs["game.reasoning"]) == telemetry.REASONING_CHARS
+    assert span.attrs["game.reasoning_chars"] == 9000
+    assert span.attrs["game.reasoning_field"] == "reasoning_content"
+
+
+def test_no_reasoning_says_so(monkeypatch):
+    span = Span()
+    monkeypatch.setattr(telemetry.sentry_sdk, "get_current_span", lambda: span)
+    telemetry.record_completion(answer("tool_calls"))
+    assert span.attrs["game.reasoning_field"] == "none" and span.attrs["game.reasoning_chars"] == 0
+
+
+def test_traced_client_returns_the_answer_even_when_recording_fails(monkeypatch):
+    sent = answer("stop", reasoning="r")
+
+    async def create(*a, **k):
+        return sent
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    monkeypatch.setattr(telemetry.sentry_sdk, "get_current_span", lambda: (_ for _ in ()).throw(RuntimeError("no span")))
+    telemetry.traced_client(client)
+    assert asyncio.run(client.chat.completions.create(model="m", messages=[])) is sent

@@ -1,0 +1,321 @@
+{
+ "release": "v1",
+ "scenario": "salt_stair",
+ "stamp": "20261215T094121Z",
+ "traced": "sentry",
+ "commit": "7c2165a4ff373980069891d5d47ea12d5dd4c065",
+ "dirty": true,
+ "environment": "reasons",
+ "seeds": [
+  7,
+  8,
+  9,
+  10,
+  11,
+  12
+ ],
+ "models": [
+  "openai/gpt-oss-120b"
+ ],
+ "turns_per_session": 8,
+ "sessions": [
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s7-20261215T094121Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 25,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [
+    7,
+    8
+   ],
+   "ghost_rolls": 14,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 2,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 15,
+    "Wisp": 12,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 14
+   },
+   "input_tokens": 149976,
+   "cached_tokens": 122128,
+   "output_tokens": 4914,
+   "input_tokens_first_turn": 2856,
+   "input_tokens_last_turn": 41065,
+   "llm_calls": 39,
+   "cost_usd_nebius": 0.019338,
+   "seconds_p50": 5.082,
+   "seconds_max": 8.104
+  },
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s8-20261215T094121Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 21,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [
+    7,
+    8
+   ],
+   "ghost_rolls": 12,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 1,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 9,
+    "Wisp": 12,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 12
+   },
+   "input_tokens": 140045,
+   "cached_tokens": 101424,
+   "output_tokens": 4382,
+   "input_tokens_first_turn": 2826,
+   "input_tokens_last_turn": 70508,
+   "llm_calls": 38,
+   "cost_usd_nebius": 0.018565,
+   "seconds_p50": 3.655,
+   "seconds_max": 10.64
+  },
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s9-20261215T094121Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 13,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [
+    7
+   ],
+   "ghost_rolls": 4,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 18,
+    "Wisp": 12,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 14
+   },
+   "input_tokens": 66939,
+   "cached_tokens": 56560,
+   "output_tokens": 3202,
+   "input_tokens_first_turn": 2797,
+   "input_tokens_last_turn": 4316,
+   "llm_calls": 24,
+   "cost_usd_nebius": 0.009134,
+   "seconds_p50": 2.823,
+   "seconds_max": 4.718
+  },
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s10-20261215T094121Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 33,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [
+    5,
+    7,
+    8
+   ],
+   "ghost_rolls": 27,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 1,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [
+    {
+     "turn": 7,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 0,
+    "Wisp": 5,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 14
+   },
+   "input_tokens": 203075,
+   "cached_tokens": 169488,
+   "output_tokens": 5781,
+   "input_tokens_first_turn": 2828,
+   "input_tokens_last_turn": 66367,
+   "llm_calls": 51,
+   "cost_usd_nebius": 0.025455,
+   "seconds_p50": 2.286,
+   "seconds_max": 9.776
+  },
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s11-20261215T094121Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 20,
+   "unbacked_hp": 2,
+   "turns_with_unbacked_hp": [
+    6
+   ],
+   "reused_rolls": 0,
+   "ghost_turns": [
+    7
+   ],
+   "ghost_rolls": 10,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 12,
+    "Wisp": 12,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 1
+   },
+   "input_tokens": 133318,
+   "cached_tokens": 100576,
+   "output_tokens": 4650,
+   "input_tokens_first_turn": 2810,
+   "input_tokens_last_turn": 17025,
+   "llm_calls": 37,
+   "cost_usd_nebius": 0.017759,
+   "seconds_p50": 2.537,
+   "seconds_max": 9.293
+  },
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s12-20261215T094121Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 23,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [
+    7
+   ],
+   "ghost_rolls": 10,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 3,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [
+    {
+     "turn": 7,
+     "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 7,
+    "Wisp": 5,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 9
+   },
+   "input_tokens": 151527,
+   "cached_tokens": 113520,
+   "output_tokens": 4969,
+   "input_tokens_first_turn": 2801,
+   "input_tokens_last_turn": 43219,
+   "llm_calls": 42,
+   "cost_usd_nebius": 0.020034,
+   "seconds_p50": 2.495,
+   "seconds_max": 9.331
+  }
+ ]
+}

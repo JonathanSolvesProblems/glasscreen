@@ -104,6 +104,8 @@ async def main() -> None:
                 "tool_calls": [t.function.name for t in (msg.tool_calls or [])],
                 "arguments": [t.function.arguments for t in (msg.tool_calls or [])],
                 "reasoning": extra.get("reasoning_content") or extra.get("reasoning") or "",
+                # which field it came in: Agents 0.27 replays `reasoning` and not `reasoning_content`
+                "reasoning_fields": sorted(k for k in ("reasoning", "reasoning_content") if extra.get(k)),
                 "input_tokens": u.prompt_tokens if u else None,
                 "output_tokens": u.completion_tokens if u else None,
                 "reasoning_tokens": getattr(details, "reasoning_tokens", None)}

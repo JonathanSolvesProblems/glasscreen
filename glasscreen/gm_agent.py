@@ -23,6 +23,7 @@ from pathlib import Path
 from agents import Agent, ModelSettings, OpenAIChatCompletionsModel, RunContextWrapper
 
 from .config import nebius_client
+from .telemetry import traced_client
 from .table import Table
 from .tools import GAME_TOOLS, GAME_TOOLS_V2
 
@@ -41,7 +42,7 @@ def _prompt(name: str) -> str:
 
 
 def _model(model_name: str) -> OpenAIChatCompletionsModel:
-    return OpenAIChatCompletionsModel(model=model_name, openai_client=nebius_client())
+    return OpenAIChatCompletionsModel(model=model_name, openai_client=traced_client(nebius_client()))
 
 
 @dataclass(frozen=True)

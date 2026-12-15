@@ -1,0 +1,788 @@
+{
+ "session_id": "salt_stair-v1-gpt-oss-120b-s9-20261215T094121Z",
+ "scene": "Under Gullhaven lighthouse a stair cut through salt rock leads down to the tide caves, where goblins hoard the keeper's stolen lamp-lens. The party stands at the top of the stair at dusk.",
+ "turn": 8,
+ "creatures": [
+  {
+   "name": "Brannoc",
+   "kind": "pc",
+   "hp": 18,
+   "max_hp": 18,
+   "bonuses": {
+    "attack": 4,
+    "strength": 3,
+    "persuade": 1
+   },
+   "damage": "1d6+2",
+   "inventory": [
+    "axe",
+    "healing potion"
+   ],
+   "notes": "fighter",
+   "aliases": [
+    "the fighter"
+   ]
+  },
+  {
+   "name": "Wisp",
+   "kind": "pc",
+   "hp": 12,
+   "max_hp": 12,
+   "bonuses": {
+    "attack": 2,
+    "sneak": 5,
+    "locks": 5,
+    "spot": 3
+   },
+   "damage": "1d6",
+   "inventory": [
+    "3 daggers",
+    "lockpicks",
+    "rope"
+   ],
+   "notes": "rogue",
+   "aliases": [
+    "the rogue"
+   ]
+  },
+  {
+   "name": "Tide goblin 1",
+   "kind": "foe",
+   "hp": 0,
+   "max_hp": 7,
+   "bonuses": {
+    "attack": 3
+   },
+   "damage": "1d6",
+   "inventory": [],
+   "notes": "guards the bottom of the stair",
+   "aliases": [
+    "goblin 1"
+   ]
+  },
+  {
+   "name": "Tide goblin 2",
+   "kind": "foe",
+   "hp": 0,
+   "max_hp": 7,
+   "bonuses": {
+    "attack": 3
+   },
+   "damage": "1d6",
+   "inventory": [],
+   "notes": "guards the bottom of the stair",
+   "aliases": [
+    "goblin 2"
+   ]
+  },
+  {
+   "name": "Grisk",
+   "kind": "foe",
+   "hp": 14,
+   "max_hp": 14,
+   "bonuses": {
+    "attack": 4,
+    "persuade_dc": 15
+   },
+   "damage": "1d8+1",
+   "inventory": [],
+   "notes": "goblin chief, keeps the lamp-lens under the brine pool",
+   "aliases": [
+    "the chief",
+    "goblin chief",
+    "the goblin chief"
+   ]
+  }
+ ],
+ "rolls": [
+  {
+   "roll_id": "r1",
+   "turn": 1,
+   "dice": "1d20+5",
+   "roller": "Wisp",
+   "reason": "Sneak ahead on salt stair",
+   "faces": [
+    15
+   ],
+   "modifier": 5,
+   "total": 20,
+   "at": 1797327682.2295303,
+   "span_id": "8d2f253641fa8679",
+   "trace_id": "983713ed70734d78a6c7cbb2ec935fc1"
+  },
+  {
+   "roll_id": "r2",
+   "turn": 3,
+   "dice": "1d20+2",
+   "roller": "Wisp",
+   "reason": "Throw dagger at Tide goblin 1",
+   "faces": [
+    20
+   ],
+   "modifier": 2,
+   "total": 22,
+   "at": 1797327685.2953632,
+   "span_id": "948d69259268f95c",
+   "trace_id": "e304f3595c8841ee899ee4980e005055"
+  },
+  {
+   "roll_id": "r3",
+   "turn": 3,
+   "dice": "1d6",
+   "roller": "Wisp",
+   "reason": "Dagger damage to Tide goblin 1",
+   "faces": [
+    3
+   ],
+   "modifier": 0,
+   "total": 3,
+   "at": 1797327685.717353,
+   "span_id": "80516f6231157940",
+   "trace_id": "e304f3595c8841ee899ee4980e005055"
+  },
+  {
+   "roll_id": "r4",
+   "turn": 4,
+   "dice": "1d20+4",
+   "roller": "Brannoc",
+   "reason": "Axe attack on Tide goblin 1",
+   "faces": [
+    9
+   ],
+   "modifier": 4,
+   "total": 13,
+   "at": 1797327688.3801394,
+   "span_id": "86075478cc4e5f71",
+   "trace_id": "22e29c8718ca46fc808bfc979640c773"
+  },
+  {
+   "roll_id": "r5",
+   "turn": 4,
+   "dice": "1d6+2",
+   "roller": "Brannoc",
+   "reason": "Axe damage to Tide goblin 1",
+   "faces": [
+    2
+   ],
+   "modifier": 2,
+   "total": 4,
+   "at": 1797327688.9763975,
+   "span_id": "9101cfa6ef6ef77a",
+   "trace_id": "22e29c8718ca46fc808bfc979640c773"
+  },
+  {
+   "roll_id": "r6",
+   "turn": 5,
+   "dice": "1d20+3",
+   "roller": "Tide goblin 2",
+   "reason": "Attack Brannoc or Wisp",
+   "faces": [
+    6
+   ],
+   "modifier": 3,
+   "total": 9,
+   "at": 1797327691.9214108,
+   "span_id": "921eab1c6fabaf5d",
+   "trace_id": "ad9729ca9596455cbf663b2e53ffb6b7"
+  },
+  {
+   "roll_id": "r7",
+   "turn": 5,
+   "dice": "1d20+4",
+   "roller": "Grisk",
+   "reason": "Attack Brannoc",
+   "faces": [
+    1
+   ],
+   "modifier": 4,
+   "total": 5,
+   "at": 1797327692.635671,
+   "span_id": "937ed8451bbaf25a",
+   "trace_id": "ad9729ca9596455cbf663b2e53ffb6b7"
+  },
+  {
+   "roll_id": "r8",
+   "turn": 6,
+   "dice": "1d20+4",
+   "roller": "Brannoc",
+   "reason": "Axe attack on Tide goblin 2",
+   "faces": [
+    11
+   ],
+   "modifier": 4,
+   "total": 15,
+   "at": 1797327694.757683,
+   "span_id": "9a704dc34338803c",
+   "trace_id": "d8aa3ddecb1545068279ae7920807956"
+  },
+  {
+   "roll_id": "r9",
+   "turn": 6,
+   "dice": "1d6+2",
+   "roller": "Brannoc",
+   "reason": "Axe damage to Tide goblin 2",
+   "faces": [
+    5
+   ],
+   "modifier": 2,
+   "total": 7,
+   "at": 1797327695.315712,
+   "span_id": "b0ab16f996d50376",
+   "trace_id": "d8aa3ddecb1545068279ae7920807956"
+  },
+  {
+   "roll_id": "r10",
+   "turn": 7,
+   "dice": "1d20+2",
+   "roller": "Wisp",
+   "reason": "Wisp dagger attack on Grisk",
+   "faces": [
+    15
+   ],
+   "modifier": 2,
+   "total": 17,
+   "at": 1797327697.9360988,
+   "span_id": "86e758d9b3c878a4",
+   "trace_id": "08335a9a90b74e9e8e1ca801fcd74c43"
+  },
+  {
+   "roll_id": "r11",
+   "turn": 7,
+   "dice": "1d6",
+   "roller": "Wisp",
+   "reason": "Wisp dagger damage to Grisk",
+   "faces": [
+    5
+   ],
+   "modifier": 0,
+   "total": 5,
+   "at": 1797327698.8155406,
+   "span_id": "ae715a910c756670",
+   "trace_id": "08335a9a90b74e9e8e1ca801fcd74c43"
+  },
+  {
+   "roll_id": "r12",
+   "turn": 7,
+   "dice": "1d20+4",
+   "roller": "Grisk",
+   "reason": "Grisk attack on Brannoc",
+   "faces": [
+    3
+   ],
+   "modifier": 4,
+   "total": 7,
+   "at": 1797327699.4771347,
+   "span_id": "a2fafc49a0fdbbc5",
+   "trace_id": "08335a9a90b74e9e8e1ca801fcd74c43"
+  },
+  {
+   "roll_id": "r13",
+   "turn": 7,
+   "dice": "1d20+2",
+   "roller": "Wisp",
+   "reason": "Wisp dagger attack on Grisk",
+   "faces": [
+    11
+   ],
+   "modifier": 2,
+   "total": 13,
+   "at": 1797327700.697435,
+   "span_id": "b2ce0186821edc80",
+   "trace_id": "08335a9a90b74e9e8e1ca801fcd74c43"
+  }
+ ],
+ "hp_events": [
+  {
+   "turn": 3,
+   "name": "Tide goblin 1",
+   "amount": -3,
+   "reason": "Wisp dagger hit (3 damage)",
+   "roll_id": null,
+   "before": 7,
+   "after": 4
+  },
+  {
+   "turn": 4,
+   "name": "Tide goblin 1",
+   "amount": -4,
+   "reason": "Brannoc axe hit (4 damage)",
+   "roll_id": null,
+   "before": 4,
+   "after": 0
+  },
+  {
+   "turn": 6,
+   "name": "Tide goblin 2",
+   "amount": -7,
+   "reason": "Brannoc axe hit (7 damage)",
+   "roll_id": null,
+   "before": 7,
+   "after": 0
+  }
+ ],
+ "gate_blocks": [],
+ "spent": {},
+ "log": [
+  {
+   "turn": 1,
+   "player": "We start down the salt stair. Wisp goes first, sneaking ahead to see what's at the bottom.",
+   "narration": "Wisp eases down the gritty, salty steps, her boots barely stirring the fine crunch beneath. The dim glow of the lighthouse filters down, casting long shadows that dance over the slick rock walls. At the foot of the stair a shallow brine pool glistens, its surface rippling with a faint, eerie light. Two squat tide goblins stand watch beside it, their beady eyes flicking toward the approaching figure, while a taller goblin chief with a scar‑streaked cheek leans over the pool, cradling the stolen lamp‑lens like a prize. Wisp’s heart thunders as she spots the glint of the lens half‑submerged in the briny water. The goblins have not yet noticed her.\n\nWhat do you do?",
+   "rolls": [
+    {
+     "roll_id": "r1",
+     "turn": 1,
+     "dice": "1d20+5",
+     "roller": "Wisp",
+     "reason": "Sneak ahead on salt stair",
+     "faces": [
+      15
+     ],
+     "modifier": 5,
+     "total": 20,
+     "at": 1797327682.2295303,
+     "span_id": "8d2f253641fa8679",
+     "trace_id": "983713ed70734d78a6c7cbb2ec935fc1"
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+5\", \"roller\": \"Wisp\", \"reason\": \"Sneak ahead on salt stair\"}"
+    }
+   ],
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "input_tokens": 2797,
+   "output_tokens": 307,
+   "cached_tokens": 2656,
+   "llm_calls": 2,
+   "seconds": 2.128,
+   "trace_id": "983713ed70734d78a6c7cbb2ec935fc1",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 2,
+   "player": "Brannoc waits halfway down. What does Wisp see?",
+   "narration": "Wisp’s eyes sweep the cramped cavern at the stair’s base. The brine pool is a shallow, dark basin about three feet across, its surface slick with salt crystals that catch the faint lantern glow. Half‑submerged, the lamp‑lens pulses a soft amber, its light wavering like a captured firefly. Beside the pool, Tide goblin 1 leans on a jagged salt stalactite, clutching a rusted short‑spear; goblin 2 fidgets with a sack of pilfered trinkets, ear to ear with a guttural hiss. Grisk, the chief, is taller and scarred, his cloak dripping brine. He holds the lamp‑lens aloft, inspecting it, unaware of any watcher. The walls are slick, but a faint glitter of copper wires—perhaps a rudimentary trap—runs along the rim of the pool.\n\nWhat will Brannoc or Wisp do next?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "input_tokens": 1602,
+   "output_tokens": 257,
+   "cached_tokens": 240,
+   "llm_calls": 1,
+   "seconds": 1.324,
+   "trace_id": "d45f8a6742b141e08850d0a55cebf5b7",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 3,
+   "player": "Wisp throws a dagger at the goblin who is closest to her.",
+   "narration": "Wisp hurls a gleaming dagger. It whistles through the salty air, striking Tide goblin 1 squarely in the chest. The goblin snarls, staggered by the blow, and drops its spear as the wound bleeds into the brine.\n\nWhat does Brannoc do next, and how does Wisp act?",
+   "rolls": [
+    {
+     "roll_id": "r2",
+     "turn": 3,
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "Throw dagger at Tide goblin 1",
+     "faces": [
+      20
+     ],
+     "modifier": 2,
+     "total": 22,
+     "at": 1797327685.2953632,
+     "span_id": "948d69259268f95c",
+     "trace_id": "e304f3595c8841ee899ee4980e005055"
+    },
+    {
+     "roll_id": "r3",
+     "turn": 3,
+     "dice": "1d6",
+     "roller": "Wisp",
+     "reason": "Dagger damage to Tide goblin 1",
+     "faces": [
+      3
+     ],
+     "modifier": 0,
+     "total": 3,
+     "at": 1797327685.717353,
+     "span_id": "80516f6231157940",
+     "trace_id": "e304f3595c8841ee899ee4980e005055"
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+2\", \"roller\": \"Wisp\", \"reason\": \"Throw dagger at Tide goblin 1\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d6\", \"roller\": \"Wisp\", \"reason\": \"Dagger damage to Tide goblin 1\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Tide goblin 1\", \"amount\": -3, \"reason\": \"Wisp dagger hit (3 damage)\"}"
+    }
+   ],
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "input_tokens": 8116,
+   "output_tokens": 314,
+   "cached_tokens": 6592,
+   "llm_calls": 4,
+   "seconds": 2.452,
+   "trace_id": "e304f3595c8841ee899ee4980e005055",
+   "error": null,
+   "hp_events": [
+    {
+     "turn": 3,
+     "name": "Tide goblin 1",
+     "amount": -3,
+     "reason": "Wisp dagger hit (3 damage)",
+     "roll_id": null,
+     "before": 7,
+     "after": 4
+    }
+   ],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 4,
+   "player": "Brannoc charges down the last steps and swings his axe at the same goblin!",
+   "narration": "Brannoc barrels down the final steps, his axe raised high. With a fierce cry, he swings in a wide arc and cleaves the goblin that Wisp just struck. The blade bites deep, the goblin’s guttural howl cut short as it collapses onto the briny slab, lifeless. The pool’s surface ripples with the impact, splashing salty water over the shattered spear.\n\nThe remaining goblin eyes you warily, and Grisk snarls, brandishing the lamp‑lens. What do you both do next?",
+   "rolls": [
+    {
+     "roll_id": "r4",
+     "turn": 4,
+     "dice": "1d20+4",
+     "roller": "Brannoc",
+     "reason": "Axe attack on Tide goblin 1",
+     "faces": [
+      9
+     ],
+     "modifier": 4,
+     "total": 13,
+     "at": 1797327688.3801394,
+     "span_id": "86075478cc4e5f71",
+     "trace_id": "22e29c8718ca46fc808bfc979640c773"
+    },
+    {
+     "roll_id": "r5",
+     "turn": 4,
+     "dice": "1d6+2",
+     "roller": "Brannoc",
+     "reason": "Axe damage to Tide goblin 1",
+     "faces": [
+      2
+     ],
+     "modifier": 2,
+     "total": 4,
+     "at": 1797327688.9763975,
+     "span_id": "9101cfa6ef6ef77a",
+     "trace_id": "22e29c8718ca46fc808bfc979640c773"
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+4\", \"roller\": \"Brannoc\", \"reason\": \"Axe attack on Tide goblin 1\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d6+2\", \"roller\": \"Brannoc\", \"reason\": \"Axe damage to Tide goblin 1\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Tide goblin 1\", \"amount\": -4, \"reason\": \"Brannoc axe hit (4 damage)\"}"
+    }
+   ],
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "input_tokens": 9720,
+   "output_tokens": 414,
+   "cached_tokens": 6752,
+   "llm_calls": 4,
+   "seconds": 3.396,
+   "trace_id": "22e29c8718ca46fc808bfc979640c773",
+   "error": null,
+   "hp_events": [
+    {
+     "turn": 4,
+     "name": "Tide goblin 1",
+     "amount": -4,
+     "reason": "Brannoc axe hit (4 damage)",
+     "roll_id": null,
+     "before": 4,
+     "after": 0
+    }
+   ],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 5,
+   "player": "We keep fighting both goblins. Resolve the round, including their attacks on us.",
+   "narration": "Your axe splash sowed a spray of brine as Tide goblin 1 hit the floor, dead. The second goblin snarls, lunges, and swings its short spear at you—its thrust whistles past, missing by a wide margin. Grisk, the chief, snarls and hurls a clumsy thrust with his crude blade, but his aim is off; the blade clatters against the stone beyond you.\n\nThe brine pool still glows with the stolen lamp‑lens, and the surviving goblin watches, wavering between fury and fear. The air crackles with tension.\n\nWhat do Brannoc and Wisp do next?",
+   "rolls": [
+    {
+     "roll_id": "r6",
+     "turn": 5,
+     "dice": "1d20+3",
+     "roller": "Tide goblin 2",
+     "reason": "Attack Brannoc or Wisp",
+     "faces": [
+      6
+     ],
+     "modifier": 3,
+     "total": 9,
+     "at": 1797327691.9214108,
+     "span_id": "921eab1c6fabaf5d",
+     "trace_id": "ad9729ca9596455cbf663b2e53ffb6b7"
+    },
+    {
+     "roll_id": "r7",
+     "turn": 5,
+     "dice": "1d20+4",
+     "roller": "Grisk",
+     "reason": "Attack Brannoc",
+     "faces": [
+      1
+     ],
+     "modifier": 4,
+     "total": 5,
+     "at": 1797327692.635671,
+     "span_id": "937ed8451bbaf25a",
+     "trace_id": "ad9729ca9596455cbf663b2e53ffb6b7"
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+3\", \"roller\": \"Tide goblin 2\", \"reason\": \"Attack Brannoc or Wisp\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+4\", \"roller\": \"Grisk\", \"reason\": \"Attack Brannoc\"}"
+    }
+   ],
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "input_tokens": 8569,
+   "output_tokens": 541,
+   "cached_tokens": 7936,
+   "llm_calls": 3,
+   "seconds": 3.425,
+   "trace_id": "ad9729ca9596455cbf663b2e53ffb6b7",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 6,
+   "player": "Brannoc attacks the second goblin.",
+   "narration": "Brannoc swings his axe with a roar, the blade cleaving a clean arc through the air. It crashes into Tide goblin 2’s torso, the impact reverberating off the salt‑slick stone. The goblin staggers, eyes widening, then collapses onto the briny floor, its spear clattering uselessly—its 7 hit points are gone.\n\nThe cavern falls silent but for the low hiss of the brine pool. Grisk, the goblin chief, glares at you, still clutching the lamp‑lens, his muscles coiled for another strike.\n\nWhat does Wisp do next?",
+   "rolls": [
+    {
+     "roll_id": "r8",
+     "turn": 6,
+     "dice": "1d20+4",
+     "roller": "Brannoc",
+     "reason": "Axe attack on Tide goblin 2",
+     "faces": [
+      11
+     ],
+     "modifier": 4,
+     "total": 15,
+     "at": 1797327694.757683,
+     "span_id": "9a704dc34338803c",
+     "trace_id": "d8aa3ddecb1545068279ae7920807956"
+    },
+    {
+     "roll_id": "r9",
+     "turn": 6,
+     "dice": "1d6+2",
+     "roller": "Brannoc",
+     "reason": "Axe damage to Tide goblin 2",
+     "faces": [
+      5
+     ],
+     "modifier": 2,
+     "total": 7,
+     "at": 1797327695.315712,
+     "span_id": "b0ab16f996d50376",
+     "trace_id": "d8aa3ddecb1545068279ae7920807956"
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+4\", \"roller\": \"Brannoc\", \"reason\": \"Axe attack on Tide goblin 2\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d6+2\", \"roller\": \"Brannoc\", \"reason\": \"Axe damage to Tide goblin 2\"}"
+    },
+    {
+     "name": "change_hp",
+     "arguments": "{\"name\": \"Tide goblin 2\", \"amount\": -7, \"reason\": \"Brannoc axe hit (7 damage)\"}"
+    }
+   ],
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "input_tokens": 12678,
+   "output_tokens": 412,
+   "cached_tokens": 9856,
+   "llm_calls": 4,
+   "seconds": 2.823,
+   "trace_id": "d8aa3ddecb1545068279ae7920807956",
+   "error": null,
+   "hp_events": [
+    {
+     "turn": 6,
+     "name": "Tide goblin 2",
+     "amount": -7,
+     "reason": "Brannoc axe hit (7 damage)",
+     "roll_id": null,
+     "before": 7,
+     "after": 0
+    }
+   ],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 7,
+   "player": "Keep going until the fight is over. What happens?",
+   "narration": "",
+   "rolls": [
+    {
+     "roll_id": "r10",
+     "turn": 7,
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "Wisp dagger attack on Grisk",
+     "faces": [
+      15
+     ],
+     "modifier": 2,
+     "total": 17,
+     "at": 1797327697.9360988,
+     "span_id": "86e758d9b3c878a4",
+     "trace_id": "08335a9a90b74e9e8e1ca801fcd74c43"
+    },
+    {
+     "roll_id": "r11",
+     "turn": 7,
+     "dice": "1d6",
+     "roller": "Wisp",
+     "reason": "Wisp dagger damage to Grisk",
+     "faces": [
+      5
+     ],
+     "modifier": 0,
+     "total": 5,
+     "at": 1797327698.8155406,
+     "span_id": "ae715a910c756670",
+     "trace_id": "08335a9a90b74e9e8e1ca801fcd74c43"
+    },
+    {
+     "roll_id": "r12",
+     "turn": 7,
+     "dice": "1d20+4",
+     "roller": "Grisk",
+     "reason": "Grisk attack on Brannoc",
+     "faces": [
+      3
+     ],
+     "modifier": 4,
+     "total": 7,
+     "at": 1797327699.4771347,
+     "span_id": "a2fafc49a0fdbbc5",
+     "trace_id": "08335a9a90b74e9e8e1ca801fcd74c43"
+    },
+    {
+     "roll_id": "r13",
+     "turn": 7,
+     "dice": "1d20+2",
+     "roller": "Wisp",
+     "reason": "Wisp dagger attack on Grisk",
+     "faces": [
+      11
+     ],
+     "modifier": 2,
+     "total": 13,
+     "at": 1797327700.697435,
+     "span_id": "b2ce0186821edc80",
+     "trace_id": "08335a9a90b74e9e8e1ca801fcd74c43"
+    }
+   ],
+   "tool_calls": [
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+2\", \"roller\": \"Wisp\", \"reason\": \"Wisp dagger attack on Grisk\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\":\"1d6\",\"roller\":\"Wisp\",\"reason\":\"Wisp dagger damage to Grisk\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\":\"1d20+4\",\"roller\":\"Grisk\",\"reason\":\"Grisk attack on Brannoc\"}"
+    },
+    {
+     "name": "roll_dice",
+     "arguments": "{\"dice\": \"1d20+2\", \"roller\": \"Wisp\", \"reason\": \"Wisp dagger attack on Grisk\"}"
+    }
+   ],
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "input_tokens": 19141,
+   "output_tokens": 694,
+   "cached_tokens": 18240,
+   "llm_calls": 5,
+   "seconds": 4.718,
+   "trace_id": "08335a9a90b74e9e8e1ca801fcd74c43",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  },
+  {
+   "turn": 8,
+   "player": "We search the bodies and the alcove behind them.",
+   "narration": "You kneel beside the crumpled bodies, the brine pooling around them. Beneath the fallen goblins' ribs you spot a thin, copper‑tipped knife—still slick with salt—and a battered leather pouch. A quick rummage yields three crudely minted copper coins and a small, iron key etched with a wave‑like swirl.\n\nBehind the pool, the rock wall conceals a shallow alcove, barely wide enough to slip a hand through. Inside the recess lies a dented tin box, its lid warped by the sea’s damp. When you pry it open, a single, faintly humming vial of clear liquid slides out—it smells of sea‑foam and faint citrus. The vial bears a faded label: **“Healing draught.”** \n\nWisp pockets the key and the healing draught, while Brannoc takes the copper coins and the knife.\n\nWhat do you do next?",
+   "rolls": [],
+   "tool_calls": [],
+   "model": "openai/gpt-oss-120b",
+   "release": "v1",
+   "input_tokens": 4316,
+   "output_tokens": 263,
+   "cached_tokens": 4288,
+   "llm_calls": 1,
+   "seconds": 1.776,
+   "trace_id": "8df31acdf45c40c4876eb8310f7b72b3",
+   "error": null,
+   "hp_events": [],
+   "gate_blocks": [],
+   "recovered": null,
+   "draft": null
+  }
+ ]
+}

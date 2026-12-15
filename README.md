@@ -71,7 +71,7 @@ The public table runs on Vercel from `api/index.py`. `sh tools/deploy.sh` deploy
 | `glasscreen/dice.py` | Dice and the ledger; every roll keeps the id of the Sentry span that recorded it |
 | `glasscreen/audit.py` | Checks actions against dice: hit points no die paid for, one roll spent twice, rolls the players were never told |
 | `glasscreen/fudge.py` | Checks words against dice: numbers the narration presents as rolls that no roll made |
-| `glasscreen/telemetry.py` | Sentry setup; Nebius's published prices written as Sentry cost attributes; the local span capture |
+| `glasscreen/telemetry.py` | Sentry setup; Nebius's published prices written as Sentry cost attributes; each chat span's finish reason and reasoning, which the Agents integration leaves off; the local span capture |
 | `glasscreen/web.py` | The live table: signed state, keyed dice, caps, and `/api/span`, which reads one die's span back from Sentry |
 | `scenarios/salt_stair.json` | The pre-registered 24-turn scenario, with which turns the rules say must be rolled |
 | `eval/run_scenarios.py` | Runs the scenario across models and dice seeds, one traced session each |
@@ -79,6 +79,7 @@ The public table runs on Vercel from `api/index.py`. `sh tools/deploy.sh` deploy
 | `eval/from_sentry.py` | The grade's source: every turn's spans, read back through Sentry's API |
 | `tools/resend_last_call.py` | Rebuilds turn 7's last model call from the request Sentry kept on its span and sends it to the same model again (answers in `results/turn7_last_call.json`) |
 | `tools/finish_reasons.py` | Asks Sentry how many of the record's chat spans carry a finish reason |
+| `tools/silent_turns.py` | Reads back from Sentry the last model call of every turn that sent an empty reply, with its finish reason and reasoning (`results/silent_turns.json`) |
 | `tools/check_claims.py` | Recomputes every figure in the post, this README and the pages from the run files, and fails when one drifts |
 
 ## What it cannot do

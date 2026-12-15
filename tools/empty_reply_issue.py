@@ -1,6 +1,7 @@
 """Save the empty-reply warning as Sentry holds it, for the demo run that showed it firing.
 
     .venv/Scripts/python.exe tools/empty_reply_issue.py results/runs/v1/20261213T161807Z
+    .venv/Scripts/python.exe tools/empty_reply_issue.py results/runs/v1/20261215T094121Z devpost/sentry/empty_reply_issue_reasons.json
 
 The warning "The game master sent an empty reply" was added after the record runs, so their issues
 don't have it. This reads the issue from Sentry's API in the run's environment, and its events with
@@ -52,11 +53,12 @@ def main() -> None:
                "trace_id": (e.get("contexts") or {}).get("trace", {}).get("trace_id"),
                "turn": (e.get("contexts") or {}).get("turn"),
                "session": next((t["value"] for t in e.get("tags", []) if t["key"] == "game.session"), None)} for e in r.json()]
+    dest = ROOT / sys.argv[2] if len(sys.argv) > 2 else OUT
     out = {"title": TITLE, "environment": env, "run": run.relative_to(ROOT).as_posix(), "release": summary["release"],
            "models": summary["models"], "seeds": summary["seeds"], "turns_per_session": summary["turns_per_session"],
            "issue": {k: issue.get(k) for k in ("id", "shortId", "level", "count", "firstSeen", "lastSeen")},
            "events": events, "quiet_turns": quiet}
-    OUT.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    dest.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: out[k] for k in ("issue", "events", "quiet_turns")}, indent=1))
 
 

@@ -78,6 +78,12 @@ def read(envs: list[str]) -> None:
                          "sentry_over_nebius": round(sentry / nebius, 4) if sentry and nebius else None})
     if not rows:
         raise SystemExit("Sentry returned no spans; results/sentry_own_prices.json is unchanged")
+    empty = [e for e in envs if not any(r["environment"] == e for r in rows)]
+    if empty:   # search lags ingestion by about ten minutes: a partial read is not the measurement
+        raise SystemExit(f"no spans yet in {empty}; results/sentry_own_prices.json is unchanged")
+    repeated = sorted({r["model"] for r in rows if sum(1 for x in rows if x["model"] == r["model"]) > 1})
+    if repeated:   # one call per model, so a second span means a second play in the same environment
+        raise SystemExit(f"more than one span for {repeated}: play into a fresh environment")
     if any(r["hook"] for r in rows):
         raise SystemExit("a span carries glasscreen.price_source: the hook was on, so this is not Sentry's own price")
     out = {"read_from": "GET /organizations/{org}/events/ (dataset=spans)", "environments": envs,

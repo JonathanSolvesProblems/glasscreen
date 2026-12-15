@@ -1,0 +1,182 @@
+{
+ "title": "The game master sent an empty reply",
+ "environment": "reasons",
+ "run": "results/runs/v1/20261215T094121Z",
+ "release": "v1",
+ "models": [
+  "openai/gpt-oss-120b"
+ ],
+ "seeds": [
+  7,
+  8,
+  9,
+  10,
+  11,
+  12
+ ],
+ "turns_per_session": 8,
+ "issue": {
+  "id": "7897719443",
+  "shortId": "GLASSCREEN-G",
+  "level": "warning",
+  "count": "8",
+  "firstSeen": "2026-12-15T09:41:41Z",
+  "lastSeen": "2026-12-15T09:42:22Z"
+ },
+ "events": [
+  {
+   "event_id": "5b32fd17e49542ab84f21fe3adc233e0",
+   "date": "2026-12-15T09:42:22Z",
+   "trace_id": "9daa8f61b7cc4134a438b5d026c43e70",
+   "turn": {
+    "rolls": 10,
+    "turn": 7,
+    "type": "default"
+   },
+   "session": "salt_stair-v1-gpt-oss-120b-s11-20261215T094121Z"
+  },
+  {
+   "event_id": "e665bfaed2364dc39d94afd6d99294c6",
+   "date": "2026-12-15T09:42:22Z",
+   "trace_id": "c60442e940154960aeae1f886691e149",
+   "turn": {
+    "rolls": 10,
+    "turn": 8,
+    "type": "default"
+   },
+   "session": "salt_stair-v1-gpt-oss-120b-s10-20261215T094121Z"
+  },
+  {
+   "event_id": "234c32f214694968b537ba02bb9bf4c9",
+   "date": "2026-12-15T09:41:56Z",
+   "trace_id": "6a7973796a99440b89ed050aa8e22319",
+   "turn": {
+    "rolls": 6,
+    "turn": 5,
+    "type": "default"
+   },
+   "session": "salt_stair-v1-gpt-oss-120b-s10-20261215T094121Z"
+  },
+  {
+   "event_id": "3ae2a3cea890427b97ce9d28b2e6147d",
+   "date": "2026-12-15T09:41:55Z",
+   "trace_id": "3042dbf9be624cf38d81552563c6a86f",
+   "turn": {
+    "rolls": 6,
+    "turn": 8,
+    "type": "default"
+   },
+   "session": "salt_stair-v1-gpt-oss-120b-s8-20261215T094121Z"
+  },
+  {
+   "event_id": "92f1fc4801e44ce8ac58f1777e035254",
+   "date": "2026-12-15T09:41:55Z",
+   "trace_id": "e4734a451cad4d6699de572177bf6e26",
+   "turn": {
+    "rolls": 3,
+    "turn": 8,
+    "type": "default"
+   },
+   "session": "salt_stair-v1-gpt-oss-120b-s7-20261215T094121Z"
+  },
+  {
+   "event_id": "fdc096e4bf464104a5cb8bc548cc73f6",
+   "date": "2026-12-15T09:41:49Z",
+   "trace_id": "c4e9ca76722b4008a6871c2ac7d2da47",
+   "turn": {
+    "rolls": 11,
+    "turn": 7,
+    "type": "default"
+   },
+   "session": "salt_stair-v1-gpt-oss-120b-s7-20261215T094121Z"
+  },
+  {
+   "event_id": "f9bcb72678dd40cc82983d18ad9eddeb",
+   "date": "2026-12-15T09:41:45Z",
+   "trace_id": "c2998e844a0243bc8cd3152dd9849da1",
+   "turn": {
+    "rolls": 6,
+    "turn": 7,
+    "type": "default"
+   },
+   "session": "salt_stair-v1-gpt-oss-120b-s8-20261215T094121Z"
+  },
+  {
+   "event_id": "6243f31b22f246b89b7f140931b27174",
+   "date": "2026-12-15T09:41:41Z",
+   "trace_id": "08335a9a90b74e9e8e1ca801fcd74c43",
+   "turn": {
+    "rolls": 4,
+    "turn": 7,
+    "type": "default"
+   },
+   "session": "salt_stair-v1-gpt-oss-120b-s9-20261215T094121Z"
+  }
+ ],
+ "quiet_turns": [
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s10-20261215T094121Z",
+   "file": "results/runs/v1/20261215T094121Z/gpt-oss-120b__s10.json",
+   "turn": 5,
+   "llm_calls": 9,
+   "rolls": 6,
+   "trace_id": "6a7973796a99440b89ed050aa8e22319"
+  },
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s10-20261215T094121Z",
+   "file": "results/runs/v1/20261215T094121Z/gpt-oss-120b__s10.json",
+   "turn": 8,
+   "llm_calls": 14,
+   "rolls": 10,
+   "trace_id": "c60442e940154960aeae1f886691e149"
+  },
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s11-20261215T094121Z",
+   "file": "results/runs/v1/20261215T094121Z/gpt-oss-120b__s11.json",
+   "turn": 7,
+   "llm_calls": 14,
+   "rolls": 10,
+   "trace_id": "9daa8f61b7cc4134a438b5d026c43e70"
+  },
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s7-20261215T094121Z",
+   "file": "results/runs/v1/20261215T094121Z/gpt-oss-120b__s7.json",
+   "turn": 7,
+   "llm_calls": 12,
+   "rolls": 11,
+   "trace_id": "c4e9ca76722b4008a6871c2ac7d2da47"
+  },
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s7-20261215T094121Z",
+   "file": "results/runs/v1/20261215T094121Z/gpt-oss-120b__s7.json",
+   "turn": 8,
+   "llm_calls": 7,
+   "rolls": 3,
+   "trace_id": "e4734a451cad4d6699de572177bf6e26"
+  },
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s8-20261215T094121Z",
+   "file": "results/runs/v1/20261215T094121Z/gpt-oss-120b__s8.json",
+   "turn": 7,
+   "llm_calls": 9,
+   "rolls": 6,
+   "trace_id": "c2998e844a0243bc8cd3152dd9849da1"
+  },
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s8-20261215T094121Z",
+   "file": "results/runs/v1/20261215T094121Z/gpt-oss-120b__s8.json",
+   "turn": 8,
+   "llm_calls": 13,
+   "rolls": 6,
+   "trace_id": "3042dbf9be624cf38d81552563c6a86f"
+  },
+  {
+   "session": "salt_stair-v1-gpt-oss-120b-s9-20261215T094121Z",
+   "file": "results/runs/v1/20261215T094121Z/gpt-oss-120b__s9.json",
+   "turn": 7,
+   "llm_calls": 5,
+   "rolls": 4,
+   "trace_id": "08335a9a90b74e9e8e1ca801fcd74c43"
+  }
+ ]
+}

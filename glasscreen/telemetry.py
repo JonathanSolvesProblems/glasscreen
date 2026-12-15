@@ -102,6 +102,46 @@ def sample(ctx: dict) -> float:
     return 1.0 if parent is None else float(parent)
 
 
+REASONING_CHARS = 4000   # enough for every reasoning gpt-oss sent in the 50 resends; the length is kept whole
+
+
+def record_completion(response) -> None:
+    """Write what Sentry's OpenAI Agents integration leaves off a chat span, from Nebius's answer.
+
+    sentry-sdk 3.0.2 sets no finish reason on a `gen_ai.chat` span and keeps message and tool call
+    items only, so gpt-oss's reasoning (Nebius's `reasoning` field) never reaches Sentry. Called inside
+    the integration's chat span, after the call returns, so the current span is that chat span.
+    """
+    span = sentry_sdk.get_current_span()
+    choices = getattr(response, "choices", None) or []
+    if span is None or not choices:
+        return
+    span.set_attribute("gen_ai.response.finish_reasons", json.dumps([c.finish_reason for c in choices]))
+    extra = choices[0].message.model_extra or {}
+    field = "reasoning" if "reasoning" in extra else "reasoning_content" if "reasoning_content" in extra else ""
+    text = (extra.get(field) or "") if field else ""
+    span.set_attribute("game.reasoning", text[:REASONING_CHARS])
+    span.set_attribute("game.reasoning_chars", len(text))
+    span.set_attribute("game.reasoning_field", field or "none")
+
+
+def traced_client(client):
+    """The Nebius client, with every chat completion passed through record_completion."""
+    completions = client.chat.completions
+    create = completions.create
+
+    async def create_and_record(*args, **kwargs):
+        response = await create(*args, **kwargs)
+        try:
+            record_completion(response)
+        except Exception:   # telemetry never ends a turn
+            pass
+        return response
+
+    completions.create = create_and_record
+    return client
+
+
 def init_sentry(release: str, environment: str = "dev") -> str | None:
     """Start Sentry. Returns "sentry" (SENTRY_DSN set), "local" (GLASSCREEN_SPAN_DUMP set) or None."""
     dsn = os.environ.get("SENTRY_DSN")

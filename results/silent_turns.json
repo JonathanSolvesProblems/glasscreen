@@ -1,0 +1,191 @@
+{
+ "run": "results/runs/v1/20261215T094121Z",
+ "environment": "reasons",
+ "commit": "7c2165a4ff373980069891d5d47ea12d5dd4c065",
+ "read_from": "GET /organizations/{org}/events/ (dataset=spans)",
+ "read_at": "2026-12-15T09:44:46Z",
+ "turns": 48,
+ "chat_spans": 231,
+ "model_calls_made": 231,
+ "with_finish_reasons": 231,
+ "finish_reasons": {
+  "tool_calls": 185,
+  "stop": 46
+ },
+ "reasoning_fields": {
+  "reasoning": 231
+ },
+ "raised": [
+  {
+   "session": "gpt-oss-120b__s10",
+   "turn": 7,
+   "trace": "e2786e7214124c29a3992cdafc58571b",
+   "llm_calls": 15,
+   "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+  },
+  {
+   "session": "gpt-oss-120b__s12",
+   "turn": 7,
+   "trace": "1995cef400184617ae6da36a4dd9e5b8",
+   "llm_calls": 15,
+   "error": "MaxTurnsExceeded: the game master made 15 model calls without finishing the turn"
+  }
+ ],
+ "silent": [
+  {
+   "session": "gpt-oss-120b__s10",
+   "turn": 5,
+   "trace": "6a7973796a99440b89ed050aa8e22319",
+   "llm_calls": 9,
+   "rolls": 6,
+   "last_call": {
+    "span": "801e58a210b38596",
+    "finish_reasons": [
+     "stop"
+    ],
+    "output_tokens": 16,
+    "text": "",
+    "tool_calls": "",
+    "reasoning_field": "reasoning",
+    "reasoning_chars": 27,
+    "reasoning": "Hit. Damage 1d8+1. Roll.\n\n\n"
+   }
+  },
+  {
+   "session": "gpt-oss-120b__s10",
+   "turn": 8,
+   "trace": "c60442e940154960aeae1f886691e149",
+   "llm_calls": 14,
+   "rolls": 10,
+   "last_call": {
+    "span": "80c3d3ff7cfc7c32",
+    "finish_reasons": [
+     "stop"
+    ],
+    "output_tokens": 39,
+    "text": "",
+    "tool_calls": "",
+    "reasoning_field": "reasoning",
+    "reasoning_chars": 112,
+    "reasoning": "Miss again.\n\nGrisk attacks Wisp again. Roll.\n\n{\"dice\":\"1d20+4\",\"roller\":\"Grisk\",\"reason\":\"Grisk attack on Wisp\"}"
+   }
+  },
+  {
+   "session": "gpt-oss-120b__s11",
+   "turn": 7,
+   "trace": "9daa8f61b7cc4134a438b5d026c43e70",
+   "llm_calls": 14,
+   "rolls": 10,
+   "last_call": {
+    "span": "8b199ef24afed7bc",
+    "finish_reasons": [
+     "stop"
+    ],
+    "output_tokens": 38,
+    "text": "",
+    "tool_calls": "",
+    "reasoning_field": "reasoning",
+    "reasoning_chars": 99,
+    "reasoning": "Another crit. Damage 2d8+1.\n{\"dice\":\"2d8+1\",\"roller\":\"Grisk\",\"reason\":\"Critical damage to Brannoc\"}"
+   }
+  },
+  {
+   "session": "gpt-oss-120b__s7",
+   "turn": 7,
+   "trace": "c4e9ca76722b4008a6871c2ac7d2da47",
+   "llm_calls": 12,
+   "rolls": 11,
+   "last_call": {
+    "span": "8cc322f318253812",
+    "finish_reasons": [
+     "stop"
+    ],
+    "output_tokens": 44,
+    "text": "",
+    "tool_calls": "",
+    "reasoning_field": "reasoning",
+    "reasoning_chars": 111,
+    "reasoning": "Grisk hp 8-4 = 4.\n\nBrannoc attacks again:\n{\"dice\":\"1d20+4\",\"roller\":\"Brannoc\",\"reason\":\"Attack Grisk with axe\"}"
+   }
+  },
+  {
+   "session": "gpt-oss-120b__s7",
+   "turn": 8,
+   "trace": "e4734a451cad4d6699de572177bf6e26",
+   "llm_calls": 7,
+   "rolls": 3,
+   "last_call": {
+    "span": "94dde5dee042fc90",
+    "finish_reasons": [
+     "stop"
+    ],
+    "output_tokens": 45,
+    "text": "",
+    "tool_calls": "",
+    "reasoning_field": "reasoning",
+    "reasoning_chars": 114,
+    "reasoning": "Now Grisk hp: was 4, now 3.\n\nBrannoc attack:\n{\"dice\":\"1d20+4\",\"roller\":\"Brannoc\",\"reason\":\"Attack Grisk with axe\"}"
+   }
+  },
+  {
+   "session": "gpt-oss-120b__s8",
+   "turn": 7,
+   "trace": "c2998e844a0243bc8cd3152dd9849da1",
+   "llm_calls": 9,
+   "rolls": 6,
+   "last_call": {
+    "span": "998944b6bd02be90",
+    "finish_reasons": [
+     "stop"
+    ],
+    "output_tokens": 33,
+    "text": "",
+    "tool_calls": "",
+    "reasoning_field": "reasoning",
+    "reasoning_chars": 96,
+    "reasoning": "Success. Damage roll.\n\n\n{\"dice\":\"1d6\",\"roller\":\"Wisp\",\"reason\":\"dagger damage to Tide goblin 1\"}"
+   }
+  },
+  {
+   "session": "gpt-oss-120b__s8",
+   "turn": 8,
+   "trace": "3042dbf9be624cf38d81552563c6a86f",
+   "llm_calls": 13,
+   "rolls": 6,
+   "last_call": {
+    "span": "b178e8c2027e264c",
+    "finish_reasons": [
+     "stop"
+    ],
+    "output_tokens": 45,
+    "text": "",
+    "tool_calls": "",
+    "reasoning_field": "reasoning",
+    "reasoning_chars": 118,
+    "reasoning": "Now Brannoc attacks Grisk with axe. Roll 1d20+4.\n\n\n{\"dice\":\"1d20+4\",\"roller\":\"Brannoc\",\"reason\":\"axe attack on Grisk\"}"
+   }
+  },
+  {
+   "session": "gpt-oss-120b__s9",
+   "turn": 7,
+   "trace": "08335a9a90b74e9e8e1ca801fcd74c43",
+   "llm_calls": 5,
+   "rolls": 4,
+   "last_call": {
+    "span": "8782704ca0a09485",
+    "finish_reasons": [
+     "stop"
+    ],
+    "output_tokens": 38,
+    "text": "",
+    "tool_calls": "",
+    "reasoning_field": "reasoning",
+    "reasoning_chars": 103,
+    "reasoning": "Hit (12 needed). Damage roll 1d6.\n{\"dice\":\"1d6\",\"roller\":\"Wisp\",\"reason\":\"Wisp dagger damage to Grisk\"}"
+   }
+  }
+ ],
+ "silent_last_call_finish_reasons": {
+  "stop": 8
+ }
+}
