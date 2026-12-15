@@ -1,0 +1,9 @@
+{
+ "read_from": "GET /organizations/{org}/issues/?query=give_item",
+ "shortId": "GLASSCREEN-A",
+ "title": "ModelBehaviorError: Tool give_item not found in agent Game Master",
+ "count": "1",
+ "firstSeen": "2026-12-10T15:48:50Z",
+ "lastSeen": "2026-12-10T15:48:50Z",
+ "level": "error"
+}
