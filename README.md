@@ -8,6 +8,10 @@ Built for the DEV Sentry Agent Tracing Challenge (December 2026).
 
 Play it, no account: [glasscreen.jonathansolvesproblems.com](https://glasscreen.jonathansolvesproblems.com). The recorded silent turn is at [/replay.html](https://glasscreen.jonathansolvesproblems.com/replay.html), the same turn played by release v2 at [/replay.html#v2](https://glasscreen.jonathansolvesproblems.com/replay.html#v2), and a release v2 turn the scribe told in full, 11 dice after the game master ran out of calls, at [/replay.html#told](https://glasscreen.jonathansolvesproblems.com/replay.html#told).
 
+Watch it: the 90-second demo on [YouTube](https://www.youtube.com/watch?v=2SkXuvW4XO8), and a 45-second [Short](https://www.youtube.com/shorts/3Cgtfpf2D1M).
+
+[![The demo video: 13 dice rolled, player saw none](https://i.ytimg.com/vi/2SkXuvW4XO8/maxresdefault.jpg)](https://www.youtube.com/watch?v=2SkXuvW4XO8)
+
 ## How to run it
 
 Python 3.12 and [uv](https://docs.astral.sh/uv/). The tests, the claims check and the replay need no key. A
