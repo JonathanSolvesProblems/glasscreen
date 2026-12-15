@@ -9,7 +9,7 @@ Mode: greenfield. Surface: the live table (play), the behind-the-screen ledger, 
 - The one screen: the turn landing. The player acts, the narration arrives, and the dice that paid for it are on the table with their receipts (span id, trace id). Second screen: the same turn from behind the screen (the ledger), and the v1 replay where the player saw nothing and the trace shows 12 dice.
 - Constraints: static files in public/ served by FastAPI; no build step; fast on a laptop; one click, no account; limits stated in the product. Narration is model text of variable length (one to six paragraphs).
 - Locked inputs: none from a brand. Sentry's own purple is not ours to use.
-- Audience temperature: developers and Sentry staff. Reward distinctiveness, but it must read as a tool that tells the truth, not a costume.
+- Audience: developers opening it cold. It must read as a tool that tells the truth, not a costume.
 - Tools: local ComfyUI (FLUX.2 klein, Z-Image Turbo) on the RTX 5060.
 
 ## Family
