@@ -302,14 +302,11 @@ CLAIMS += [
     Claim(POST, r"rolled (\w+) dice for \w+ creatures", "public/replay.json", replay_rolls),
     Claim(POST, r"rolled \w+ dice for (\w+) creatures", "public/replay.json", replay_rollers),
     Claim(POST, r"for \w+ creatures and made (\d+) model calls", "public/replay.json", lambda: replay_turn()["llm_calls"]),
-    Claim(POST, r"Sentry kept (\d+) `gen_ai\.chat` spans", TRACED["v1"], lambda: record_turn(*T7)["chat_spans"]),
-    Claim(POST, r"a `roll_dice` span for each of the (\d+) dice", TRACED["v1"], lambda: record_turn(*T7)["rolls"]),
     Claim(POST, r"both releases, (\d+) turns in all", EXPECTED, lambda: traced("v1")["turns"] + traced("v2")["turns"]),
     Claim(POST, r"(\d+) of the 10 held", EXPECTED, lambda: load(EXPECTED)["passed"]),
     Claim(POST, r"(\w+) of the ten outcomes I wrote down before the first game held", EXPECTED, lambda: load(EXPECTED)["passed"]),
     Claim(POST, r"[Rr]elease v2 rolled (\d+), all from DeepSeek", TRACED["v2"], lambda: traced("v2")["ghost_rolls"]),
     Claim(POST, r"[Rr]elease v2 rolled (\d+), all from DeepSeek", TRACED["v2"], lambda: by_model("v2", "DeepSeek-V4.1-Flash-1017", "ghost_rolls")),
-    Claim(POST, r"Turn 7 as Sentry holds it: (\w+) model calls", TRACED["v1"], lambda: record_turn(*T7)["chat_spans"]),
     Claim(POST, r"Two of the (\d+) misses are v1", EXPECTED, lambda: load(EXPECTED)["missed"]),
     Claim(POST, r"v1's (\d+) silent dice", TRACED["v1"], lambda: traced("v1")["ghost_rolls"]),
     Claim(POST, r"silent dice, in (\d+) of its \d+ games", TRACED["v1"], lambda: traced("v1")["sessions_with_ghosts"]),
@@ -331,7 +328,7 @@ CLAIMS += [
     Claim(POST, r"1d8\+1, got (\d+)", REFUSAL[0], lambda: refusal("rolled")),
     Claim(POST, r"Wisp went from (\d+) to \d+\.", REFUSAL[0], lambda: refusal("before")),
     Claim(POST, r"Wisp went from \d+ to (\d+)\.", REFUSAL[0], lambda: refusal("after")),
-    Claim(POST, r"\| v1: (\d+) turns that told the player nothing, with \d+ dice", SPONSOR_OFF, lambda: sponsor_off("v1", "ghost", "turns")),
+    Claim(POST, r"\| v1: (\d+) turns that rolled dice and told the player nothing, with \d+ dice", SPONSOR_OFF, lambda: sponsor_off("v1", "ghost", "turns")),
     Claim(POST, r"told the player nothing, with (\d+) dice rolled", SPONSOR_OFF, lambda: sponsor_off("v1", "ghost", "rolls")),
     Claim(POST, r"dice rolled and (\d+) hit points moved in them", SPONSOR_OFF, lambda: sponsor_off("v1", "ghost", "hp_moved")),
     Claim(POST, r"moved in them \| (\d+) empty replies", SPONSOR_OFF, lambda: sponsor_off("v1", "ghost", "transcript_empty")),
@@ -446,8 +443,8 @@ CLAIMS += [
     Claim(POST, r"release v2's (\d+) turns show who finished each one", TRACED["v2"], lambda: traced("v2")["turns"]),
     Claim(POST, r"(\d+) went out as the game master wrote them", EXPLORE, lambda: explore("v2", "no")),
     Claim(POST, r"and (\d+) raised before the attribute was set", EXPLORE, lambda: explore("v2", None)),
-    Claim(POST, r"no recovery: (\d+) turns as the game master wrote them", EXPLORE, lambda: explore("v1", "no")),
-    Claim(POST, r"as the game master wrote them, and (\d+) that raised", EXPLORE, lambda: explore("v1", None)),
+    Claim(POST, r"no recovery: (\d+) turns carry \"no\"", EXPLORE, lambda: explore("v1", "no")),
+    Claim(POST, r"the turns that sent no reply among them, and (\d+) raised before the attribute was set", EXPLORE, lambda: explore("v1", None)),
     Claim(POST, r"and (\d+) raised before the attribute was set", "graded_from_sentry.json traces_only_in_sentry",
           lambda: len(load(f"results/runs/{TRACED['v2']}/graded_from_sentry.json")["traces_only_in_sentry"])),
     Claim(POST, r"besides the table's (\d+) refusals", TRACED["v2"], lambda: traced("v2")["gate_blocks"]),
@@ -939,6 +936,22 @@ def no_reply(release: str) -> list[dict]:
     return out
 
 
+def v1_kind(t: dict) -> str:
+    """Why a v1 turn sent no reply, from the error the runner saved."""
+    e = t.get("error") or ""
+    if not e:
+        return "silent"
+    if e.startswith("MaxTurnsExceeded"):
+        return "cap"
+    if "finish_reason='length'" in e:
+        return "length"
+    if e.startswith("ModelBehaviorError") and "not found in agent" in e:
+        return "tool"
+    if "529" in e:
+        return "529"
+    return "other"
+
+
 def v2_unrecovered() -> list[dict]:
     return [t for t in no_reply("v2") if not t.get("recovered")]
 
@@ -946,17 +959,28 @@ def v2_unrecovered() -> list[dict]:
 PROVIDER_ERRORS = ("APITimeoutError", "InternalServerError", "APIConnectionError", "RateLimitError")
 
 CLAIMS += [
-    Claim(POST, r"played (six) more games of the same release", SILENT, lambda: len(silent_summary()["sessions"])),
-    Claim(POST, r"played six more games of the same (release)", SILENT, lambda: "release" if silent_summary()["release"] == "v1" else silent_summary()["release"]),
-    Claim(POST, r"(\d+) of their \d+ turns went silent", SILENT, lambda: len(silent())),
-    Claim(POST, r"\d+ of their (\d+) turns went silent", SILENT, lambda: load(SILENT)["turns"]),
+    Claim(POST, r"played the game's first (\d+) turns six more times", SILENT, lambda: silent_summary()["turns_per_session"]),
+    Claim(POST, r"turns (six) more times with the same model and settings", SILENT,
+          lambda: len(silent_summary()["sessions"]) if silent_summary()["release"] == "v1" and silent_summary()["models"] == ["openai/gpt-oss-120b"] else "another release or model"),
+    Claim(POST, r"with the same model and settings, (\d+) turns in all", SILENT, lambda: load(SILENT)["turns"]),
+    Claim(POST, r"(\d+) of them went silent the same way", SILENT, lambda: len(silent())),
     Claim(POST, r"last call ended with finish reason `(stop)`", SILENT,
           lambda: "stop" if load(SILENT)["silent_last_call_finish_reasons"] == {"stop": len(silent())} else load(SILENT)["silent_last_call_finish_reasons"]),
     Claim(POST, r"In (\d+) of the \d+, gpt-oss-120b wrote the `roll_dice` arguments", SILENT, wrote_roll_in_reasoning),
     Claim(POST, r"In \d+ of the (\d+), gpt-oss-120b wrote", SILENT, lambda: len(silent())),
     Claim(POST, r"in its reasoning, like `(\{[^`]+\})`", SILENT,
           example_roll),
-    Claim(POST, r"In (\d+) of release v1's \d+ turns the game master stopped without replying", TRACED["v1"], lambda: len(no_reply("v1"))),
+    Claim(POST, r"In (\d+) of release v1's \d+ turns the player got no reply", TRACED["v1"], lambda: len(no_reply("v1"))),
+    Claim(POST, r"(\d+) were turn 7's kind, a silent turn", TRACED["v1"], lambda: sum(1 for t in no_reply("v1") if not t.get("error"))),
+    Claim(POST, r"(\d+) raised inside the Agents SDK", TRACED["v1"], lambda: sum(1 for t in no_reply("v1") if v1_kind(t) in ("length", "cap", "tool"))),
+    Claim(POST, r"\((\d+) empty replies cut off at the token limit", TRACED["v1"], lambda: sum(1 for t in no_reply("v1") if v1_kind(t) == "length")),
+    Claim(POST, r"cut off at the token limit, (\d+) at the 15-call cap", TRACED["v1"], lambda: sum(1 for t in no_reply("v1") if v1_kind(t) == "cap")),
+    Claim(POST, r"at the 15-call cap, (\d+) bad tool name\)", TRACED["v1"], lambda: sum(1 for t in no_reply("v1") if v1_kind(t) == "tool")),
+    Claim(POST, r"bad tool name\) and (\d+) was a Nebius 529", TRACED["v1"], lambda: sum(1 for t in no_reply("v1") if v1_kind(t) == "529")),
+    Claim(POST, r"(\d+) of the 16 had already rolled dice", TRACED["v1"], lambda: sum(1 for t in no_reply("v1") if t["rolls"])),
+    Claim(POST, r"had already rolled dice, (\d+) in all", TRACED["v1"], lambda: sum(len(t["rolls"]) for t in no_reply("v1"))),
+    Claim(POST, r"had already rolled dice, (\d+) in all", TRACED["v1"], lambda: traced("v1")["ghost_rolls"]),
+    Claim(POST, r"The game refused (\d+) attempts to pay with the wrong roll", TRACED["v2"], lambda: len(refusals("v2"))),
     Claim(POST, r"In \d+ of release v1's (\d+) turns", TRACED["v1"], lambda: traced("v1")["turns"]),
     Claim(POST, r"v2's game master stopped without replying in (\d+) turns", TRACED["v2"], lambda: len(no_reply("v2"))),
     Claim(POST, r"the player still got a reply in (\d+)\.", TRACED["v2"], lambda: sum(1 for t in no_reply("v2") if t.get("recovered"))),
@@ -978,6 +1002,7 @@ CLAIMS += [
     Claim(POST, r"and openai-agents ([\d.]+)\.", "requirements.txt",
           lambda: re.search(r"^openai-agents==([\d.]+)", (ROOT / "requirements.txt").read_text(encoding="utf-8"), re.M).group(1)),
     Claim(POST, r"All (\d+) chat spans of the six games since have both", SILENT, all_both),
+    Claim(POST, r"(\d+) spans, [\d.]+ seconds, Issues 0\.\*", V1_T7_WATERFALL, lambda: len(load(V1_T7_WATERFALL)["spans"])),
     Claim(POST, r"Sentry opened (GLASSCREEN-\w+)\.", "devpost/sentry/issue_give_item.json",
           lambda: load("devpost/sentry/issue_give_item.json")["shortId"] if "give_item" in load("devpost/sentry/issue_give_item.json")["title"] else "another issue"),
     Claim(POST, r"(once) a model called `give_item`", "devpost/sentry/issue_give_item.json",
