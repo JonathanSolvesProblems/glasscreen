@@ -1,6 +1,7 @@
 """Write the post as DEV takes it: every repo-relative image and the cover as an absolute URL.
 
     py tools/dev_post.py
+    py tools/dev_post.py --video <youtube id>   # once the demo is uploaded: DEV's embed replaces "Video: PENDING"
 
 devpost/post.md keeps repo paths, so the claims check and a local preview read the files
 themselves. DEV can only show an image it can fetch, so this writes devpost/dev-post.md with each
@@ -28,6 +29,15 @@ def main() -> int:
     sha = git("rev-parse", "origin/main")
     base = f"https://raw.githubusercontent.com/{REPO}/{sha}/"
     text = SRC.read_text(encoding="utf-8")
+    if "--video" in sys.argv:
+        vid = sys.argv[sys.argv.index("--video") + 1]
+        if not re.fullmatch(r"[\w-]{11}", vid):
+            raise SystemExit(f"{vid!r} is not a YouTube video id")
+        if "- Video: PENDING\n" not in text or "## Demo\n\n" not in text:
+            raise SystemExit("post.md has no '- Video: PENDING' line under '## Demo'")
+        text = text.replace("- Video: PENDING\n", "").replace("## Demo\n\n", f"## Demo\n\n{{% embed https://youtu.be/{vid} %}}\n\n", 1)
+    elif "Video: PENDING" in text:
+        print("note: the post still says 'Video: PENDING'; pass --video <id> once the demo is on YouTube")
     paths: list[str] = []
 
     def absolute(path: str) -> str:
