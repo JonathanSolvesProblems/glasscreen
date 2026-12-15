@@ -65,7 +65,7 @@ On top of that:
 - A `before_send_span` hook writes the cost attributes from Nebius's published prices, cached input at the cached rate, so every cost here is at Nebius's list prices.
 - The grade reads Sentry's copy: `eval/from_sentry.py` pulls every turn's spans through Sentry's API, and my runner's own files are only compared against it.
 
-One fix went into Sentry itself. Checking how Sentry prices a model it doesn't know, I found its Agents traces table showed such a trace as $0.00, as if the calls were free. My fix shows a dash instead, and Sentry merged it on 15 December: [getsentry/sentry#134646](https://github.com/getsentry/sentry/pull/134646).
+One fix went into Sentry itself. Checking how Sentry prices a model it doesn't know, I found its Agents traces table showed such a trace as $0.00, as if the calls were free. My fix shows a dash instead, and Sentry merged it on 15 December: [getsentry/sentry#134646](https://github.com/getsentry/sentry/pull/134646). The finish reason should come from Sentry's integration too, not from my wrapper, so I opened [getsentry/sentry-python#8532](https://github.com/getsentry/sentry-python/issues/8532) with the patch and its test ready.
 
 Grouped by `game.recovered` in Explore, release v2's 360 turns show who finished each one: 312 went out as the game master wrote them, the scribe or the table's ledger finished 44, and 4 raised before the attribute was set. Release v1 has no recovery: 359 turns carry "no", the turns that sent no reply among them, and 1 raised before the attribute was set.
 

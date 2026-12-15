@@ -894,6 +894,7 @@ CLAIMS += [   # turn 7's span tree in the post, counted from the spans the grade
 SILENT = "results/silent_turns.json"
 REASONS_WARN = "devpost/sentry/empty_reply_issue_reasons.json"
 SENTRY_PR = "devpost/sentry/sentry_pr_134646.json"
+SDK_ISSUE = "devpost/sentry/sentry_python_issue_8532.json"
 EXAMPLE_ROLL = '{"dice":"1d20+4","roller":"Brannoc","reason":"Attack Grisk with axe"}'
 
 
@@ -997,6 +998,10 @@ CLAIMS += [
     Claim(POST, r"Sentry merged it on (\d+) December", SENTRY_PR,
           lambda: int(load(SENTRY_PR)["mergedAt"][8:10]) if load(SENTRY_PR)["state"] == "MERGED" else load(SENTRY_PR)["state"]),
     Claim(POST, r"(getsentry/sentry#\d+)\]\(https://github\.com/getsentry/sentry/pull/\d+\)", SENTRY_PR, lambda: f"getsentry/sentry#{load(SENTRY_PR)['number']}"),
+    Claim(POST, r"\[getsentry/sentry-python#(\d+)\]\(https://github\.com/getsentry/sentry-python/issues/\d+\)", SDK_ISSUE,
+          lambda: load(SDK_ISSUE)["number"]),
+    Claim(POST, r"getsentry/sentry-python/issues/(\d+)\) with the patch", SDK_ISSUE,
+          lambda: load(SDK_ISSUE)["number"] if load(SDK_ISSUE)["author"]["login"] == "JonathanSolvesProblems" else "not mine"),
     Claim(POST, r"I use `sentry-sdk` ([\d.]+) and", "requirements.txt",
           lambda: re.search(r"^sentry-sdk==([\d.]+)", (ROOT / "requirements.txt").read_text(encoding="utf-8"), re.M).group(1)),
     Claim(POST, r"and openai-agents ([\d.]+)\.", "requirements.txt",
