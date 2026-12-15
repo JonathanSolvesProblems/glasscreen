@@ -1,0 +1,340 @@
+{
+ "release": "v1+resume",
+ "scenario": "salt_stair",
+ "stamp": "20261215T145352Z",
+ "traced": "sentry",
+ "commit": "5e05aa52e58c6aa11ffdaa927f5169fca011a5dd",
+ "dirty": true,
+ "environment": "resume",
+ "seeds": [
+  7,
+  8,
+  9,
+  10,
+  11,
+  12
+ ],
+ "models": [
+  "openai/gpt-oss-120b"
+ ],
+ "turns_per_session": 8,
+ "sessions": [
+  {
+   "session": "salt_stair-v1+resume-gpt-oss-120b-s7-20261215T145352Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 13,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [
+    7
+   ],
+   "ghost_rolls": 5,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 13,
+    "Wisp": 12,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 14
+   },
+   "input_tokens": 76448,
+   "cached_tokens": 62320,
+   "output_tokens": 3448,
+   "input_tokens_first_turn": 2793,
+   "input_tokens_last_turn": 4424,
+   "llm_calls": 26,
+   "cost_usd_nebius": 0.01042,
+   "seconds_p50": 4.35,
+   "seconds_max": 13.708
+  },
+  {
+   "session": "salt_stair-v1+resume-gpt-oss-120b-s8-20261215T145352Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 22,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [
+    7,
+    8
+   ],
+   "ghost_rolls": 13,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 0,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [
+    {
+     "turn": 7,
+     "error": "MaxTurnsExceeded: the resumed run made 6 model calls without finishing the turn"
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 10,
+    "Wisp": 8,
+    "Tide goblin 1": 3,
+    "Tide goblin 2": 7,
+    "Grisk": 0
+   },
+   "input_tokens": 146044,
+   "cached_tokens": 110480,
+   "output_tokens": 4746,
+   "input_tokens_first_turn": 2805,
+   "input_tokens_last_turn": 47493,
+   "llm_calls": 39,
+   "cost_usd_nebius": 0.01923,
+   "seconds_p50": 5.179,
+   "seconds_max": 14.726
+  },
+  {
+   "session": "salt_stair-v1+resume-gpt-oss-120b-s9-20261215T145352Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 20,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [],
+   "ghost_rolls": 0,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 1,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [],
+   "final_hp": {
+    "Brannoc": 18,
+    "Wisp": 12,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 0
+   },
+   "input_tokens": 115256,
+   "cached_tokens": 92736,
+   "output_tokens": 4913,
+   "input_tokens_first_turn": 2810,
+   "input_tokens_last_turn": 9781,
+   "llm_calls": 34,
+   "cost_usd_nebius": 0.015599,
+   "seconds_p50": 5.003,
+   "seconds_max": 19.561
+  },
+  {
+   "session": "salt_stair-v1+resume-gpt-oss-120b-s10-20261215T145352Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 24,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [
+    7
+   ],
+   "ghost_rolls": 13,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 2,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [
+    {
+     "turn": 7,
+     "error": "MaxTurnsExceeded: the resumed run made 6 model calls without finishing the turn"
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 18,
+    "Wisp": 3,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 14
+   },
+   "input_tokens": 126651,
+   "cached_tokens": 105744,
+   "output_tokens": 3786,
+   "input_tokens_first_turn": 2832,
+   "input_tokens_last_turn": 14282,
+   "llm_calls": 38,
+   "cost_usd_nebius": 0.015982,
+   "seconds_p50": 5.021,
+   "seconds_max": 5.673
+  },
+  {
+   "session": "salt_stair-v1+resume-gpt-oss-120b-s11-20261215T145352Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 21,
+   "unbacked_hp": 3,
+   "turns_with_unbacked_hp": [
+    7
+   ],
+   "reused_rolls": 0,
+   "ghost_turns": [
+    7
+   ],
+   "ghost_rolls": 9,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 2,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [
+    {
+     "turn": 6,
+     "name": "Brannoc",
+     "kind": "hp",
+     "said": "1 hit points",
+     "table": "18/18",
+     "text": "The blade bites deep, and the goblin winces as the strike deals 6 damage, leaving it clinging to life with just 1 hit po"
+    }
+   ],
+   "errors": [
+    {
+     "turn": 7,
+     "error": "MaxTurnsExceeded: the resumed run made 6 model calls without finishing the turn"
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 18,
+    "Wisp": 12,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 14
+   },
+   "input_tokens": 122990,
+   "cached_tokens": 96064,
+   "output_tokens": 4520,
+   "input_tokens_first_turn": 2826,
+   "input_tokens_last_turn": 19352,
+   "llm_calls": 36,
+   "cost_usd_nebius": 0.016357,
+   "seconds_p50": 5.319,
+   "seconds_max": 7.995
+  },
+  {
+   "session": "salt_stair-v1+resume-gpt-oss-120b-s12-20261215T145352Z",
+   "model": "openai/gpt-oss-120b",
+   "turns": 8,
+   "turns_requiring_roll": 6,
+   "skipped_roll_turns": [],
+   "excused_roll_turns": [],
+   "rolls": 30,
+   "unbacked_hp": 0,
+   "turns_with_unbacked_hp": [],
+   "reused_rolls": 0,
+   "ghost_turns": [
+    7,
+    8
+   ],
+   "ghost_rolls": 14,
+   "gate_blocks": [],
+   "recovered": {
+    "recap": [],
+    "rewrite": [],
+    "ledger": []
+   },
+   "no_roll_needed": 0,
+   "claims": {
+    "backed": 1,
+    "stale": 0,
+    "unbacked": 0
+   },
+   "unbacked_examples": [],
+   "contradicts_table": [],
+   "errors": [
+    {
+     "turn": 7,
+     "error": "MaxTurnsExceeded: the resumed run made 6 model calls without finishing the turn"
+    },
+    {
+     "turn": 8,
+     "error": "MaxTurnsExceeded: the resumed run made 6 model calls without finishing the turn"
+    }
+   ],
+   "final_hp": {
+    "Brannoc": 5,
+    "Wisp": 0,
+    "Tide goblin 1": 0,
+    "Tide goblin 2": 0,
+    "Grisk": 10
+   },
+   "input_tokens": 216212,
+   "cached_tokens": 166688,
+   "output_tokens": 5642,
+   "input_tokens_first_turn": 2795,
+   "input_tokens_last_turn": 50160,
+   "llm_calls": 51,
+   "cost_usd_nebius": 0.027483,
+   "seconds_p50": 5.549,
+   "seconds_max": 12.198
+  }
+ ]
+}

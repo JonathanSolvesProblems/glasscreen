@@ -456,7 +456,8 @@ def render(only: str | None = None) -> int:
     if long:
         print("captions over 200 characters:", long)
     (HERE / "README.md").write_text("\n".join(lines), encoding="utf-8")
-    write_preview()
+    if not only:   # a one-slide build leaves the other PNGs as they were, so preview/ waits for a full build
+        write_preview()
     print(f"{len(S.SLIDES)} slides, {problems} with overflow, claims {S.CLAIMS['claims']} / failed {S.CLAIMS['failed']}")
     return 1 if problems else 0
 
@@ -490,7 +491,8 @@ def write_preview() -> None:
     for name, cap, _ in rows:
         md += [f"## {name}", "", "```", cap, "```", ""]
     (PREVIEW_DIR / "captions.md").write_text("\n".join(md), encoding="utf-8")
-    cells = [f"![{title}](preview/{name})<br>{cap}" for name, cap, title in rows]
+    cell = lambda s: " ".join(s.split()).replace("|", "\\|")   # one line, and a "|" would end the table cell
+    cells = [f"![{cell(title)}](preview/{name})<br>{cell(cap)}" for name, cap, title in rows]
     table = ["| | |", "|---|---|"] + [f"| {cells[i]} | {cells[i + 1] if i + 1 < len(cells) else ''} |" for i in range(0, len(cells), 2)]
     readme = ROOT / "README.md"
     text = readme.read_text(encoding="utf-8")

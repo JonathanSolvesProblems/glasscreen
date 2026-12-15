@@ -18,7 +18,7 @@ Turn 7 in Sentry: 15 model calls, 14 tool calls, 13 dice, input growing from 3,5
 ## 3-why.png
 
 ```
-Six new games, 8 silent turns: all 8 ended on finish reason stop, and 7 wrote the next roll in the reasoning instead of calling roll_dice.
+Six later games, 8 silent turns: all 8 ended on finish reason stop, and 7 wrote the next roll in the reasoning instead of calling roll_dice.
 ```
 
 ## 4-refusal.png
@@ -48,5 +48,5 @@ Release v1's silent turn 7 on the live replay page. The last die before the empt
 ## 8-honesty.png
 
 ```
-tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 364 checked, 0 failed.
+tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 375 checked, 0 failed.
 ```

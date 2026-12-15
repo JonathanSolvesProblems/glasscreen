@@ -1,0 +1,116 @@
+{
+ "resume": {
+  "run": "results/runs/v1+resume/20261215T145352Z",
+  "release": "v1+resume",
+  "environment": "resume",
+  "commit": "5e05aa52e58c6aa11ffdaa927f5169fca011a5dd",
+  "seeds": [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "models": [
+   "openai/gpt-oss-120b"
+  ],
+  "turns_per_session": 8,
+  "turns": 48,
+  "no_reply": 7,
+  "no_reply_by_kind": {
+   "resume_cap": 5,
+   "empty_stop": 2
+  },
+  "resumed": {
+   "error": 5,
+   "silent": 2
+  },
+  "resumed_turns": [
+   {
+    "session": "gpt-oss-120b__s10",
+    "turn": 7,
+    "trace": "9dc06e34624b4747826e5cd5a6e4a99d",
+    "resumed": "error",
+    "rolls": 13,
+    "llm_calls": 14
+   },
+   {
+    "session": "gpt-oss-120b__s11",
+    "turn": 7,
+    "trace": "ffb6720250c54fe0900892d39c6954f7",
+    "resumed": "error",
+    "rolls": 9,
+    "llm_calls": 12
+   },
+   {
+    "session": "gpt-oss-120b__s12",
+    "turn": 7,
+    "trace": "dd8a808e2a1244b1b8c8e0d90bb6c7ce",
+    "resumed": "error",
+    "rolls": 10,
+    "llm_calls": 14
+   },
+   {
+    "session": "gpt-oss-120b__s12",
+    "turn": 8,
+    "trace": "361ba6772e504397968ccb063a3bdd02",
+    "resumed": "error",
+    "rolls": 4,
+    "llm_calls": 8
+   },
+   {
+    "session": "gpt-oss-120b__s7",
+    "turn": 7,
+    "trace": "0a465c1199824f1e85ed0068ed435676",
+    "resumed": "silent",
+    "rolls": 5,
+    "llm_calls": 9
+   },
+   {
+    "session": "gpt-oss-120b__s8",
+    "turn": 7,
+    "trace": "2adbd13b77584594a59c6fa8d6297b6f",
+    "resumed": "error",
+    "rolls": 9,
+    "llm_calls": 14
+   },
+   {
+    "session": "gpt-oss-120b__s8",
+    "turn": 8,
+    "trace": "7ac8a8d0c7fe4f45ade40499766430cd",
+    "resumed": "silent",
+    "rolls": 4,
+    "llm_calls": 9
+   }
+  ]
+ },
+ "control": {
+  "run": "results/runs/v1/20261215T145352Z",
+  "release": "v1",
+  "environment": "resume-control",
+  "commit": "5e05aa52e58c6aa11ffdaa927f5169fca011a5dd",
+  "seeds": [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "models": [
+   "openai/gpt-oss-120b"
+  ],
+  "turns_per_session": 8,
+  "turns": 48,
+  "no_reply": 10,
+  "no_reply_by_kind": {
+   "cap": 6,
+   "empty_stop": 4
+  },
+  "resumed": {},
+  "resumed_turns": []
+ },
+ "first_run_empty_stops": 7,
+ "replied_after_resume": 0
+}
