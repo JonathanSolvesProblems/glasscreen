@@ -48,7 +48,7 @@ Ten outcomes committed before the record games, scored from Sentry's spans: 6 he
 ## 08-honesty.png
 
 ```
-tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 381 checked, 0 failed.
+tools/check_claims.py reads every results file and fails CI when a stated figure drifts. 389 checked, 0 failed.
 ```
 
 ## 09-fix.png

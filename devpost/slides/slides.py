@@ -372,7 +372,9 @@ def s_why() -> dict:
     wrote = sum(1 for t in silent if re.search(r'\{"dice":"[^"]+","roller":"[^"]+","reason":"[^"]+"\}', t["last_call"]["reasoning"]))
     games = len(warn["seeds"]) * len(warn["models"])
     warned = {ev["trace_id"] for ev in warn["events"]} >= {t["trace"] for t in silent}
-    shot = next(t for t in silent if t["trace"] == "c4e9ca76722b4008a6871c2ac7d2da47")
+    shot = next((t for t in silent if t["trace"] == "c4e9ca76722b4008a6871c2ac7d2da47"), None)   # check_claims' PICTURED_TRACE
+    if shot is None:
+        raise SystemExit("the pictured silent turn (trace c4e9ca76) is not in results/silent_turns.json")
     event = next((ev for ev in warn["events"] if ev["trace_id"] == shot["trace"]), None)
     if event is None:
         raise SystemExit("the pictured silent turn has no GLASSCREEN-G event on its trace")
@@ -554,13 +556,12 @@ def s_honesty() -> dict:
         hit = next((r for r in c["results"] if pat in r["pattern"]), None)
         if hit is None:
             raise SystemExit(f"the honesty slide's row {pat!r} matches no claim in tools/check_claims.py")
-        if hit:
-            mark = "" if hit["ok"] else ' <b class="red-t">failed</b>'
-            fig = f'${hit["data"]}' if "dollar" in label else hit["data"]
-            if str(hit["said"]) != str(hit["data"]) and hit["ok"]:
-                label += f", written “{hit['said']}”"
-            rows.append(f'<li><b class="num">{e(fig)}</b><span class="lbl">{e(label)}{mark}</span>'
-                        f'<span class="from">{rid(Path(hit["source"].split("#")[0].split(" ")[0]).name)}</span></li>')
+        mark = "" if hit["ok"] else ' <b class="red-t">failed</b>'
+        fig = f'${hit["data"]}' if "dollar" in label else hit["data"]
+        if str(hit["said"]) != str(hit["data"]) and hit["ok"]:
+            label += f", written “{hit['said']}”"
+        rows.append(f'<li><b class="num">{e(fig)}</b><span class="lbl">{e(label)}{mark}</span>'
+                    f'<span class="from">{rid(Path(hit["source"].split("#")[0].split(" ")[0]).name)}</span></li>')
     rows = "".join(rows)
     stale = "none out of date" if not c["failed"] else f'{c["failed"]} out of date'
     return {

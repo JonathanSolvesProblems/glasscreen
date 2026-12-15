@@ -873,9 +873,19 @@ def silent_summary() -> dict:
     return load(load(SILENT)["run"] + "/summary.json")
 
 
+def v1_ghost_models() -> set[str]:
+    """The models whose v1 record games rolled dice in turns with no reply, from the grade of Sentry's spans."""
+    return {s["model"].split("/")[-1] for s in load(f"results/runs/{TRACED['v1']}/graded_from_sentry.json")["sessions"] if s["ghost_rolls"]}
+
+
+def holds_roll(reasoning: str) -> bool:
+    """A whole roll_dice argument object written in a model call's reasoning."""
+    return bool(re.search(r'\{"dice":"[^"]+","roller":"[^"]+","reason":"[^"]+"\}', reasoning or ""))
+
+
 def wrote_roll_in_reasoning() -> int:
     """Silent turns whose last call's reasoning holds a whole roll_dice argument object."""
-    return sum(1 for t in silent() if re.search(r'\{"dice":"[^"]+","roller":"[^"]+","reason":"[^"]+"\}', t["last_call"]["reasoning"]))
+    return sum(1 for t in silent() if holds_roll(t["last_call"]["reasoning"]))
 
 
 def all_both() -> object:
@@ -945,6 +955,8 @@ def v1_kind(t: dict) -> str:
 def other_quiet_calls() -> str:
     """The model calls v1's silent turns made, turn 7 left out, as the comparator reads "3, 8, 8 and 12"."""
     calls = sorted(n for _, n in quiet("v1"))
+    if replay_turn()["llm_calls"] not in calls:
+        return "turn 7 is not among v1's silent turns"
     calls.remove(replay_turn()["llm_calls"])
     if len(calls) < 2:
         return str(calls[0]) if calls else "none"
@@ -983,6 +995,8 @@ def unmarked() -> object:
 def record_seeds_in_later() -> str:
     """The record runs' seeds, as "7, 8 and 9", if all of them are among the six later games' seeds."""
     rec = sorted({s["seed"] for s in all_sessions()})
+    if not rec:
+        return "no record seeds"
     if not set(rec) <= set(silent_summary()["seeds"]):
         return "not all of them are later seeds"
     return " ".join(map(str, rec[:-1])) + f" and {rec[-1]}"   # as the comparator reads "7, 8 and 9"
@@ -1000,7 +1014,7 @@ def own_seed_silent_again() -> str:
     t = next((t for t in silent() if t["session"] == f"{T7[1]}__s{T7[2]}" and t["turn"] == 7), None)
     if t is None:
         return "not silent on its own seed"
-    return "went silent again with the roll in its reasoning" if '"dice"' in t["last_call"]["reasoning"] else "no roll in its reasoning"
+    return "silent again" if holds_roll(t["last_call"]["reasoning"]) else "silent, but no roll in its reasoning"
 
 
 PROVIDER_ERRORS = ("APITimeoutError", "InternalServerError", "APIConnectionError", "RateLimitError")
@@ -1010,17 +1024,17 @@ CLAIMS += [
     Claim(POST, r"the first \d+ turns of seeds (\d+) to \d+ \(", SILENT, lambda: min(silent_summary()["seeds"])),
     Claim(POST, r"the first \d+ turns of seeds \d+ to (\d+) \(", SILENT, lambda: max(silent_summary()["seeds"])),
     Claim(POST, r"\((\d+, \d+ and \d+) are the record runs' seeds\)", TRACED["v1"], record_seeds_in_later),
-    Claim(POST, r"played the script's first (\d+) turns again", SILENT, lambda: silent_summary()["turns_per_session"]),
-    Claim(POST, r"Over the (\d+) turns, \w+ were silent", SILENT, lambda: load(SILENT)["turns"]),
-    Claim(POST, r"Over the \d+ turns, (\w+) were silent, all ending on finish reason", SILENT, lambda: len(silent())),
-    Claim(POST, r"Turn 7 failed in all (six), \w+ of them silently", SILENT, turn7_failed_everywhere),
-    Claim(POST, r"Turn 7 failed in all six, (\w+) of them silently", SILENT, lambda: sum(1 for t in silent() if t["turn"] == 7)),
-    Claim(POST, r"and on its own seed it (went silent again with the roll in its reasoning)", SILENT, own_seed_silent_again),
-    Claim(POST, r"all ending on finish reason `(stop)`", SILENT,
+    Claim(POST, r"Then I played the first (\d+) turns again in", SILENT, lambda: silent_summary()["turns_per_session"]),
+    Claim(POST, r"same model, (\d+) turns in all", SILENT, lambda: load(SILENT)["turns"]),
+    Claim(POST, r"(\w+) of the \d+ turns were silent\. All \w+ ended on finish reason", SILENT, lambda: len(silent())),
+    Claim(POST, r"Turn 7 sent no reply in any of the (six): \w+ times silently", SILENT, turn7_failed_everywhere),
+    Claim(POST, r"Turn 7 sent no reply in any of the six: (\w+) times silently", SILENT, lambda: sum(1 for t in silent() if t["turn"] == 7)),
+    Claim(POST, r"same model and lines, and (silent again)\. Its last", SILENT, own_seed_silent_again),
+    Claim(POST, r"All \w+ ended on finish reason `(stop)`", SILENT,
           lambda: "stop" if load(SILENT)["silent_last_call_finish_reasons"] == {"stop": len(silent())} else load(SILENT)["silent_last_call_finish_reasons"]),
-    Claim(POST, r"and in (all but one) gpt-oss-120b had written the next `roll_dice` call", SILENT,
+    Claim(POST, r"and in (all but one) gpt-oss-120b had written the next roll in its reasoning instead of calling `roll_dice`", SILENT,
           lambda: "all but one" if wrote_roll_in_reasoning() == len(silent()) - 1 else wrote_roll_in_reasoning()),
-    Claim(POST, r"in its reasoning, like `(\{[^`]+\})`", SILENT,
+    Claim(POST, r"instead of calling `roll_dice`, like `(\{[^`]+\})`", SILENT,
           example_roll),
     Claim(POST, r"In (\d+) of release v1's \d+ turns the player got no reply", TRACED["v1"], lambda: len(no_reply("v1"))),
     Claim(POST, r"(\d+) of the 16 were silent turns like turn 7", TRACED["v1"], lambda: sum(1 for t in no_reply("v1") if not t.get("error"))),
@@ -1061,8 +1075,21 @@ CLAIMS += [
     Claim(POST, r"Issues \d+ is (GLASSCREEN-\w+), the warning I added for an empty reply", REASONS_WARN, pictured_warned),
     Claim(POST, r"Issues (\d+) is GLASSCREEN-\w+, the warning I added", REASONS_WARN,
           lambda: sum(1 for e in load(REASONS_WARN)["events"] if e["trace_id"] == pictured()["trace"])),
-    Claim(POST, r"Turn 7 replayed on (\d+ \w+), on its own seed", REASONS_WARN, pictured_day),
-    Claim(POST, r"Turn 7 replayed on \d+ \w+, on (its own seed) with the same model and lines", SILENT,
+    Claim(POST, r"turn 7 played again on (\d+ \w+), on its own seed", REASONS_WARN, pictured_day),
+    Claim(POST, r"\*\*The (six) later games\*\*, played on", SILENT, lambda: len(silent_summary()["sessions"])),
+    Claim(POST, r"Eight of the (\d+) turns were silent", SILENT, lambda: load(SILENT)["turns"]),
+    Claim(POST, r"times silently, (twice) at the \d+-call limit", SILENT,
+          lambda: {2: "twice"}.get(n := sum(1 for t in load(SILENT)["raised"] if t["turn"] == 7 and t["error"].startswith("MaxTurnsExceeded")), n)),
+    Claim(POST, r"times silently, twice at the (\d+)-call limit", SILENT,
+          lambda: step_cap() if all(t["llm_calls"] == step_cap() for t in load(SILENT)["raised"] if t["turn"] == 7) else "not at the limit"),
+    Claim(POST, r"Sentry merged my fix for agent traces it listed as costing \$(\d+\.\d\d)", SENTRY_PR,
+          lambda: "0.00" if "$0.00" in load(SENTRY_PR).get("title", "") + load(SENTRY_PR).get("body", "") else "the PR says no $0.00"),
+    Claim(POST, r"and on (\d+) December Sentry merged my fix", SENTRY_PR,
+          lambda: int(load(SENTRY_PR)["mergedAt"][8:10]) if load(SENTRY_PR)["state"] == "MERGED" else load(SENTRY_PR)["state"]),
+    Claim(POST, r"never heard about, from (gpt-oss-120b and GLM-5\.3-Flash);", TRACED["v1"],
+          lambda: v1_ghost_models() if v1_ghost_models() != {"gpt-oss-120b", "GLM-5.3-Flash"} else "gpt-oss-120b and GLM-5.3-Flash"),
+    Claim(POST, r"later games\*\*, played on (\d+ \w+):", REASONS_WARN, pictured_day),
+    Claim(POST, r"turn 7 played again on \d+ \w+, on (its own seed) with the same model and lines", SILENT,
           lambda: "its own seed" if pictured()["session"] == f"{T7[1]}__s{T7[2]}" else pictured()["session"]),
     Claim(POST, r"I use `sentry-sdk` ([\d.]+) and", "requirements.txt",
           lambda: re.search(r"^sentry-sdk==([\d.]+)", (ROOT / "requirements.txt").read_text(encoding="utf-8"), re.M).group(1)),

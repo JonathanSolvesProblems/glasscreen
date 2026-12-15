@@ -144,9 +144,10 @@ def traced_client(client):
             record_completion(response)
         except Exception:   # telemetry never ends a turn, but a broken recorder should leave a mark
             global _RECORDER_WARNED
-            if not _RECORDER_WARNED:   # once per process: a warning is a breadcrumb in Sentry, and stderr locally
+            if not _RECORDER_WARNED:   # once per process: one Sentry issue and one line on stderr, not one per call
                 _RECORDER_WARNED = True
                 log.warning("record_completion failed; finish reasons and reasoning are not being recorded", exc_info=True)
+                sentry_sdk.capture_exception()
         return response
 
     completions.create = create_and_record

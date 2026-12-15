@@ -93,11 +93,14 @@ def test_a_broken_recorder_warns_once_and_keeps_the_turn(monkeypatch, caplog):
     def broken(response):
         raise RuntimeError("recorder broke")
 
+    captured = []
     monkeypatch.setattr(telemetry, "record_completion", broken)
     monkeypatch.setattr(telemetry, "_RECORDER_WARNED", False)
+    monkeypatch.setattr(telemetry.sentry_sdk, "capture_exception", lambda *a, **k: captured.append(1))
     client = telemetry.traced_client(Client())
     with caplog.at_level("WARNING", logger=telemetry.__name__):
         for _ in range(3):
             assert asyncio.run(client.chat.completions.create()) == "a reply the recorder cannot read"
     warned = [r for r in caplog.records if "record_completion failed" in r.getMessage()]
     assert len(warned) == 1 and warned[0].exc_info
+    assert captured == [1]   # one issue in Sentry, not one per call

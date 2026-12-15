@@ -1,4 +1,5 @@
 """preview/ is a copy of eight gallery slides: it must match devpost/slides/out byte for byte, captions included."""
+import ast
 import re
 from pathlib import Path
 
@@ -14,8 +15,12 @@ def blocks(md: Path) -> dict[str, str]:
 
 def preview_order() -> list[str]:
     """slides.py's PREVIEW list, read from its source (importing it runs the claims check)."""
-    src = (ROOT / "devpost" / "slides" / "slides.py").read_text(encoding="utf-8")
-    return re.findall(r'"([\w-]+)"', re.search(r"^PREVIEW = \[(.*?)\]", src, re.M).group(1))
+    tree = ast.parse((ROOT / "devpost" / "slides" / "slides.py").read_text(encoding="utf-8"))
+    for node in tree.body:
+        target = node.targets[0] if isinstance(node, ast.Assign) else getattr(node, "target", None)
+        if isinstance(target, ast.Name) and target.id == "PREVIEW":
+            return ast.literal_eval(node.value)
+    raise AssertionError("slides.py has no PREVIEW list")
 
 
 def test_preview_holds_the_listed_slides_in_order():

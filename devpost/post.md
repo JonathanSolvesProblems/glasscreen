@@ -17,14 +17,14 @@ The game master is Glasscreen, an AI that runs a tabletop fantasy game. Every di
 Behind the empty reply, the game master rolled thirteen dice for four creatures and made 15 model calls. The 15th came back with 37 output tokens and no text or tool call. The OpenAI Agents SDK takes a reply like that as the agent's final answer, so the run ended as a success: the trace says "Issues 0", and nothing on it says why the model stopped. I call this a silent turn, an empty reply with no error, and any agent on the Agents SDK can have one.
 
 ![Turn 7 in Sentry's Agent Activity: the last model call wrote 37 tokens and has no output, and the trace has no issue](devpost/sentry/post/empty-output-t7.png)
-*Turn 7 in Sentry's Agent Activity: "Issues 0", the 15th model call, 37 tokens out and no output, and the dice before it with the model's reason for each. Parts of one screen, stacked to fit this column.*
+*Turn 7 in Sentry's Agent Activity: "Issues 0", the 15th model call, 37 tokens out and no output, and the dice before it with the model's reason for each. Cropped and stacked from one screen.*
 
-Sentry's integration records no finish reason and drops the model's reasoning, so I added both to every chat span and played the script's first 8 turns again in six games with the same model, one of them on turn 7's own seed. Turn 7 failed in all six, four of them silently, and on its own seed it went silent again with the roll in its reasoning. Over the 48 turns, eight were silent, all ending on finish reason `stop`, and in all but one gpt-oss-120b had written the next `roll_dice` call in its reasoning, like `{"dice":"1d20+4","roller":"Brannoc","reason":"Attack Grisk with axe"}`, and never made it. The finish reason belongs in Sentry's own integration, so I've proposed it upstream in [getsentry/sentry-python#8532](https://github.com/getsentry/sentry-python/issues/8532), and Sentry has already merged an earlier fix of mine, [getsentry/sentry#134646](https://github.com/getsentry/sentry/pull/134646).
+Sentry's integration records no finish reason and drops the model's reasoning, so I added both to every chat span. Then I played the first 8 turns again in six games with the same model, 48 turns in all, one of them on turn 7's own seed. Turn 7 sent no reply in any of the six: four times silently, twice at the 15-call limit. Eight of the 48 turns were silent. All eight ended on finish reason `stop`, and in all but one gpt-oss-120b had written the next roll in its reasoning instead of calling `roll_dice`, like `{"dice":"1d20+4","roller":"Brannoc","reason":"Attack Grisk with axe"}`. The finish reason belongs in Sentry's own integration, so I've proposed it upstream in [getsentry/sentry-python#8532](https://github.com/getsentry/sentry-python/issues/8532), and on 15 December Sentry merged my fix for agent traces it listed as costing $0.00, [getsentry/sentry#134646](https://github.com/getsentry/sentry/pull/134646).
 
 ![A silent turn's last model call in Sentry: finish reason stop, and the roll it never made written in its reasoning](devpost/sentry/post/finish-reason-t7.png)
-*Turn 7 replayed on 15 December, on its own seed with the same model and lines. Its last model call wrote 44 tokens and no reply, with finish reason `stop`, and the span's attributes, filtered on "reason", show the roll it wrote in its reasoning instead of calling `roll_dice`. Issues 1 is GLASSCREEN-G, the warning I added for an empty reply.*
+*A different trace from the one above: turn 7 played again on 15 December, on its own seed with the same model and lines, and silent again. Its last model call wrote 44 tokens and no reply, with finish reason `stop`, and the span's attributes, filtered on "reason", show the roll it wrote in its reasoning instead of calling `roll_dice`. Issues 1 is GLASSCREEN-G, the warning I added for an empty reply.*
 
-The game's second release, v2, stops trusting the model to finish: when the game master ends a turn with no reply, silently or with an error, another agent, the scribe, tells the player the dice already rolled. Over 360 scripted turns per release, read from Sentry's spans, the dice rolled in turns with no reply fell from 69 to 7. v2 also makes every hit point change name the roll that paid for it, and the game refused 6 attempts to pay with the wrong roll.
+The game's second release, v2, stops trusting the model to finish: when the game master ends a turn with no reply, silently or with an error, another agent, the scribe, or failing that the table's own ledger, tells the player the dice already rolled. Over 360 scripted turns per release, read from Sentry's spans, the dice rolled in turns with no reply fell from 69 to 7. v2 also makes every hit point change name the roll that paid for it, and the game refused 6 attempts to pay with the wrong roll.
 
 ## What I Built
 
@@ -134,12 +134,12 @@ Release v2 refused six hit point changes in all, two of them a d20 paid as damag
 | Seconds per turn, median and 95th percentile | 4.9 and 16.4 | 8.0 and 33.9 |
 | Input tokens and cost | 8,471,408 for $2.94 | 3,299,910 for $2.64 |
 
-The dice, seconds and tokens are read from Sentry's spans, and the turns with no reply from my runner's files. v2 is slower, since a turn can go through the check and the scribe, and it costs about the same.
+The table's dice, seconds and tokens are read from Sentry's spans, and its turns with no reply from my runner's files. v2 is slower, since a turn can go through the check and the scribe, and it costs about the same.
 
 - v2's narration contradicts the ledger 26 times, in 17 turns, and v1's 6 times. All 26 are Qwen3-30B, and they reached the player: the narration check, as it ran then, couldn't read how Qwen states hit points. I fixed that reader after the record run, and the regrade found them. v1 has 6 because its narration rarely states hit points at all.
 - v2 read 61% fewer input tokens, but it keeps only the last eight turns' words in its history where v1 keeps every tool call, so I don't credit the gate with the drop. Cost fell less, since 75% of v1's input came from Nebius's prompt cache, and v2 wrote 72% more output.
 
-![Release v1 rolled 69 dice the player never heard about and release v2 rolled 7, all from DeepSeek-V4.1-Flash](devpost/slides/out/04-models.png)
+![Release v1 rolled 69 dice the player never heard about, from gpt-oss-120b and GLM-5.3-Flash; release v2 rolled 7, all from DeepSeek-V4.1-Flash](devpost/slides/out/04-models.png)
 *Both releases by model, from the record runs' spans: dice rolled in turns with no reply on the left, hit points no die paid for on the right.*
 
 ## Traces and Screenshots
@@ -164,7 +164,7 @@ The dice, seconds and tokens are read from Sentry's spans, and the turns with no
 
 - The table checks that a die paid for a change, and only once. It doesn't check that the die hit the right creature: GLM-5.3-Flash dealt a goblin's own blade roll to the goblin, then narrated it falling dead.
 - The game master still decides whether a turn needs a die. Release v2 skipped a needed roll in 6 of the 270 turns my script marks as needing one (v1: 39).
-- The narration check misses most contradictions, so its counts are floors. In 100 turns labelled blind by a separate Claude Opus 5.5 agent, the check caught 5 of the 15 contradictions and raised no false alarm. A turn it misses reaches the player as the model wrote it. The dice and hit points come from the table and the spans, so those counts are exact.
+- The narration check misses most contradictions, so its counts are floors. In 100 turns labelled blind by a separate Claude Opus 5.5 agent, the check caught 5 of the 15 contradictions the narration states outright and raised no false alarm. A turn it misses reaches the player as the model wrote it. The dice and hit points come from the table and the spans, so those counts are exact.
 - Turn 7 itself, played again in release v2 with the same model, seed and line, used all 15 of its calls and failed. The check wrongly rejected the scribe's version over the phrase "dropping Grisk to 8 hit points", so the player got the table's ledger: Grisk was at 8 after the first of two hits, but the check reads every figure against the end of the turn, when he was at 2 of 14. It's [on the replay](https://glasscreen.jonathansolvesproblems.com/replay.html#v2).
 - A death told without a name, like "Grisk is gone", still slips past the checks in about 1 turn in 20 (the blind sample is in `results/README.md`).
 - Every graded game here is scripted. No group has played a whole session with it yet.
