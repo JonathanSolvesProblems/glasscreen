@@ -45,6 +45,7 @@ class TurnRecord:
     gate_blocks: list[dict] = field(default_factory=list)
     recovered: str | None = None       # v2: "recap" (the game master never finished) or "rewrite" (unbacked numbers)
     draft: str | None = None           # v2: the game master's own words, when they were rewritten
+    resumed: str | None = None         # +resume: "replied", "silent" or "error" after an empty reply
 
 
 class GateError(ValueError):

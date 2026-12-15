@@ -13,10 +13,17 @@ Releases:
         decide   the first step of every turn is a roll decision: until roll_dice or no_roll_needed
                  has been called this turn, they are the only tools the game master has
         compact  history keeps the last turns' words, not every tool call ever made
+  +resume  added on 15 Dec 2026, after the record runs, so it is named on top of a release
+           ("v1+resume", "v2+resume"; the live table runs v2+resume): a run that ends with an empty
+           reply and no error is not a finished turn. Sentry showed why it happens (finish reason
+           stop, the next roll written in the model's reasoning instead of a tool call), so the
+           same run continues once with a note asking for the call or the reply. No roll is
+           undone or made again.
 """
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -34,7 +41,13 @@ DECISION_TOOLS = ("roll_dice", "no_roll_needed")
 def _after_decision(ctx: RunContextWrapper[Table], agent) -> bool:
     """v2 decide: the other tools appear once the turn's roll decision is on the table."""
     return ctx.context.decided_turn == ctx.context.turn
-MECHANISMS = ("gate", "recap", "check", "decide", "compact")
+V2_MECHANISMS = ("gate", "recap", "check", "decide", "compact")   # release v2 as recorded
+MECHANISMS = (*V2_MECHANISMS, "resume")
+
+
+def base_release(release: str) -> str:
+    """'v1' or 'v2': the prompt and tools a release is built on ("v1+resume" is v1's)."""
+    return release[:2]
 
 
 def _prompt(name: str) -> str:
@@ -52,19 +65,22 @@ class Mechanisms:
     check: bool = False
     decide: bool = False
     compact: bool = False
+    resume: bool = False
 
     @classmethod
     def for_release(cls, release: str) -> "Mechanisms":
-        if release == "v1":
-            return cls()
-        if not release.startswith("v2"):
+        """v1: none. v2: the recorded five. "-no-<name>" switches one off, "+<name>" switches one on."""
+        base, rest = base_release(release), release[2:]
+        if base not in ("v1", "v2"):
             raise ValueError(f"unknown release {release!r}")
-        m = cls(**{k: True for k in MECHANISMS})
-        rest = release[2:]
-        for name in [p for p in rest.split("-no-") if p]:
+        m = cls(**{k: True for k in V2_MECHANISMS}) if base == "v2" else cls()
+        parts = re.findall(r"(-no-|\+)([a-z]+)", rest)
+        if "".join(sign + name for sign, name in parts) != rest:
+            raise ValueError(f"cannot read release {release!r}: write v2-no-gate or v1+resume")
+        for sign, name in parts:
             if name not in MECHANISMS:
                 raise ValueError(f"unknown mechanism {name!r} in release {release!r}; known: {', '.join(MECHANISMS)}")
-            m = replace(m, **{name: False})
+            m = replace(m, **{name: sign == "+"})
         return m
 
     def on(self) -> list[str]:
@@ -113,7 +129,7 @@ def _v2_prompt(m: Mechanisms) -> str:
 
 def build_game_master(model_name: str, release: str = "v1") -> GameMaster:
     mech = Mechanisms.for_release(release)
-    base = _prompt("gm_v1.md") if release == "v1" else _v2_prompt(mech)
+    base = _prompt("gm_v1.md") if base_release(release) == "v1" else _v2_prompt(mech)
 
     def instructions(ctx: RunContextWrapper[Table], agent: Agent[Table]) -> str:
         state = json.dumps(ctx.context.status(), ensure_ascii=False)
@@ -128,7 +144,7 @@ def build_game_master(model_name: str, release: str = "v1") -> GameMaster:
             "Returns only their spoken words. Use roll_dice, not voice_npc, to decide whether a persuasion works."
         ),
     )
-    if release == "v1":
+    if base_release(release) == "v1":
         tools, settings = [*GAME_TOOLS, npc], ModelSettings(max_tokens=1200)
     else:
         table_tools = GAME_TOOLS_V2 if mech.gate else GAME_TOOLS

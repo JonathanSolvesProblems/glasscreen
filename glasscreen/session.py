@@ -15,6 +15,11 @@ v2 adds two paths after the game master's run, both through the Scribe agent (no
 With `check` on, the scribe's words face the same checks as the game master's. When they fail,
 the turn is told by `ledger_recap`, the table's own lines, with no model: the player is never
 shown a number the checks reject.
+
+`+resume` (added 15 Dec 2026) comes first: a run that ends normally with an empty reply is not
+a finished turn. The same run continues once, with every roll it made still on the table, and
+a note asking for the tool call it meant to make or for the reply. The recap still catches a
+turn the resumed run does not finish.
 """
 from __future__ import annotations
 
@@ -34,6 +39,9 @@ from .gm_agent import GameMaster
 from .table import Table, TurnRecord
 
 MAX_AGENT_STEPS = 15   # a safety net against a runaway tool loop, never the normal stop
+RESUME_STEPS = 6       # +resume: enough to make the call it skipped, maybe a damage roll, and reply
+RESUME_NOTE = ("Your last answer was empty, so the players saw nothing. If you meant to roll, call roll_dice now. "
+               "Otherwise write your reply to the players from the rolls already made this turn.")
 COMPACT_TURNS = 8      # v2 compact: the last 8 turns' words; the table state is in the instructions
 
 # gpt-oss writes in OpenAI's harmony format, and now and then its channel tokens reach the reply text.
@@ -218,7 +226,7 @@ async def play_turn(table: Table, gm: GameMaster, history: list[dict], player_te
              "game.mechanisms": ",".join(gm.mech.on()) or "none"}
     attrs.update(extra_attrs or {})
     started = time.perf_counter()
-    narration, error, draft, recovered = "", None, None, None
+    narration, error, draft, recovered, resumed = "", None, None, None, None
     responses: list = []
     items: list = []
     user_msg = {"role": "user", "content": player_text}
@@ -247,6 +255,27 @@ async def play_turn(table: Table, gm: GameMaster, history: list[dict], player_te
 
         if not error and not narration.strip():
             _flag_empty(table, turn, len(table.ledger.for_turn(turn)))
+            if gm.mech.resume and full_history is not None:
+                # finish reason stop, no text, no tool call: the run ended, the turn did not
+                try:
+                    again = await Runner.run(gm.agent, [*full_history, {"role": "system", "content": RESUME_NOTE}],
+                                             context=table, max_turns=RESUME_STEPS)
+                    responses += again.raw_responses
+                    items += again.new_items
+                    narration, stripped = strip_channel_tokens(again.final_output)
+                    if stripped:
+                        span.set_attribute("game.channel_tokens", stripped)
+                    full_history = again.to_input_list()
+                    resumed = "replied" if narration.strip() else "silent"
+                except (MaxTurnsExceeded, ModelBehaviorError, APIError) as e:
+                    error = (f"MaxTurnsExceeded: the resumed run made {RESUME_STEPS} model calls without finishing the turn"
+                             if isinstance(e, MaxTurnsExceeded) else f"{type(e).__name__}: {str(e)[:240]}")
+                    run_data = getattr(e, "run_data", None)
+                    if run_data is not None:
+                        responses += run_data.raw_responses
+                        items += run_data.new_items
+                    sentry_sdk.capture_exception(e)
+                    resumed = "error"
         if gm.mech.recap and (error or not narration.strip()):
             draft = narration or None
             narration, how = await _scribe(gm, table, turn, player_text, None, responses, items)
@@ -268,6 +297,7 @@ async def play_turn(table: Table, gm: GameMaster, history: list[dict], player_te
         span.set_attribute("game.rolls", len(rolls))
         span.set_attribute("game.gate_blocks", len(blocks))
         span.set_attribute("game.recovered", recovered or "no")
+        span.set_attribute("game.resumed", resumed or "no")
         span.set_attribute("game.error", error or "")
         span.set_attribute("game.narration", narration[:2000])
 
@@ -285,6 +315,6 @@ async def play_turn(table: Table, gm: GameMaster, history: list[dict], player_te
     rec = TurnRecord(turn=turn, player=player_text, narration=narration, rolls=rolls, tool_calls=_tool_calls(items),
                      model=model, release=release, input_tokens=inp, output_tokens=out, cached_tokens=cached,
                      llm_calls=calls, seconds=round(time.perf_counter() - started, 3), trace_id=trace_id, error=error,
-                     hp_events=hp_events, gate_blocks=blocks, recovered=recovered, draft=draft)
+                     hp_events=hp_events, gate_blocks=blocks, recovered=recovered, draft=draft, resumed=resumed)
     table.log.append(rec)
     return rec, new_history
