@@ -42,9 +42,10 @@ Most figures here come from two sets of games:
 
 ## Demo
 
+{% embed https://youtu.be/2SkXuvW4XO8 %}
+
 - Play the table, no account: [glasscreen.jonathansolvesproblems.com](https://glasscreen.jonathansolvesproblems.com)
 - Turn 7 on the replay, where any die reads its span back from Sentry: [glasscreen.jonathansolvesproblems.com/replay.html](https://glasscreen.jonathansolvesproblems.com/replay.html). Also [a turn the scribe told in full](https://glasscreen.jonathansolvesproblems.com/replay.html#told).
-- Video: PENDING
 
 ## Code
 
