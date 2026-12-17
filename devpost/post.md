@@ -19,7 +19,7 @@ Behind the empty reply, the game master rolled thirteen dice for four creatures 
 ![Turn 7 in Sentry's Agent Activity: the last model call wrote 37 tokens and has no output, and the trace has no issue](devpost/sentry/post/empty-output-t7.png)
 *Turn 7 in Sentry's Agent Activity: "Issues 0", the 15th model call, 37 tokens out and no output, and the dice before it with the model's reason for each. Cropped and stacked from one screen.*
 
-Sentry's integration records no finish reason and drops the model's reasoning, so I added both to every chat span. Then I played the first 8 turns again in six games with the same model, 48 turns in all, one of them on turn 7's own seed. Turn 7 sent no reply in any of the six: four times silently, twice at the 15-call limit. Eight of the 48 turns were silent. All eight ended on finish reason `stop`, and in all but one gpt-oss-120b had written the next roll in its reasoning instead of calling `roll_dice`, like `{"dice":"1d20+4","roller":"Brannoc","reason":"Attack Grisk with axe"}`. The finish reason belongs in Sentry's own integration, so I've proposed it upstream in [getsentry/sentry-python#8532](https://github.com/getsentry/sentry-python/issues/8532), and on 15 December Sentry merged my fix for agent traces it listed as costing $0.00, [getsentry/sentry#134646](https://github.com/getsentry/sentry/pull/134646).
+Sentry's OpenAI Agents integration records no finish reason and drops the model's reasoning text, so I added both to every chat span. Then I played the first 8 turns again in six games with the same model, 48 turns in all, one of them on turn 7's own seed. Eight of the 48 turns were silent. All eight ended on finish reason `stop`, and in all but one gpt-oss-120b had written the next roll in its reasoning instead of calling `roll_dice`, like `{"dice":"1d20+4","roller":"Brannoc","reason":"Attack Grisk with axe"}`. The finish reason belongs in Sentry's own integration, so I've proposed it upstream in [getsentry/sentry-python#8532](https://github.com/getsentry/sentry-python/issues/8532). Sentry also merged a fix of mine on 15 December, for agent traces its list showed as costing $0.00: [getsentry/sentry#134646](https://github.com/getsentry/sentry/pull/134646).
 
 ![A silent turn's last model call in Sentry: finish reason stop, and the roll it never made written in its reasoning](devpost/sentry/post/finish-reason-t7.png)
 *A different trace from the one above: turn 7 played again on 15 December, on its own seed with the same model and lines, and silent again. Its last model call wrote 44 tokens and no reply, with finish reason `stop`, and the span's attributes, filtered on "reason", show the roll it wrote in its reasoning instead of calling `roll_dice`. Issues 1 is GLASSCREEN-G, the warning I added for an empty reply.*
@@ -86,7 +86,18 @@ span.set_attribute("game.reasoning", (extra.get("reasoning") or "")[:REASONING_C
 
 One fix went into Sentry itself. Checking how Sentry prices a model it doesn't know, I found its list of agent traces showed such a trace as $0.00, as if the calls were free. My fix shows a dash instead, and Sentry merged it on 15 December: [getsentry/sentry#134646](https://github.com/getsentry/sentry/pull/134646). The finish reason belongs in Sentry's integration too, so I opened [getsentry/sentry-python#8532](https://github.com/getsentry/sentry-python/issues/8532) to propose it, and my pull request waits on the maintainers' answer.
 
-Grouped by `game.recovered` in Explore, release v2's 360 turns show who finished each one. 312 went out as the game master wrote them. The scribe or the table's ledger finished 44. In 20 the game master had sent no reply, 19 on an error and 1 silently; those show as 17 `recap` and 3 `ledger`. In the other 24 the check rejected its words: 9 `rewrite` and 15 `ledger`. 4 failed with an error before the attribute was set. Release v1 has no scribe, so 359 of its turns carry "no", the silent ones included, and 1 failed before the attribute was set.
+Grouped by `game.recovered` in Explore, release v2's 360 turns show who finished each one:
+
+| Who finished the turn | `game.recovered` | Turns |
+|---|---|---|
+| The game master, its reply as written | `no` | 312 |
+| The scribe, after the game master sent no reply | `recap` | 17 |
+| The table's ledger, after the game master sent no reply | `ledger` | 3 |
+| The scribe, after the check rejected the game master's words | `rewrite` | 9 |
+| The table's ledger, after the check rejected the game master's words | `ledger` | 15 |
+| No one: an error before the attribute was set | (no value) | 4 |
+
+So the scribe or the table's ledger finished 44: 20 the game master left without a reply (19 on an error, 1 silently) and 24 whose words the check rejected. Release v1 has no scribe, so 359 of its turns carry "no", the silent ones included, and 1 failed before the attribute was set.
 
 ![Sentry's Explore page: every turn span of the record runs, grouped by release and game.recovered](devpost/sentry/post/explore-recovered.png)
 *Explore: the query and the group-by, then the results grid with the empty width between its columns cut away. `recap` is the scribe telling a turn the game master left without a reply, `rewrite` is the scribe redoing words the check rejected, and `ledger` is the table printing its ledger instead. "(no value)" is a turn that failed before the attribute was set.*
@@ -99,13 +110,15 @@ Two problems, both in the spans and not in the chat log.
 
 Turn 7 used all 15 calls a turn may make, but the limit didn't silence it: going over the limit fails with an error, which turn 7 never raised, and v1's other four silent turns stopped after 3, 8, 8 and 12 calls.
 
-So I asked whether turn 7 could have gone another way. Sentry kept the 15th call's system prompt, the 73 messages before it and the tool list, so I sent those to the same model again, 50 times (`tools/resend_last_call.py`). It never wrote a reply. 41 times it asked to roll another die and once to change hit points. The other 8 times it spent its whole 1,200-token output budget reasoning and returned nothing, with finish reason `length`, which the Agents SDK turns into an error, and turn 7 raised nothing.
+So I asked whether turn 7 could have gone another way. Sentry kept the 15th call's system prompt, the 73 messages before it and the tool list, so I sent those to the same model again, 50 times (`tools/resend_last_call.py`). It never wrote a reply. 41 times it asked to roll another die and once to change hit points. The other 8 times it spent its whole 1,200-token output budget reasoning and returned nothing, with finish reason `length`, which the Agents SDK turns into an error, and turn 7 raised nothing. The seventh turn of each of the six later games sent no reply either: four times silently, twice at the 15-call limit.
 
 Sentry's copy isn't the whole call, though. Nebius counted my resend at 4,869 input tokens and the original 15th call at 5,710. Nebius returns gpt-oss's reasoning, and the Agents SDK sends it back to the model with the next call, but Sentry's integration keeps only messages and tool calls, in the request and in the response. So the 841 missing tokens are most likely that reasoning, and the resends replay what Sentry kept, not the exact call. That made the reasoning the place to look, and the six later games found the roll there.
 
-Asking again doesn't help. I let the game master continue each silent turn's run once, with a note asking for the roll or the reply, on a new round of the six later games' seeds and turns. None of the 7 silent turns got a reply out of it: 5 were still calling tools when their 6 extra calls ran out, and 2 went silent again (`results/resume.json`).
+Asking again doesn't help. I let the game master continue each silent turn's run once, with a note asking for the roll or the reply, on a new round of the six later games' seeds and turns. That round had 7 silent turns, and none of them got a reply out of it: 5 were still calling tools when their 6 extra calls ran out, and 2 went silent again (`results/resume.json`).
 
 v2 doesn't ask the game master again: the scribe or the ledger told all 20 turns it left without a reply. 4 more failed on Nebius errors before the scribe could step in, and two of those four had rolled the 7 dice v2's players never heard about. v2 now retells a turn after a provider error too, and a test replays both.
+
+The game master itself did worse in v2: it left 24 turns without a reply, against v1's 16. The `length` stop, where a model reasons until its output budget runs out and returns nothing (the Agents SDK raises that as an error), went from 7 turns to 15, all of them GLM-5.3-Flash and Kimi-K3, though v2 allows 2,000 output tokens to v1's 1,200. I haven't found why. The scribe hides that from the player; it doesn't fix the game master.
 
 In turn 21 of another gpt-oss-120b game in release v2, the game master rolled 11 dice before it ran out of calls, and the scribe told the player all 11, with the hit points the table held. Its reply passed the check, and each of those dice opens to its span [on the replay](https://glasscreen.jonathansolvesproblems.com/replay.html#told).
 

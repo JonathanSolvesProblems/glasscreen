@@ -421,11 +421,11 @@ def kimi(field: str):
 CLAIMS += [
     Claim(POST, r"release v2's (\d+) turns show who finished each one", EXPLORE, lambda: sum(int(d["count()"]) for d in load(EXPLORE)["data"] if d["release"].endswith("+v2"))),
     Claim(POST, r"release v2's (\d+) turns show who finished each one", TRACED["v2"], lambda: traced("v2")["turns"]),
-    Claim(POST, r"(\d+) went out as the game master wrote them", EXPLORE, lambda: explore("v2", "no")),
-    Claim(POST, r"(\d+) failed with an error before the attribute was set", EXPLORE, lambda: explore("v2", None)),
+    Claim(POST, r"\| The game master, its reply as written \| `no` \| (\d+) \|", EXPLORE, lambda: explore("v2", "no")),
+    Claim(POST, r"\| No one: an error before the attribute was set \| \(no value\) \| (\d+) \|", EXPLORE, lambda: explore("v2", None)),
     Claim(POST, r"has no scribe, so (\d+) of its turns carry \"no\"", EXPLORE, lambda: explore("v1", "no")),
     Claim(POST, r"the silent ones included, and (\d+) failed before the attribute was set", EXPLORE, lambda: explore("v1", None)),
-    Claim(POST, r"(\d+) failed with an error before the attribute was set", "graded_from_sentry.json traces_only_in_sentry",
+    Claim(POST, r"\| No one: an error before the attribute was set \| \(no value\) \| (\d+) \|", "graded_from_sentry.json traces_only_in_sentry",
           lambda: len(load(f"results/runs/{TRACED['v2']}/graded_from_sentry.json")["traces_only_in_sentry"])),
     Claim(POST, r"besides the table's (\d+) refusals", TRACED["v2"], lambda: traced("v2")["gate_blocks"]),
     Claim(POST, r"on (\d+)% of the input tokens", f"{TRACED['v1']} + {TRACED['v2']}", lambda: kimi("input_share")),
@@ -667,21 +667,25 @@ CLAIMS += [
 
 
 CLAIMS += [
-    Claim(POST, r"finished \d+\. In (\d+) the game master had sent no reply", TRACED["v2"], lambda: len(v2_told_empty())),
-    Claim(POST, r"had sent no reply, (\d+) on an error and", TRACED["v2"], lambda: sum(1 for t in v2_told_empty() if t.get("error"))),
-    Claim(POST, r"on an error and (\d+) silently; those show", TRACED["v2"], lambda: sum(1 for t in v2_told_empty() if not t.get("error"))),
-    Claim(POST, r"those show as (\d+) `recap`", TRACED["v2"], lambda: sum(1 for t in v2_told_empty() if t["recovered"] == "recap")),
-    Claim(POST, r"those show as \d+ `recap` and (\d+) `ledger`", TRACED["v2"], lambda: sum(1 for t in v2_told_empty() if t["recovered"] == "ledger")),
-    Claim(POST, r"In the other (\d+) the check rejected its words", TRACED["v2"], lambda: v2_rejected_words()),
-    Claim(POST, r"rejected its words: (\d+) `rewrite`", TRACED["v2"], lambda: sum(1 for t in v2_drafted() if t["recovered"] == "rewrite")),
-    Claim(POST, r"`rewrite` and (\d+) `ledger`\. \d+ failed", TRACED["v2"], lambda: sum(1 for t in v2_drafted() if t["recovered"] == "ledger")),
+    Claim(POST, r"ledger finished \d+: (\d+) the game master left without a reply", TRACED["v2"], lambda: len(v2_told_empty())),
+    Claim(POST, r"left without a reply \((\d+) on an error, ", TRACED["v2"], lambda: sum(1 for t in v2_told_empty() if t.get("error"))),
+    Claim(POST, r"on an error, (\d+) silently\) and \d+ whose words", TRACED["v2"], lambda: sum(1 for t in v2_told_empty() if not t.get("error"))),
+    Claim(POST, r"\| The scribe, after the game master sent no reply \| `recap` \| (\d+) \|", TRACED["v2"],
+          lambda: sum(1 for t in v2_told_empty() if t["recovered"] == "recap")),
+    Claim(POST, r"\| The table's ledger, after the game master sent no reply \| `ledger` \| (\d+) \|", TRACED["v2"],
+          lambda: sum(1 for t in v2_told_empty() if t["recovered"] == "ledger")),
+    Claim(POST, r"silently\) and (\d+) whose words the check rejected", TRACED["v2"], lambda: v2_rejected_words()),
+    Claim(POST, r"\| The scribe, after the check rejected the game master's words \| `rewrite` \| (\d+) \|", TRACED["v2"],
+          lambda: sum(1 for t in v2_drafted() if t["recovered"] == "rewrite")),
+    Claim(POST, r"\| The table's ledger, after the check rejected the game master's words \| `ledger` \| (\d+) \|", TRACED["v2"],
+          lambda: sum(1 for t in v2_drafted() if t["recovered"] == "ledger")),
     # the two splits add up to Explore's own recap, rewrite and ledger counts
-    Claim(POST, r"those show as (\d+) `recap`", EXPLORE, lambda: explore("v2", "recap")),
-    Claim(POST, r"rejected its words: (\d+) `rewrite`", EXPLORE, lambda: explore("v2", "rewrite")),
-    Claim(POST, r"those show as \d+ `recap` and (\d+) `ledger`", EXPLORE,
+    Claim(POST, r"\| The scribe, after the game master sent no reply \| `recap` \| (\d+) \|", EXPLORE, lambda: explore("v2", "recap")),
+    Claim(POST, r"\| The scribe, after the check rejected the game master's words \| `rewrite` \| (\d+) \|", EXPLORE, lambda: explore("v2", "rewrite")),
+    Claim(POST, r"\| The table's ledger, after the game master sent no reply \| `ledger` \| (\d+) \|", EXPLORE,
           lambda: explore("v2", "ledger") - sum(1 for t in v2_drafted() if t["recovered"] == "ledger")),
-    Claim(POST, r"The scribe or the table's ledger finished (\d+)", EXPLORE, lambda: sum(explore("v2", h) for h in ("recap", "rewrite", "ledger"))),
-    Claim(POST, r"The scribe or the table's ledger finished (\d+)", TRACED["v2"], lambda: sum(graded_recovered("v2", h) for h in ("recap", "rewrite", "ledger"))),
+    Claim(POST, r"[Tt]he scribe or the table's ledger finished (\d+)", EXPLORE, lambda: sum(explore("v2", h) for h in ("recap", "rewrite", "ledger"))),
+    Claim(POST, r"[Tt]he scribe or the table's ledger finished (\d+)", TRACED["v2"], lambda: sum(graded_recovered("v2", h) for h in ("recap", "rewrite", "ledger"))),
     *[Claim(POST, r"and `(ledger)` is the table printing its ledger instead", EXPLORE,
             lambda h=h: "ledger" if explore("v2", h) == graded_recovered("v2", h) else f"{h}: Explore {explore('v2', h)}, grade {graded_recovered('v2', h)}")
       for h in ("recap", "rewrite", "ledger")],
@@ -984,6 +988,26 @@ def v2_drafted() -> list[dict]:
             for t in load(f.relative_to(ROOT).as_posix())["log"] if t.get("recovered") and (t.get("draft") or "").strip()]
 
 
+def length_stops(release: str) -> list[str]:
+    """The model of each record-run turn with no reply that ended on the `length` stop (the model reasoned until
+    its output budget ran out), from the session file names. Counted against no_reply so the two cannot drift."""
+    out = []
+    for f in sorted((RUNS / TRACED[release]).glob("*__s*.json")):
+        out += [f.name.split("__s")[0] for t in load(f.relative_to(ROOT).as_posix())["log"]
+                if "finish_reason='length'" in (t.get("error") or "")]
+    if len(out) != sum(1 for t in no_reply(release) if v1_kind(t) == "length"):
+        raise SystemExit(f"{release}: length stops outside the turns with no reply")
+    return out
+
+
+def gm_max_tokens(release: str) -> int:
+    """The game master's output budget per model call, as glasscreen/gm_agent.py sets it for the release
+    (the same values at the record runs' commit, d2ae770)."""
+    src = (ROOT / "glasscreen" / "gm_agent.py").read_text(encoding="utf-8")
+    pat = r"\[\*GAME_TOOLS, npc\], ModelSettings\(max_tokens=(\d+)\)" if release == "v1" else r"settings = ModelSettings\(max_tokens=(\d+), parallel"
+    return int(re.search(pat, src).group(1))
+
+
 def unmarked() -> object:
     """Turns with no reply that failed on a provider error before game.* was set: the runner kept no trace id, and
     the grade found their traces only in Sentry (traces_only_in_sentry). The two counts have to agree."""
@@ -1027,8 +1051,9 @@ CLAIMS += [
     Claim(POST, r"Then I played the first (\d+) turns again in", SILENT, lambda: silent_summary()["turns_per_session"]),
     Claim(POST, r"same model, (\d+) turns in all", SILENT, lambda: load(SILENT)["turns"]),
     Claim(POST, r"(\w+) of the \d+ turns were silent\. All \w+ ended on finish reason", SILENT, lambda: len(silent())),
-    Claim(POST, r"Turn 7 sent no reply in any of the (six): \w+ times silently", SILENT, turn7_failed_everywhere),
-    Claim(POST, r"Turn 7 sent no reply in any of the six: (\w+) times silently", SILENT, lambda: sum(1 for t in silent() if t["turn"] == 7)),
+    Claim(POST, r"The seventh turn of each of the (six) later games sent no reply either: \w+ times silently", SILENT, turn7_failed_everywhere),
+    Claim(POST, r"The seventh turn of each of the six later games sent no reply either: (\w+) times silently", SILENT,
+          lambda: sum(1 for t in silent() if t["turn"] == 7)),
     Claim(POST, r"same model and lines, and (silent again)\. Its last", SILENT, own_seed_silent_again),
     Claim(POST, r"All \w+ ended on finish reason `(stop)`", SILENT,
           lambda: "stop" if load(SILENT)["silent_last_call_finish_reasons"] == {"stop": len(silent())} else load(SILENT)["silent_last_call_finish_reasons"]),
@@ -1053,6 +1078,17 @@ CLAIMS += [
     Claim(POST, r"and two of those (four) had rolled the \d+ dice", TRACED["v2"], lambda: len(v2_unrecovered())),
     Claim(POST, r"of those four had rolled the (\d+) dice", TRACED["v2"], lambda: sum(len(t["rolls"]) for t in v2_unrecovered())),
     Claim(POST, r"of those four had rolled the (\d+) dice", TRACED["v2"], lambda: traced("v2")["ghost_rolls"]),
+    # v2's game master on its own did worse at finishing turns; the scribe hides it (cold judge, 17 Dec 2026)
+    Claim(POST, r"The game master itself (did worse) in v2", f"{TRACED['v1']} + {TRACED['v2']}",
+          lambda: "did worse" if len(no_reply("v2")) > len(no_reply("v1")) else "did not do worse"),
+    Claim(POST, r"it left (\d+) turns without a reply, against v1's", TRACED["v2"], lambda: len(no_reply("v2"))),
+    Claim(POST, r"without a reply, against v1's (\d+)\. The `length` stop", TRACED["v1"], lambda: len(no_reply("v1"))),
+    Claim(POST, r"went from (\d+) turns to \d+, all of them", TRACED["v1"], lambda: len(length_stops("v1"))),
+    Claim(POST, r"went from \d+ turns to (\d+), all of them", TRACED["v2"], lambda: len(length_stops("v2"))),
+    Claim(POST, r"turns to \d+, all of them (GLM-5\.3-Flash and Kimi-K3)", TRACED["v2"],
+          lambda: "GLM-5.3-Flash and Kimi-K3" if set(length_stops("v2")) == {"GLM-5.3-Flash", "Kimi-K3"} else sorted(set(length_stops("v2")))),
+    Claim(POST, r"though v2 allows ([\d,]+) output tokens", "glasscreen/gm_agent.py", lambda: gm_max_tokens("v2")),
+    Claim(POST, r"output tokens to v1's ([\d,]+)\. I haven't found why", "glasscreen/gm_agent.py", lambda: gm_max_tokens("v1")),
     Claim(POST, r"in the (six) later games, Sentry opened it", REASONS_WARN, lambda: len(load(REASONS_WARN)["seeds"]) * len(load(REASONS_WARN)["models"])),
     Claim(POST, r"Sentry opened it, (GLASSCREEN-\w+), on all \d+ silent turns", REASONS_WARN, lambda: load(REASONS_WARN)["issue"]["shortId"]),
     Claim(POST, r"GLASSCREEN-\w+, on all (\d+) silent turns, one event on each turn's trace", REASONS_WARN,
@@ -1082,9 +1118,9 @@ CLAIMS += [
           lambda: {2: "twice"}.get(n := sum(1 for t in load(SILENT)["raised"] if t["turn"] == 7 and t["error"].startswith("MaxTurnsExceeded")), n)),
     Claim(POST, r"times silently, twice at the (\d+)-call limit", SILENT,
           lambda: step_cap() if all(t["llm_calls"] == step_cap() for t in load(SILENT)["raised"] if t["turn"] == 7) else "not at the limit"),
-    Claim(POST, r"Sentry merged my fix for agent traces it listed as costing \$(\d+\.\d\d)", SENTRY_PR,
+    Claim(POST, r"for agent traces its list showed as costing \$(\d+\.\d\d)", SENTRY_PR,
           lambda: "0.00" if "$0.00" in load(SENTRY_PR).get("title", "") + load(SENTRY_PR).get("body", "") else "the PR says no $0.00"),
-    Claim(POST, r"and on (\d+) December Sentry merged my fix", SENTRY_PR,
+    Claim(POST, r"Sentry also merged a fix of mine on (\d+) December", SENTRY_PR,
           lambda: int(load(SENTRY_PR)["mergedAt"][8:10]) if load(SENTRY_PR)["state"] == "MERGED" else load(SENTRY_PR)["state"]),
     Claim(POST, r"never heard about, from (gpt-oss-120b and GLM-5\.3-Flash);", TRACED["v1"],
           lambda: v1_ghost_models() if v1_ghost_models() != {"gpt-oss-120b", "GLM-5.3-Flash"} else "gpt-oss-120b and GLM-5.3-Flash"),
@@ -1123,9 +1159,9 @@ CLAIMS += [
     Claim(README, r"and (\d+) of the \d+ resends of it asked for `roll_dice`", RESEND, lambda: resend("tools_called").get("roll_dice", 0)),
     Claim(README, r"and \d+ of the (\d+) resends of it asked", RESEND, lambda: resend("sent")),
     # asking the game master again: release v1+resume against plain v1 (tools/resume_result.py)
-    Claim(POST, r"None of the (\d+) silent turns got a reply out of it", RESUME, lambda: load(RESUME)["first_run_empty_stops"]),
-    Claim(POST, r"(None) of the \d+ silent turns got a reply out of it", RESUME,
-          lambda: "None" if load(RESUME)["replied_after_resume"] == 0 else load(RESUME)["replied_after_resume"]),
+    Claim(POST, r"That round had (\d+) silent turns, and none of them got a reply", RESUME, lambda: load(RESUME)["first_run_empty_stops"]),
+    Claim(POST, r"silent turns, and (none) of them got a reply out of it", RESUME,
+          lambda: "none" if load(RESUME)["replied_after_resume"] == 0 else load(RESUME)["replied_after_resume"]),
     Claim(POST, r"(\d+) were still calling tools when their \d+ extra calls", RESUME, lambda: load(RESUME)["resume"]["no_reply_by_kind"].get("resume_cap", 0)),
     Claim(POST, r"when their (\d+) extra calls ran out", "glasscreen/session.py",
           lambda: int(re.search(r"RESUME_STEPS = (\d+)", (ROOT / "glasscreen" / "session.py").read_text(encoding="utf-8")).group(1))),
